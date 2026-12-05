@@ -1,8 +1,25 @@
 {
-  "generatedAt": "2026-12-05T09:40:30.550Z",
-  "total": 6,
-  "webRunnable": 5,
+  "generatedAt": "2026-12-05T09:45:52.191Z",
+  "total": 7,
+  "webRunnable": 6,
   "tools": [
+    {
+      "id": "metamask-network-setup",
+      "file": "metamask-network-setup.mjs",
+      "name": "🦊 Cài nhanh mạng Testnet / Mainnet vào MetaMask",
+      "category": "MetaMask",
+      "description": "Tự động thêm sẵn các mạng Testnet (0$) hoặc Mainnet L2 (Ink, Base, Soneium, Abstract, Unichain, Etherlink…) vào MetaMask chỉ bằng 1 bấm — không cần nhập RPC hay Private Key!",
+      "params": [
+        {
+          "key": "pack",
+          "label": "Gói mạng (testnets | mainnets | all | hoặc tên lẻ như ink_sepolia, soneium, abstract)",
+          "type": "text",
+          "default": "testnets"
+        }
+      ],
+      "web": true,
+      "updatedAt": "2026-12-05T09:45:13.503Z"
+    },
     {
       "id": "testnet-daily-farm-web",
       "file": "testnet-daily-farm-web.mjs",

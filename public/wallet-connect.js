@@ -3,15 +3,61 @@
 const KNOWN_CHAINS = {
   1: 'Ethereum',
   10: 'Optimism',
+  130: 'Unichain',
+  1301: 'Unichain Sepolia',
+  1868: 'Soneium',
+  1946: 'Soneium Minato',
+  2741: 'Abstract',
   8453: 'Base',
+  11124: 'Abstract Sepolia',
   42161: 'Arbitrum',
+  42793: 'Etherlink',
   57073: 'Ink Mainnet',
-  11155111: 'Sepolia',
   84532: 'Base Sepolia',
   421614: 'Arbitrum Sepolia',
-  11155420: 'OP Sepolia',
   763373: 'Ink Sepolia',
+  11155111: 'Sepolia',
+  11155420: 'OP Sepolia',
 };
+
+// Danh sách mạng Testnet (0$) & Mainnet L2 đã xác minh RPC sống — bấm 1 nút là tự thêm vào MetaMask (không cần Private Key)
+export const CHAIN_PRESETS = [
+  // ---- TESTNETS (FREE 0$) ----
+  { key: 'ink_sepolia', name: 'Ink Sepolia', group: 'testnet', chainId: 763373, symbol: 'ETH', rpcUrl: 'https://rpc-gel-sepolia.inkonchain.com', explorerUrl: 'https://explorer-sepolia.inkonchain.com', aliases: ['ink sepolia', 'tn_ink_sepolia'] },
+  { key: 'base_sepolia', name: 'Base Sepolia', group: 'testnet', chainId: 84532, symbol: 'ETH', rpcUrl: 'https://sepolia.base.org', explorerUrl: 'https://sepolia.basescan.org', aliases: ['base sepolia', 'tn_base_sepolia'] },
+  { key: 'unichain_sepolia', name: 'Unichain Sepolia', group: 'testnet', chainId: 1301, symbol: 'ETH', rpcUrl: 'https://sepolia.unichain.org', explorerUrl: 'https://sepolia.uniscan.xyz', aliases: ['unichain sepolia', 'tn_unichain_sepolia'] },
+  { key: 'soneium_minato', name: 'Soneium Minato', group: 'testnet', chainId: 1946, symbol: 'ETH', rpcUrl: 'https://rpc.minato.soneium.org', explorerUrl: 'https://soneium-minato.blockscout.com', aliases: ['soneium minato', 'soneium testnet'] },
+  { key: 'abstract_sepolia', name: 'Abstract Sepolia', group: 'testnet', chainId: 11124, symbol: 'ETH', rpcUrl: 'https://api.testnet.abs.xyz', explorerUrl: 'https://sepolia.abscan.org', aliases: ['abstract sepolia', 'abstract testnet'] },
+  { key: 'op_sepolia', name: 'OP Sepolia', group: 'testnet', chainId: 11155420, symbol: 'ETH', rpcUrl: 'https://sepolia.optimism.io', explorerUrl: 'https://sepolia-optimism.etherscan.io', aliases: ['op sepolia', 'optimism sepolia', 'tn_op_sepolia'] },
+  { key: 'arb_sepolia', name: 'Arbitrum Sepolia', group: 'testnet', chainId: 421614, symbol: 'ETH', rpcUrl: 'https://sepolia-rollup.arbitrum.io/rpc', explorerUrl: 'https://sepolia.arbiscan.io', aliases: ['arbitrum sepolia', 'arb sepolia', 'tn_arb_sepolia'] },
+  { key: 'eth_sepolia', name: 'Ethereum Sepolia', group: 'testnet', chainId: 11155111, symbol: 'ETH', rpcUrl: 'https://ethereum-sepolia-rpc.publicnode.com', explorerUrl: 'https://sepolia.etherscan.io', aliases: ['ethereum sepolia', 'sepolia', 'tn_eth_sepolia'] },
+  // ---- MAINNETS L2 ----
+  { key: 'ink', name: 'Ink Mainnet', group: 'mainnet', chainId: 57073, symbol: 'ETH', rpcUrl: 'https://rpc-gel.inkonchain.com', explorerUrl: 'https://explorer.inkonchain.com', aliases: ['ink', 'tydro'] },
+  { key: 'base', name: 'Base Mainnet', group: 'mainnet', chainId: 8453, symbol: 'ETH', rpcUrl: 'https://mainnet.base.org', explorerUrl: 'https://basescan.org', aliases: ['base'] },
+  { key: 'soneium', name: 'Soneium Mainnet', group: 'mainnet', chainId: 1868, symbol: 'ETH', rpcUrl: 'https://rpc.soneium.org', explorerUrl: 'https://soneium.blockscout.com', aliases: ['soneium'] },
+  { key: 'abstract', name: 'Abstract Mainnet', group: 'mainnet', chainId: 2741, symbol: 'ETH', rpcUrl: 'https://api.mainnet.abs.xyz', explorerUrl: 'https://abscan.org', aliases: ['abstract'] },
+  { key: 'unichain', name: 'Unichain Mainnet', group: 'mainnet', chainId: 130, symbol: 'ETH', rpcUrl: 'https://mainnet.unichain.org', explorerUrl: 'https://uniscan.xyz', aliases: ['unichain'] },
+  { key: 'etherlink', name: 'Etherlink Mainnet', group: 'mainnet', chainId: 42793, symbol: 'XTZ', rpcUrl: 'https://node.mainnet.etherlink.com', explorerUrl: 'https://explorer.etherlink.com', aliases: ['etherlink'] },
+];
+
+export function findChainPreset(text = '', preferTestnet = false) {
+  const hay = String(text || '').toLowerCase();
+  if (!hay) return null;
+  const ordered = preferTestnet
+    ? [...CHAIN_PRESETS.filter((c) => c.group === 'testnet'), ...CHAIN_PRESETS.filter((c) => c.group === 'mainnet')]
+    : CHAIN_PRESETS;
+  // Khớp chính xác alias dài nhất trước (vd "ink sepolia" trước "ink")
+  const sorted = [...ordered].sort((a, b) => {
+    const maxLen = (x) => Math.max(...x.aliases.map((s) => s.length));
+    return maxLen(b) - maxLen(a);
+  });
+  for (const preset of sorted) {
+    if (preset.aliases.some((a) => hay.includes(a))) {
+      return preset;
+    }
+  }
+  return null;
+}
 
 const discoveredWallets = new Map(); // rdns/key -> { info, provider }
 let eip6963Started = false;

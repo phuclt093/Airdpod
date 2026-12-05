@@ -5,13 +5,15 @@ import {
   saveLocalFirebaseConfig,
   clearLocalFirebaseConfig,
   createCloudSync,
-} from './cloud-sync.js?v=20261205d';
-import { runWebTool, stopWebRun } from './web-runner.js?v=20261205d';
+} from './cloud-sync.js?v=20261205e';
+import { runWebTool, stopWebRun } from './web-runner.js?v=20261205e';
 import {
+  CHAIN_PRESETS,
+  findChainPreset,
   createWalletConnector,
   formatShortAddress,
   switchOrAddNetwork,
-} from './wallet-connect.js?v=20261205d';
+} from './wallet-connect.js?v=20261205e';
 
 const LS_KEY = 'airdpod_pages_state_v1';
 const LS_REPO = 'airdpod_gh_repo';
@@ -229,6 +231,7 @@ function renderTgeTracker() {
       const costBadge = it.costType === 'free-testnet'
         ? '<span class="badge badge-ok">🆓 Free Testnet</span>'
         : '<span class="badge">💵 Mainnet</span>';
+      const preset = findChainPreset(it.name, it.costType === 'free-testnet');
       return `
         <div class="radar-card">
           <div class="row between gap-8">
@@ -244,7 +247,10 @@ function renderTgeTracker() {
               ${it.faucetUrl ? `<a href="${esc(it.faucetUrl)}" target="_blank" rel="noreferrer">Faucet ↗</a>` : ''}
               ${it.announcementUrl ? `<a href="${esc(it.announcementUrl)}" target="_blank" rel="noreferrer">X ↗</a>` : ''}
             </div>
-            <button class="btn btn-primary btn-sm" data-propose-tge="${esc(it.id)}">🛠️ Đề xuất Farm</button>
+            <div class="row gap-8 wrap">
+              ${preset ? `<button class="btn btn-secondary btn-sm" data-add-preset-net="${esc(preset.key)}" title="Thêm mạng ${esc(preset.name)} vào MetaMask (0 Private Key)">🦊 + ${esc(preset.name)}</button>` : ''}
+              <button class="btn btn-primary btn-sm" data-propose-tge="${esc(it.id)}">🛠️ Đề xuất Farm</button>
+            </div>
           </div>
         </div>
       `;
@@ -305,6 +311,8 @@ function renderRadar() {
         moneyBadges.push(`<span class="badge ${it.change7d >= 0 ? 'badge-ok' : 'badge-err'}">7d: ${it.change7d >= 0 ? '+' : ''}${it.change7d}%</span>`);
       }
 
+      const preset = findChainPreset(`${it.name} ${(it.chains || []).join(' ')}`, it.costType === 'free-testnet' || it.source === 'free-testnet');
+
       return `
         <div class="radar-card">
           <div class="row between gap-8">
@@ -328,9 +336,11 @@ function renderRadar() {
           <div class="card-foot wrap">
             <div class="links-row">
               ${it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noreferrer">Website ↗</a>` : ''}
+              ${it.faucetUrl ? `<a href="${esc(it.faucetUrl)}" target="_blank" rel="noreferrer">Faucet ↗</a>` : ''}
               ${it.twitter ? `<a href="${esc(it.twitter)}" target="_blank" rel="noreferrer">X ↗</a>` : ''}
             </div>
-            <div class="row gap-8">
+            <div class="row gap-8 wrap">
+              ${preset ? `<button class="btn btn-secondary btn-sm" data-add-preset-net="${esc(preset.key)}" title="Thêm mạng ${esc(preset.name)} vào MetaMask">🦊 + ${esc(preset.name)}</button>` : ''}
               <button class="btn btn-secondary btn-sm" data-track-radar="${esc(it.id)}">+ Theo dõi</button>
               <button class="btn btn-primary btn-sm" data-propose-radar="${esc(it.id)}">🛠️ Đề xuất Tool</button>
             </div>
@@ -962,15 +972,20 @@ function renderMetaMaskUi() {
     $('#mmDisconnectedBox').classList.add('hidden');
     $('#mmWalletPicker').classList.add('hidden');
     $('#mmConnectedBox').classList.remove('hidden');
-    const evmNets = (state.data?.networks || []).filter((n) => n.kind === 'evm' && n.chainId);
-    $('#mmQuickNetworks').innerHTML = evmNets
-      .map(
-        (n) =>
-          `<button type="button" class="btn btn-secondary btn-sm" data-add-mm-net="${esc(n.id)}">${
-            Number(n.chainId) === Number(m.chainId) ? '🟢 ' : ''
-          }${esc(n.name)}</button>`,
-      )
-      .join('');
+    const testnets = CHAIN_PRESETS.filter((n) => n.group === 'testnet');
+    const mainnets = CHAIN_PRESETS.filter((n) => n.group === 'mainnet');
+    const renderPresetBtn = (n) =>
+      `<button type="button" class="btn btn-secondary btn-sm" data-add-preset-net="${esc(n.key)}">${
+        Number(n.chainId) === Number(m.chainId) ? '🟢 ' : ''
+      }${esc(n.name)}</button>`;
+    $('#mmQuickNetworks').innerHTML = `
+      <div style="width:100%">
+        <div class="muted" style="margin-bottom:5px;font-size:11px">🆓 Testnet Free (0$):</div>
+        <div class="row gap-8 wrap" style="margin-bottom:8px">${testnets.map(renderPresetBtn).join('')}</div>
+        <div class="muted" style="margin-bottom:5px;font-size:11px">🌐 Mainnet L2:</div>
+        <div class="row gap-8 wrap">${mainnets.map(renderPresetBtn).join('')}</div>
+      </div>
+    `;
   } else {
     btn.textContent = m.available ? '🦊 Kết nối MetaMask' : '🦊 MetaMask';
     btn.classList.remove('connected');
@@ -1517,6 +1532,21 @@ function bindEvents() {
         const msg = err?.message || 'Không thể kết nối ví.';
         $('#mmStatusSub').textContent = `⚠️ ${msg}`;
         toast(msg);
+      }
+      return;
+    }
+
+    const presetKey = e.target.closest('[data-add-preset-net]')?.dataset.addPresetNet;
+    if (presetKey) {
+      const preset = CHAIN_PRESETS.find((n) => n.key === presetKey);
+      if (!preset) return;
+      try {
+        if (!state.mm.connected) await walletConn.connect();
+        const res = await switchOrAddNetwork(preset);
+        toast(res.action === 'added' ? `Đã thêm mạng ${preset.name} vào MetaMask!` : `Đã chuyển MetaMask sang ${preset.name}!`);
+        await walletConn.initSilent();
+      } catch (err) {
+        toast(`MetaMask: ${err?.message || err}`);
       }
       return;
     }
