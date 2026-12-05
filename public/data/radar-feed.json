@@ -1,0 +1,1924 @@
+{
+  "generatedAt": "2026-12-05T04:27:21.580Z",
+  "totalCandidates": 454,
+  "sources": [
+    {
+      "name": "DeFiLlama Protocols (Tokenless dApps)",
+      "ok": true,
+      "count": 9182
+    },
+    {
+      "name": "DeFiLlama Chains (Tokenless L1/L2)",
+      "ok": true,
+      "count": 426
+    }
+  ],
+  "faucets": [
+    {
+      "name": "Google Cloud Web3 Faucet (Sepolia)",
+      "chain": "Ethereum Sepolia",
+      "url": "https://cloud.google.com/application/web3/faucet/ethereum/sepolia",
+      "note": "Miễn phí, cần tài khoản Google"
+    },
+    {
+      "name": "Alchemy Multi-Testnet Faucet",
+      "chain": "Sepolia / Base / Arbitrum",
+      "url": "https://www.alchemy.com/faucets",
+      "note": "Hỗ trợ nhiều mạng EVM Testnet phổ biến"
+    },
+    {
+      "name": "Optimism Superchain Faucet",
+      "chain": "OP / Base / Mode Sepolia",
+      "url": "https://console.optimism.io/faucet",
+      "note": "Claim testnet ETH cho hệ Superchain"
+    },
+    {
+      "name": "Solana Devnet Faucet",
+      "chain": "Solana Devnet",
+      "url": "https://faucet.solana.com/",
+      "note": "Claim SOL Devnet miễn phí"
+    },
+    {
+      "name": "Chainlist (Testnets)",
+      "chain": "Multi-EVM",
+      "url": "https://chainlist.org/?testnets=true",
+      "note": "Thêm nhanh RPC & ChainID các mạng testnet vào ví"
+    },
+    {
+      "name": "DeFiLlama Airdrops Directory",
+      "chain": "Multi-chain",
+      "url": "https://defillama.com/airdrops",
+      "note": "Danh sách công khai các dự án chưa phát hành token"
+    }
+  ],
+  "items": [
+    {
+      "id": "rad_tydro",
+      "slug": "tydro",
+      "name": "Tydro",
+      "category": "Lending",
+      "chains": [
+        "Ink"
+      ],
+      "tvl": 542886539.0985092,
+      "change7d": 35.5,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 415,
+      "listedAt": "2025-10-16",
+      "url": "https://tydro.com/",
+      "twitter": "https://x.com/tydrohq",
+      "description": "Tydro is a non-custodial lending protocol for onchain capital markets. Powered by Aave and built on Ink",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 83,
+      "tier": "S",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "📈 TVL bùng nổ"
+      ],
+      "reasons": [
+        "TVL rất lớn ($542.9M)",
+        "TVL 7 ngày tăng mạnh +35.5%",
+        "Nằm trên hệ nóng: Ink"
+      ]
+    },
+    {
+      "id": "rad_ember",
+      "slug": "ember",
+      "name": "Ember",
+      "category": "RWA",
+      "chains": [
+        "Ethereum",
+        "Sui",
+        "Base",
+        "Pharos",
+        "Monad"
+      ],
+      "tvl": 104612213.78674069,
+      "change7d": 23.9,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 443,
+      "listedAt": "2025-09-17",
+      "url": "https://ember.so/",
+      "twitter": "https://x.com/EmberProtocol",
+      "description": "Ember originates and issues tokenized investment products, bringing funds, strategies, and real-world assets onchain.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 83,
+      "tier": "S",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "📈 TVL bùng nổ"
+      ],
+      "reasons": [
+        "TVL rất lớn ($104.6M)",
+        "TVL 7 ngày tăng mạnh +23.9%",
+        "Nằm trên hệ nóng: Sui, Base"
+      ]
+    },
+    {
+      "id": "rad_chain_base",
+      "slug": "base",
+      "name": "Base (Chain)",
+      "category": "L1 / L2 Chain",
+      "chains": [
+        "Base"
+      ],
+      "tvl": 3609882796.8768797,
+      "change7d": null,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 999,
+      "listedAt": "",
+      "url": "https://defillama.com/chain/Base",
+      "twitter": "",
+      "description": "Hệ sinh thái Base chưa phát hành token gốc — có thể theo dõi cầu nối, dApp testnet & hoạt động on-chain.",
+      "source": "tokenless-chain",
+      "suggestedToolKind": "testnet-rpc",
+      "score": 82,
+      "tier": "S",
+      "tags": [
+        "⛓️ Chain chưa có Token"
+      ],
+      "reasons": [
+        "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
+        "TVL rất lớn ($3609.9M)"
+      ]
+    },
+    {
+      "id": "rad_chain_robinhoodchain",
+      "slug": "robinhoodchain",
+      "name": "Robinhood Chain (Chain)",
+      "category": "L1 / L2 Chain",
+      "chains": [
+        "Robinhood Chain"
+      ],
+      "tvl": 936026649.3624452,
+      "change7d": null,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 999,
+      "listedAt": "",
+      "url": "https://defillama.com/chain/Robinhood%20Chain",
+      "twitter": "",
+      "description": "Hệ sinh thái Robinhood Chain chưa phát hành token gốc — có thể theo dõi cầu nối, dApp testnet & hoạt động on-chain.",
+      "source": "tokenless-chain",
+      "suggestedToolKind": "testnet-rpc",
+      "score": 82,
+      "tier": "S",
+      "tags": [
+        "⛓️ Chain chưa có Token"
+      ],
+      "reasons": [
+        "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
+        "TVL rất lớn ($936.0M)"
+      ]
+    },
+    {
+      "id": "rad_chain_ink",
+      "slug": "ink",
+      "name": "Ink (Chain)",
+      "category": "L1 / L2 Chain",
+      "chains": [
+        "Ink"
+      ],
+      "tvl": 595123092.1014148,
+      "change7d": null,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 999,
+      "listedAt": "",
+      "url": "https://defillama.com/chain/Ink",
+      "twitter": "",
+      "description": "Hệ sinh thái Ink chưa phát hành token gốc — có thể theo dõi cầu nối, dApp testnet & hoạt động on-chain.",
+      "source": "tokenless-chain",
+      "suggestedToolKind": "testnet-rpc",
+      "score": 82,
+      "tier": "S",
+      "tags": [
+        "⛓️ Chain chưa có Token"
+      ],
+      "reasons": [
+        "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
+        "TVL rất lớn ($595.1M)"
+      ]
+    },
+    {
+      "id": "rad_chain_arc",
+      "slug": "arc",
+      "name": "Arc (Chain)",
+      "category": "L1 / L2 Chain",
+      "chains": [
+        "Arc"
+      ],
+      "tvl": 529258024.620992,
+      "change7d": null,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 999,
+      "listedAt": "",
+      "url": "https://defillama.com/chain/Arc",
+      "twitter": "",
+      "description": "Hệ sinh thái Arc chưa phát hành token gốc — có thể theo dõi cầu nối, dApp testnet & hoạt động on-chain.",
+      "source": "tokenless-chain",
+      "suggestedToolKind": "testnet-rpc",
+      "score": 82,
+      "tier": "S",
+      "tags": [
+        "⛓️ Chain chưa có Token"
+      ],
+      "reasons": [
+        "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
+        "TVL rất lớn ($529.3M)"
+      ]
+    },
+    {
+      "id": "rad_chain_anubis",
+      "slug": "anubis",
+      "name": "Anubis (Chain)",
+      "category": "L1 / L2 Chain",
+      "chains": [
+        "Anubis"
+      ],
+      "tvl": 419459716.61117923,
+      "change7d": null,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 999,
+      "listedAt": "",
+      "url": "https://defillama.com/chain/Anubis",
+      "twitter": "",
+      "description": "Hệ sinh thái Anubis chưa phát hành token gốc — có thể theo dõi cầu nối, dApp testnet & hoạt động on-chain.",
+      "source": "tokenless-chain",
+      "suggestedToolKind": "testnet-rpc",
+      "score": 82,
+      "tier": "S",
+      "tags": [
+        "⛓️ Chain chưa có Token"
+      ],
+      "reasons": [
+        "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
+        "TVL rất lớn ($419.5M)"
+      ]
+    },
+    {
+      "id": "rad_forward-industries-sol",
+      "slug": "forward-industries-sol",
+      "name": "Forward Industries SOL",
+      "category": "Liquid Staking",
+      "chains": [
+        "Solana"
+      ],
+      "tvl": 238947789.9623831,
+      "change7d": -15.8,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 65,
+      "listedAt": "2026-09-30",
+      "url": "https://www.forwardindustries.com/",
+      "twitter": "https://x.com/FWDind",
+      "description": "Staked SOL on Forward Industries, receive fwdSOL tokens.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 81,
+      "tier": "S",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "🆕 Dự án mới"
+      ],
+      "reasons": [
+        "TVL rất lớn ($238.9M)",
+        "Mới xuất hiện (65 ngày trước)",
+        "Nằm trên hệ nóng: Solana"
+      ]
+    },
+    {
+      "id": "rad_privacy-boost",
+      "slug": "privacy-boost",
+      "name": "Privacy Boost",
+      "category": "Privacy",
+      "chains": [
+        "Base",
+        "Optimism",
+        "Soneium"
+      ],
+      "tvl": 1701068.8650186663,
+      "change7d": 22.7,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 86,
+      "listedAt": "2026-09-09",
+      "url": "https://www.privacyboost.io/",
+      "twitter": "https://x.com/PrivacyBoost",
+      "description": "Privacy Boost is a compliant privacy layer for EVM chains that shields onchain transfers and DeFi activity end to end. Works with EOA, MPC, Safe multisig, and smart account wallets, with built-in Audi",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 77,
+      "tier": "S",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "📈 TVL bùng nổ",
+        "🆕 Dự án mới"
+      ],
+      "reasons": [
+        "TVL 7 ngày tăng mạnh +22.7%",
+        "Mới xuất hiện (86 ngày trước)",
+        "Nằm trên hệ nóng: Base, Soneium"
+      ]
+    },
+    {
+      "id": "rad_privacy-pools-v2",
+      "slug": "privacy-pools-v2",
+      "name": "Privacy Pools V2",
+      "category": "Privacy",
+      "chains": [
+        "Ethereum",
+        "Base",
+        "Binance",
+        "Arbitrum",
+        "Optimism"
+      ],
+      "tvl": 1136195.377612486,
+      "change7d": 28.9,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 30,
+      "listedAt": "2026-11-04",
+      "url": "https://privacypools.com/",
+      "twitter": "https://x.com/0xbowio",
+      "description": "Privacy Pools is a protocol that enables private asset withdrawals using zero-knowledge proofs and commitment schemes, allowing users to deposit and later withdraw assets without creating an on-chain ",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 77,
+      "tier": "S",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "📈 TVL bùng nổ",
+        "🆕 Dự án mới"
+      ],
+      "reasons": [
+        "TVL 7 ngày tăng mạnh +28.9%",
+        "Mới xuất hiện (30 ngày trước)",
+        "Nằm trên hệ nóng: Base"
+      ]
+    },
+    {
+      "id": "rad_chain_tempo",
+      "slug": "tempo",
+      "name": "Tempo (Chain)",
+      "category": "L1 / L2 Chain",
+      "chains": [
+        "Tempo"
+      ],
+      "tvl": 62817043.20554615,
+      "change7d": null,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 999,
+      "listedAt": "",
+      "url": "https://defillama.com/chain/Tempo",
+      "twitter": "",
+      "description": "Hệ sinh thái Tempo chưa phát hành token gốc — có thể theo dõi cầu nối, dApp testnet & hoạt động on-chain.",
+      "source": "tokenless-chain",
+      "suggestedToolKind": "testnet-rpc",
+      "score": 76,
+      "tier": "S",
+      "tags": [
+        "⛓️ Chain chưa có Token"
+      ],
+      "reasons": [
+        "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
+        "TVL cao ($62.8M)"
+      ]
+    },
+    {
+      "id": "rad_communityv3",
+      "slug": "communityv3",
+      "name": "CommunityV3",
+      "category": "Dexs",
+      "chains": [
+        "Ethereum"
+      ],
+      "tvl": 36062390.45174778,
+      "change7d": 17.9,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 46,
+      "listedAt": "2026-10-19",
+      "url": "https://defillama.com/protocol/communityv3",
+      "twitter": "",
+      "description": "An unmodified Uniswap V3 deployment on Ethereum with the factory owner burned, so the protocol fee can never be turned on — LPs keep 100% of swap fees. Offers 25 fee tiers from 0.01% to 5%.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 76,
+      "tier": "S",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "🆕 Dự án mới"
+      ],
+      "reasons": [
+        "TVL cao ($36.1M)",
+        "TVL 7 ngày tăng +17.9%",
+        "Mới xuất hiện (46 ngày trước)"
+      ]
+    },
+    {
+      "id": "rad_ethena-pay",
+      "slug": "ethena-pay",
+      "name": "Ethena Pay",
+      "category": "Crypto Card Issuer",
+      "chains": [
+        "Avalanche"
+      ],
+      "tvl": 23815856.858446285,
+      "change7d": 14.6,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 66,
+      "listedAt": "2026-09-29",
+      "url": "https://pay.ethena.fi/",
+      "twitter": "https://x.com/EthenaPay",
+      "description": "Ethena Pay is a self-custodial payments app with a crypto card, built on Avalanche.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 76,
+      "tier": "S",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "🆕 Dự án mới"
+      ],
+      "reasons": [
+        "TVL cao ($23.8M)",
+        "TVL 7 ngày tăng +14.6%",
+        "Mới xuất hiện (66 ngày trước)"
+      ]
+    },
+    {
+      "id": "rad_metric-v1",
+      "slug": "metric-v1",
+      "name": "Metric V1",
+      "category": "Dexs",
+      "chains": [
+        "Ethereum",
+        "Binance",
+        "Robinhood Chain",
+        "Base",
+        "Elysium Kinetiq"
+      ],
+      "tvl": 30353354.349834997,
+      "change7d": -12.5,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 53,
+      "listedAt": "2026-10-12",
+      "url": "https://www.metric.xyz/",
+      "twitter": "https://x.com/Metricxyz",
+      "description": "DEX",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 75,
+      "tier": "S",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "🆕 Dự án mới"
+      ],
+      "reasons": [
+        "TVL cao ($30.4M)",
+        "Mới xuất hiện (53 ngày trước)",
+        "Nằm trên hệ nóng: Base"
+      ]
+    },
+    {
+      "id": "rad_pacifica-bridge",
+      "slug": "pacifica-bridge",
+      "name": "Pacifica Bridge",
+      "category": "Bridge",
+      "chains": [
+        "Solana"
+      ],
+      "tvl": 20666741.11677396,
+      "change7d": -7.6,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 52,
+      "listedAt": "2026-10-13",
+      "url": "https://app.pacifica.fi",
+      "twitter": "https://x.com/pacifica_fi",
+      "description": "Pacifica's Solana deposit and withdrawal bridge holds the assets backing user balances on the exchange",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 75,
+      "tier": "S",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "🆕 Dự án mới"
+      ],
+      "reasons": [
+        "TVL cao ($20.7M)",
+        "Mới xuất hiện (52 ngày trước)",
+        "Nằm trên hệ nóng: Solana"
+      ]
+    },
+    {
+      "id": "rad_nonce-capital",
+      "slug": "nonce-capital",
+      "name": "Nonce Capital",
+      "category": "Risk Curators",
+      "chains": [
+        "Ethereum",
+        "Optimism"
+      ],
+      "tvl": 416932958.1722692,
+      "change7d": -11.7,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 65,
+      "listedAt": "2026-09-30",
+      "url": "https://nonce-capital.xyz/",
+      "twitter": "https://x.com/noncecap",
+      "description": "DeFi risk curator that manages asset allocation and strategies for third-party vaults, including ether.fi Liquid vaults and Midas tokenized funds.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 74,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "🆕 Dự án mới"
+      ],
+      "reasons": [
+        "TVL rất lớn ($416.9M)",
+        "Mới xuất hiện (65 ngày trước)"
+      ]
+    },
+    {
+      "id": "rad_bittensor-dtao",
+      "slug": "bittensor-dtao",
+      "name": "Bittensor dTAO",
+      "category": "Dexs",
+      "chains": [
+        "Bittensor"
+      ],
+      "tvl": 236002654.0311956,
+      "change7d": -26.9,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 77,
+      "listedAt": "2026-09-19",
+      "url": "https://bittensor.com",
+      "twitter": "https://x.com/opentensor",
+      "description": "Bittensor's native dTAO AMM pools, which price each subnet's alpha token against TAO and hold the network's subnet liquidity",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 74,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "🆕 Dự án mới"
+      ],
+      "reasons": [
+        "TVL rất lớn ($236.0M)",
+        "Mới xuất hiện (77 ngày trước)"
+      ]
+    },
+    {
+      "id": "rad_theo-network-thusd",
+      "slug": "theo-network-thusd",
+      "name": "Theo Network thUSD",
+      "category": "RWA",
+      "chains": [
+        "Ethereum"
+      ],
+      "tvl": 136995132.7997435,
+      "change7d": -1.2,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 86,
+      "listedAt": "2026-09-10",
+      "url": "https://app.theo.xyz/",
+      "twitter": "https://x.com/Theo_Network",
+      "description": "thUSD is a yield-bearing stablecoin backed by thBILL (tokenized U.S. Treasury exposure) and a hedged physical-gold carry strategy; yield accrues to holders who stake into sthUSD.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 74,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "🆕 Dự án mới"
+      ],
+      "reasons": [
+        "TVL rất lớn ($137.0M)",
+        "Mới xuất hiện (86 ngày trước)"
+      ]
+    },
+    {
+      "id": "rad_valos",
+      "slug": "valos",
+      "name": "Valos",
+      "category": "RWA",
+      "chains": [
+        "Monad"
+      ],
+      "tvl": 106666774.96844585,
+      "change7d": 0.1,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 134,
+      "listedAt": "2026-07-24",
+      "url": "https://valos.io/",
+      "twitter": "https://x.com/Valos_io",
+      "description": "Institutional-Grade Digital Asset Yield Solutions.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 74,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL rất lớn ($106.7M)",
+        "Dự án còn sớm (134 ngày)",
+        "Nằm trên hệ nóng: Monad"
+      ]
+    },
+    {
+      "id": "rad_nuva",
+      "slug": "nuva",
+      "name": "NUVA",
+      "category": "Yield",
+      "chains": [
+        "Provenance",
+        "Ethereum"
+      ],
+      "tvl": 15361210.302459422,
+      "change7d": 20.3,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 150,
+      "listedAt": "2026-07-07",
+      "url": "https://nuva.finance",
+      "twitter": "https://x.com/nuvafinance",
+      "description": "NUVA is a real-world asset vault platform offering tokenized yield products including nvYLDS (YLDS-backed vault on Provenance) and nvPRIME (private credit vault on Ethereum).",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 71,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "📈 TVL bùng nổ"
+      ],
+      "reasons": [
+        "TVL tốt ($15.4M)",
+        "TVL 7 ngày tăng mạnh +20.3%",
+        "Dự án còn sớm (150 ngày)"
+      ]
+    },
+    {
+      "id": "rad_bdex-v2",
+      "slug": "bdex-v2",
+      "name": "BDEX V2",
+      "category": "Dexs",
+      "chains": [
+        "BOT Chain"
+      ],
+      "tvl": 3606365.9044437814,
+      "change7d": 31.8,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 102,
+      "listedAt": "2026-08-24",
+      "url": "https://dex.botchain.ai/",
+      "twitter": "https://x.com/BOTChain_ai",
+      "description": "BDEX V2 is an AMM on BOT Chain",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 71,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "📈 TVL bùng nổ"
+      ],
+      "reasons": [
+        "TVL tốt ($3.6M)",
+        "TVL 7 ngày tăng mạnh +31.8%",
+        "Dự án còn sớm (102 ngày)"
+      ]
+    },
+    {
+      "id": "rad_reti-pooling",
+      "slug": "reti-pooling",
+      "name": "Reti Pooling",
+      "category": "Staking Pool",
+      "chains": [
+        "Algorand"
+      ],
+      "tvl": 78471458.83213201,
+      "change7d": 25.3,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 679,
+      "listedAt": "2025-01-24",
+      "url": "https://reti.nodely.io/",
+      "twitter": "https://x.com/txnlab",
+      "description": "The Réti Pooling protocol is a decentralized, non-custodial solution that enables users to pool their Algorand stake, allowing anyone to trustlessly stake with Validators and earn rewards",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 70,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "📈 TVL bùng nổ"
+      ],
+      "reasons": [
+        "TVL cao ($78.5M)",
+        "TVL 7 ngày tăng mạnh +25.3%"
+      ]
+    },
+    {
+      "id": "rad_rysk-v12",
+      "slug": "rysk-v12",
+      "name": "Rysk V12",
+      "category": "Options Vault",
+      "chains": [
+        "Hyperliquid L1",
+        "Ethereum"
+      ],
+      "tvl": 34539589.62862216,
+      "change7d": 27.5,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 511,
+      "listedAt": "2025-07-11",
+      "url": "https://app.rysk.finance",
+      "twitter": "https://x.com/ryskfinance",
+      "description": "Rysk V12 introduces a new way to earn high, sustainable yield on ETH, BTC, and any volatile asset in DeFi. DeFi’s biggest gap has been obvious: scalable, efficient returns on its core assets. These as",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 70,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "📈 TVL bùng nổ"
+      ],
+      "reasons": [
+        "TVL cao ($34.5M)",
+        "TVL 7 ngày tăng mạnh +27.5%"
+      ]
+    },
+    {
+      "id": "rad_fira",
+      "slug": "fira",
+      "name": "Fira",
+      "category": "Lending",
+      "chains": [
+        "Ethereum"
+      ],
+      "tvl": 30549966.127088856,
+      "change7d": 43,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 311,
+      "listedAt": "2026-01-27",
+      "url": "https://www.fira.money/",
+      "twitter": "https://x.com/Fira_Lend",
+      "description": "Fixed-rate lending and borrowing, onchain. Lock rates. Sell yield. Exit anytime.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 70,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "📈 TVL bùng nổ"
+      ],
+      "reasons": [
+        "TVL cao ($30.5M)",
+        "TVL 7 ngày tăng mạnh +43%"
+      ]
+    },
+    {
+      "id": "rad_chain_unichain",
+      "slug": "unichain",
+      "name": "Unichain (Chain)",
+      "category": "L1 / L2 Chain",
+      "chains": [
+        "Unichain"
+      ],
+      "tvl": 17970895.4006775,
+      "change7d": null,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 999,
+      "listedAt": "",
+      "url": "https://defillama.com/chain/Unichain",
+      "twitter": "",
+      "description": "Hệ sinh thái Unichain chưa phát hành token gốc — có thể theo dõi cầu nối, dApp testnet & hoạt động on-chain.",
+      "source": "tokenless-chain",
+      "suggestedToolKind": "testnet-rpc",
+      "score": 70,
+      "tier": "A",
+      "tags": [
+        "⛓️ Chain chưa có Token"
+      ],
+      "reasons": [
+        "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
+        "TVL tốt ($18.0M)"
+      ]
+    },
+    {
+      "id": "rad_chain_etherlink",
+      "slug": "etherlink",
+      "name": "Etherlink (Chain)",
+      "category": "L1 / L2 Chain",
+      "chains": [
+        "Etherlink"
+      ],
+      "tvl": 14643275.179774893,
+      "change7d": null,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 999,
+      "listedAt": "",
+      "url": "https://defillama.com/chain/Etherlink",
+      "twitter": "",
+      "description": "Hệ sinh thái Etherlink chưa phát hành token gốc — có thể theo dõi cầu nối, dApp testnet & hoạt động on-chain.",
+      "source": "tokenless-chain",
+      "suggestedToolKind": "testnet-rpc",
+      "score": 70,
+      "tier": "A",
+      "tags": [
+        "⛓️ Chain chưa có Token"
+      ],
+      "reasons": [
+        "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
+        "TVL tốt ($14.6M)"
+      ]
+    },
+    {
+      "id": "rad_chain_stratochain",
+      "slug": "stratochain",
+      "name": "Strato Chain (Chain)",
+      "category": "L1 / L2 Chain",
+      "chains": [
+        "Strato Chain"
+      ],
+      "tvl": 12806545.974674731,
+      "change7d": null,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 999,
+      "listedAt": "",
+      "url": "https://defillama.com/chain/Strato%20Chain",
+      "twitter": "",
+      "description": "Hệ sinh thái Strato Chain chưa phát hành token gốc — có thể theo dõi cầu nối, dApp testnet & hoạt động on-chain.",
+      "source": "tokenless-chain",
+      "suggestedToolKind": "testnet-rpc",
+      "score": 70,
+      "tier": "A",
+      "tags": [
+        "⛓️ Chain chưa có Token"
+      ],
+      "reasons": [
+        "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
+        "TVL tốt ($12.8M)"
+      ]
+    },
+    {
+      "id": "rad_chain_soneium",
+      "slug": "soneium",
+      "name": "Soneium (Chain)",
+      "category": "L1 / L2 Chain",
+      "chains": [
+        "Soneium"
+      ],
+      "tvl": 9132819.139878633,
+      "change7d": null,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 999,
+      "listedAt": "",
+      "url": "https://defillama.com/chain/Soneium",
+      "twitter": "",
+      "description": "Hệ sinh thái Soneium chưa phát hành token gốc — có thể theo dõi cầu nối, dApp testnet & hoạt động on-chain.",
+      "source": "tokenless-chain",
+      "suggestedToolKind": "testnet-rpc",
+      "score": 70,
+      "tier": "A",
+      "tags": [
+        "⛓️ Chain chưa có Token"
+      ],
+      "reasons": [
+        "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
+        "TVL tốt ($9.1M)"
+      ]
+    },
+    {
+      "id": "rad_bulk",
+      "slug": "bulk",
+      "name": "BULK",
+      "category": "Derivatives",
+      "chains": [
+        "Solana"
+      ],
+      "tvl": 7215486.463125161,
+      "change7d": 8.1,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 179,
+      "listedAt": "2026-06-08",
+      "url": "https://www.bulk.trade/",
+      "twitter": "https://x.com/bulktrade",
+      "description": "BULK is a specialized execution layer built for high-performance derivatives trading, combining low-latency order matching, portfolio margining and real-time risk management",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 70,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL tốt ($7.2M)",
+        "TVL 7 ngày tăng +8.1%",
+        "Dự án còn sớm (179 ngày)",
+        "Nằm trên hệ nóng: Solana"
+      ]
+    },
+    {
+      "id": "rad_faiyah-staking",
+      "slug": "faiyah-staking",
+      "name": "Faiyah Staking",
+      "category": "Yield",
+      "chains": [
+        "Xphere"
+      ],
+      "tvl": 3391784.1632515057,
+      "change7d": 5.6,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 64,
+      "listedAt": "2026-10-01",
+      "url": "https://defillama.com/protocol/faiyah-staking",
+      "twitter": "",
+      "description": "Fixed-APR staking pools on Xphere. Users lock XEF or XP for a set term and earn rewards at the pool's APR",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 70,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "🆕 Dự án mới"
+      ],
+      "reasons": [
+        "TVL tốt ($3.4M)",
+        "TVL 7 ngày tăng +5.6%",
+        "Mới xuất hiện (64 ngày trước)"
+      ]
+    },
+    {
+      "id": "rad_templar-precept",
+      "slug": "templar-precept",
+      "name": "Templar Precept",
+      "category": "Lending",
+      "chains": [
+        "Stellar"
+      ],
+      "tvl": 1479427.8105874166,
+      "change7d": 2582468.4,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 30,
+      "listedAt": "2026-11-04",
+      "url": "https://precept.templarfi.org",
+      "twitter": "https://x.com/TemplarProtocol",
+      "description": "Templar Precept, lending markets on Stellar by the Templar Protocol team. Precept is a fork of Blend v2.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 70,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "📈 TVL bùng nổ",
+        "🆕 Dự án mới"
+      ],
+      "reasons": [
+        "TVL 7 ngày tăng mạnh +2582468.4%",
+        "Mới xuất hiện (30 ngày trước)"
+      ]
+    },
+    {
+      "id": "rad_rocketswap-anubis-v3",
+      "slug": "rocketswap-anubis-v3",
+      "name": "Rocketswap Anubis V3",
+      "category": "Dexs",
+      "chains": [
+        "Anubis"
+      ],
+      "tvl": 1167257.3192769876,
+      "change7d": 32.2,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 28,
+      "listedAt": "2026-11-07",
+      "url": "https://defillama.com/protocol/rocketswap-anubis-v3",
+      "twitter": "https://x.com/Rocket_Swap_",
+      "description": "Rocketswap is a decentralized exchange on Anubis.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 70,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "📈 TVL bùng nổ",
+        "🆕 Dự án mới"
+      ],
+      "reasons": [
+        "TVL 7 ngày tăng mạnh +32.2%",
+        "Mới xuất hiện (28 ngày trước)"
+      ]
+    },
+    {
+      "id": "rad_phoenix-perp",
+      "slug": "phoenix-perp",
+      "name": "Phoenix Perp",
+      "category": "Derivatives",
+      "chains": [
+        "Solana"
+      ],
+      "tvl": 25077288.115981273,
+      "change7d": 6.7,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 251,
+      "listedAt": "2026-03-28",
+      "url": "https://phoenix.trade",
+      "twitter": "https://x.com/PhoenixTrade",
+      "description": "Phoenix Perp is a decentralized perpetual futures market on Solana that is fully on-chain, non-custodial, and crankless.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 69,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL cao ($25.1M)",
+        "TVL 7 ngày tăng +6.7%",
+        "Nằm trên hệ nóng: Solana"
+      ]
+    },
+    {
+      "id": "rad_definity-staked-sol",
+      "slug": "definity-staked-sol",
+      "name": "Definity Staked SOL",
+      "category": "Liquid Staking",
+      "chains": [
+        "Solana"
+      ],
+      "tvl": 17592216.526460525,
+      "change7d": -23.1,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 65,
+      "listedAt": "2026-09-30",
+      "url": "https://www.definity.finance/",
+      "twitter": "https://x.com/RealDefinity",
+      "description": "Stake SOL on Definity, receive definSOL tokens.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 69,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "🆕 Dự án mới"
+      ],
+      "reasons": [
+        "TVL tốt ($17.6M)",
+        "Mới xuất hiện (65 ngày trước)",
+        "Nằm trên hệ nóng: Solana"
+      ]
+    },
+    {
+      "id": "rad_japan-staked-sol",
+      "slug": "japan-staked-sol",
+      "name": "Japan Staked SOL",
+      "category": "Liquid Staking",
+      "chains": [
+        "Solana"
+      ],
+      "tvl": 14134700.839892795,
+      "change7d": -22.8,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 78,
+      "listedAt": "2026-09-17",
+      "url": "https://japansol.com/",
+      "twitter": "",
+      "description": "japanSOL is a Solana liquid staking token issued jointly by Allied Architects, Dawn Labs and DeFi Development Corp., built on Sanctum and tradable on Jupiter",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 69,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "🆕 Dự án mới"
+      ],
+      "reasons": [
+        "TVL tốt ($14.1M)",
+        "Mới xuất hiện (78 ngày trước)",
+        "Nằm trên hệ nóng: Solana"
+      ]
+    },
+    {
+      "id": "rad_raiku-staked-sol",
+      "slug": "raiku-staked-sol",
+      "name": "Raiku Staked SOL",
+      "category": "Liquid Staking",
+      "chains": [
+        "Solana"
+      ],
+      "tvl": 10402101.915184466,
+      "change7d": -20.9,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 77,
+      "listedAt": "2026-09-19",
+      "url": "https://stake.raiku.com",
+      "twitter": "https://x.com/Raikucom",
+      "description": "Raiku Staked SOL (rkuSOL) is the liquid staking token of Raiku, a Solana blockspace-auction network; stakers earn staking rewards + MEV + blockspace auction revenue.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 69,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "🆕 Dự án mới"
+      ],
+      "reasons": [
+        "TVL tốt ($10.4M)",
+        "Mới xuất hiện (77 ngày trước)",
+        "Nằm trên hệ nóng: Solana"
+      ]
+    },
+    {
+      "id": "rad_mezzanine",
+      "slug": "mezzanine",
+      "name": "Mezzanine",
+      "category": "Yield",
+      "chains": [
+        "Ethereum",
+        "Solana"
+      ],
+      "tvl": 6524650.968739015,
+      "change7d": 1.1,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 38,
+      "listedAt": "2026-10-27",
+      "url": "https://mezz.finance/",
+      "twitter": "https://x.com/mezzanine_fi",
+      "description": "Structured yield protocol offering senior and junior tranches with different risk and return profiles.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 69,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "🆕 Dự án mới"
+      ],
+      "reasons": [
+        "TVL tốt ($6.5M)",
+        "Mới xuất hiện (38 ngày trước)",
+        "Nằm trên hệ nóng: Solana"
+      ]
+    },
+    {
+      "id": "rad_loopscale-curation",
+      "slug": "loopscale-curation",
+      "name": "Loopscale Curation",
+      "category": "Risk Curators",
+      "chains": [
+        "Solana"
+      ],
+      "tvl": 5189999.197372176,
+      "change7d": -2.8,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 65,
+      "listedAt": "2026-09-30",
+      "url": "https://loop.sl",
+      "twitter": "https://x.com/Loopscale",
+      "description": "Risk-curation infrastructure enabling third-party curators to create and manage lending vaults by setting collateral eligibility, lending terms, risk limits, liquidity parameters, and capital allocati",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 69,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "🆕 Dự án mới"
+      ],
+      "reasons": [
+        "TVL tốt ($5.2M)",
+        "Mới xuất hiện (65 ngày trước)",
+        "Nằm trên hệ nóng: Solana"
+      ]
+    },
+    {
+      "id": "rad_startale-usd",
+      "slug": "startale-usd",
+      "name": "Startale USD",
+      "category": "Stablecoin Wrapper",
+      "chains": [
+        "Soneium"
+      ],
+      "tvl": 4292267.804607,
+      "change7d": 0.1,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 44,
+      "listedAt": "2026-10-21",
+      "url": "https://usd.startale.com/",
+      "twitter": "https://x.com/StartaleApp",
+      "description": "Startale USD (USDSC) is Startale's native stablecoin on Soneium, an M0 extension backed 1:1 by $M, which is backed by short-dated US Treasury bills",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 69,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "🆕 Dự án mới"
+      ],
+      "reasons": [
+        "TVL tốt ($4.3M)",
+        "Mới xuất hiện (44 ngày trước)",
+        "Nằm trên hệ nóng: Soneium"
+      ]
+    },
+    {
+      "id": "rad_figure-markets-exchange",
+      "slug": "figure-markets-exchange",
+      "name": "Figure Markets Exchange",
+      "category": "OTC Marketplace",
+      "chains": [
+        "Provenance"
+      ],
+      "tvl": 137545505.58021498,
+      "change7d": 13.6,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 494,
+      "listedAt": "2025-07-28",
+      "url": "https://www.figuremarkets.com/crypto-exchange/",
+      "twitter": "https://x.com/figuremarkets",
+      "description": "A crypto exchange designed for traders who demand more. Benefit from the security and asset control of decentralized custody with the ease and liquidity of a centralized exchange",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 68,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL rất lớn ($137.5M)",
+        "TVL 7 ngày tăng +13.6%"
+      ]
+    },
+    {
+      "id": "rad_shift-defi",
+      "slug": "shift-defi",
+      "name": "Shift DeFi",
+      "category": "Yield",
+      "chains": [
+        "Ethereum"
+      ],
+      "tvl": 77662632.20187475,
+      "change7d": 0,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 65,
+      "listedAt": "2026-09-30",
+      "url": "https://shiftdefi.com/",
+      "twitter": "https://x.com/Shift_DeFi",
+      "description": "A non-custodial DeFi platform bringing an institutional approach to portfolio construction, risk management, and on-chain yield",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 68,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "🆕 Dự án mới"
+      ],
+      "reasons": [
+        "TVL cao ($77.7M)",
+        "Mới xuất hiện (65 ngày trước)"
+      ]
+    },
+    {
+      "id": "rad_phase-delegation",
+      "slug": "phase-delegation",
+      "name": "Phase Delegation",
+      "category": "Liquid Staking",
+      "chains": [
+        "Solana"
+      ],
+      "tvl": 61545726.13351859,
+      "change7d": -22.4,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 99,
+      "listedAt": "2026-08-27",
+      "url": "https://defillama.com/protocol/phase-delegation",
+      "twitter": "https://x.com/phase_",
+      "description": "pdSOL is a multi-validator liquid staking pool on Solana",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 68,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL cao ($61.5M)",
+        "Dự án còn sớm (99 ngày)",
+        "Nằm trên hệ nóng: Solana"
+      ]
+    },
+    {
+      "id": "rad_azverse-perps",
+      "slug": "azverse-perps",
+      "name": "AZverse Perps",
+      "category": "Derivatives",
+      "chains": [
+        "Arbitrum",
+        "Binance",
+        "Ethereum",
+        "Bitcoin",
+        "Berachain"
+      ],
+      "tvl": 52166154.5822544,
+      "change7d": 0.3,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 126,
+      "listedAt": "2026-07-31",
+      "url": "https://defillama.com/protocol/azverse-perps",
+      "twitter": "https://x.com/AZverse_Global",
+      "description": "AZverse is a DEX infrastructure protocol providing shared liquidity and a trading engine for DEX builders.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 68,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL cao ($52.2M)",
+        "Dự án còn sớm (126 ngày)",
+        "Nằm trên hệ nóng: Berachain"
+      ]
+    },
+    {
+      "id": "rad_drakewell-usddw",
+      "slug": "drakewell-usddw",
+      "name": "Drakewell USDdw",
+      "category": "Basis Trading",
+      "chains": [
+        "Arbitrum",
+        "Ethereum",
+        "Aleo"
+      ],
+      "tvl": 29764391.81200719,
+      "change7d": 3.6,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 63,
+      "listedAt": "2026-10-02",
+      "url": "https://drakewell.fi",
+      "twitter": "https://x.com/drakewell_fi",
+      "description": "JDrakewell is an issuer of onchain structured products, incubated by JPEG Trading, a high-frequency trading firm active across global crypto and DeFi markets. Its products are USDdw, a fixed yield tok",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 68,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "🆕 Dự án mới"
+      ],
+      "reasons": [
+        "TVL cao ($29.8M)",
+        "Mới xuất hiện (63 ngày trước)"
+      ]
+    },
+    {
+      "id": "rad_august-digital",
+      "slug": "august-digital",
+      "name": "August Digital",
+      "category": "Risk Curators",
+      "chains": [
+        "Monad",
+        "Ethereum"
+      ],
+      "tvl": 27195426.862763975,
+      "change7d": -1.9,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 93,
+      "listedAt": "2026-09-02",
+      "url": "https://augustdigital.io/",
+      "twitter": "https://x.com/august_digital",
+      "description": "August Digital provides institutional on-chain infrastructure and curates non-custodial USDC lending vaults on Morpho.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 68,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL cao ($27.2M)",
+        "Dự án còn sớm (93 ngày)",
+        "Nằm trên hệ nóng: Monad"
+      ]
+    },
+    {
+      "id": "rad_gamma-research",
+      "slug": "gamma-research",
+      "name": "Gamma Research",
+      "category": "Risk Curators",
+      "chains": [
+        "Monad"
+      ],
+      "tvl": 23921427.6713108,
+      "change7d": -2.7,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 92,
+      "listedAt": "2026-09-03",
+      "url": "https://gammaresearch.xyz/",
+      "twitter": "https://x.com/Gamma_Research_",
+      "description": "Gamma Research provides institutional risk management and strategy curation for on-chain vaults.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 68,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL cao ($23.9M)",
+        "Dự án còn sớm (92 ngày)",
+        "Nằm trên hệ nóng: Monad"
+      ]
+    },
+    {
+      "id": "rad_y10k-capital",
+      "slug": "y10k-capital",
+      "name": "Y10K Capital",
+      "category": "Risk Curators",
+      "chains": [
+        "Ethereum",
+        "Monad",
+        "Sei"
+      ],
+      "tvl": 20372814.12469627,
+      "change7d": -23.2,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 142,
+      "listedAt": "2026-07-15",
+      "url": "https://www.y10k.capital/",
+      "twitter": "https://x.com/y10kcapital",
+      "description": "Actively managed onchain vehicle by Yield Network and RockawayX team focused on private onchain liquidity deals.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 68,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL cao ($20.4M)",
+        "Dự án còn sớm (142 ngày)",
+        "Nằm trên hệ nóng: Monad"
+      ]
+    },
+    {
+      "id": "rad_sentora-curator",
+      "slug": "sentora-curator",
+      "name": "Sentora Curator",
+      "category": "Risk Curators",
+      "chains": [
+        "Ethereum",
+        "Ink",
+        "Solana",
+        "Tempo"
+      ],
+      "tvl": 2482362263.847368,
+      "change7d": -8.5,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 428,
+      "listedAt": "2025-10-03",
+      "url": "https://sentora.com/",
+      "twitter": "https://x.com/SentoraHQ",
+      "description": "Sentora provides the institutional-grade foundation for powering the next generation of DeFi solutions. Sentora's vault platform unlocks access to DeFi through sophisticated strategies, robust risk ma",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 67,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL rất lớn ($2482.4M)",
+        "Nằm trên hệ nóng: Ink, Solana"
+      ]
+    },
+    {
+      "id": "rad_steakhouse-financial",
+      "slug": "steakhouse-financial",
+      "name": "Steakhouse Financial",
+      "category": "Risk Curators",
+      "chains": [
+        "Base",
+        "Ethereum",
+        "Robinhood Chain",
+        "Arbitrum",
+        "Solana"
+      ],
+      "tvl": 2178672455.875808,
+      "change7d": -11.8,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 563,
+      "listedAt": "2025-05-20",
+      "url": "https://www.steakhouse.financial/",
+      "twitter": "https://x.com/SteakhouseFi",
+      "description": "We build transparent, efficient, and accessible financial primitives to power the next generation of capital markets on public blockchains",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 67,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL rất lớn ($2178.7M)",
+        "Nằm trên hệ nóng: Base, Solana"
+      ]
+    },
+    {
+      "id": "rad_ccip",
+      "slug": "ccip",
+      "name": "CCIP",
+      "category": "Bridge",
+      "chains": [
+        "Ethereum",
+        "Solana",
+        "Avalanche",
+        "Hyperliquid L1",
+        "Base"
+      ],
+      "tvl": 1517218231.3011277,
+      "change7d": -9.8,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 185,
+      "listedAt": "2026-06-02",
+      "url": "https://chain.link/cross-chain",
+      "twitter": "https://x.com/chainlink",
+      "description": "Chainlink CCIP is a cross-chain interoperability protocol that lets apps and assets move tokens and messages across blockchains through Chainlink’s own secure messaging and transfer layer",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 67,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL rất lớn ($1517.2M)",
+        "Nằm trên hệ nóng: Solana, Base"
+      ]
+    },
+    {
+      "id": "rad_gauntlet",
+      "slug": "gauntlet",
+      "name": "Gauntlet",
+      "category": "Risk Curators",
+      "chains": [
+        "Base",
+        "Binance",
+        "Ethereum",
+        "Arbitrum",
+        "Arc"
+      ],
+      "tvl": 1353688628.386307,
+      "change7d": -14.1,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 563,
+      "listedAt": "2025-05-20",
+      "url": "https://www.gauntlet.xyz",
+      "twitter": "https://x.com/gauntlet_xyz",
+      "description": "Our vaults provide risk-adjusted DeFi yields for institutional capital at scale. These strategies are optimized by our automated risk platform— designed by the most vigilant, quantitative minds in cry",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 67,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL rất lớn ($1353.7M)",
+        "Nằm trên hệ nóng: Base"
+      ]
+    },
+    {
+      "id": "rad_veda",
+      "slug": "veda",
+      "name": "Veda",
+      "category": "Onchain Capital Allocator",
+      "chains": [
+        "Ink",
+        "Ethereum",
+        "Optimism",
+        "Monad",
+        "Plasma"
+      ],
+      "tvl": 1199893042.961109,
+      "change7d": -17.6,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 652,
+      "listedAt": "2025-02-20",
+      "url": "https://veda.tech",
+      "twitter": "https://x.com/veda_labs",
+      "description": "Veda is the leading DeFi vault platform, enabling crypto applications, asset issuers, and protocols to build consumer-grade cross chain yield products. Veda's technology is powering many of DeFi's lar",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 67,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL rất lớn ($1199.9M)",
+        "Nằm trên hệ nóng: Ink, Monad"
+      ]
+    },
+    {
+      "id": "rad_unit",
+      "slug": "unit",
+      "name": "Unit",
+      "category": "Bridge",
+      "chains": [
+        "Bitcoin",
+        "Zcash",
+        "Ethereum",
+        "Solana",
+        "Plasma"
+      ],
+      "tvl": 714442256.6995094,
+      "change7d": -16.6,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 658,
+      "listedAt": "2025-02-14",
+      "url": "https://hyperunit.xyz/deposit",
+      "twitter": "https://x.com/unitxyz",
+      "description": "Unit is the asset tokenization layer on Hyperliquid, enabling seamless deposits and withdrawals.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 67,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL rất lớn ($714.4M)",
+        "Nằm trên hệ nóng: Solana"
+      ]
+    },
+    {
+      "id": "rad_upshift",
+      "slug": "upshift",
+      "name": "Upshift",
+      "category": "Onchain Capital Allocator",
+      "chains": [
+        "Ethereum",
+        "Stellar",
+        "Monad",
+        "Flare",
+        "Hyperliquid L1"
+      ],
+      "tvl": 522609792.36187154,
+      "change7d": 0.9,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 730,
+      "listedAt": "2024-12-04",
+      "url": "https://app.upshift.finance",
+      "twitter": "https://x.com/upshift_fi",
+      "description": "Upshift opens access to transparent yields backed by secure risk controls. Supply, stake and access cross-chain yields.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 67,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL rất lớn ($522.6M)",
+        "Nằm trên hệ nóng: Monad"
+      ]
+    },
+    {
+      "id": "rad_binance-staked-sol",
+      "slug": "binance-staked-sol",
+      "name": "Binance Staked SOL",
+      "category": "Liquid Staking",
+      "chains": [
+        "Solana"
+      ],
+      "tvl": 512007765.5839382,
+      "change7d": -30.9,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 814,
+      "listedAt": "2024-09-12",
+      "url": "https://www.binance.com/en/solana-staking",
+      "twitter": "https://x.com/binance",
+      "description": "Stake SOL and get BNSOL as the tokenized representation on your staked SOL",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 67,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL rất lớn ($512.0M)",
+        "Nằm trên hệ nóng: Solana"
+      ]
+    },
+    {
+      "id": "rad_aster-bridge",
+      "slug": "aster-bridge",
+      "name": "Aster Bridge",
+      "category": "Bridge",
+      "chains": [
+        "Binance",
+        "Ethereum",
+        "Arbitrum",
+        "Solana",
+        "Scroll"
+      ],
+      "tvl": 481829516.43657374,
+      "change7d": -11.4,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 882,
+      "listedAt": "2024-07-05",
+      "url": "https://www.asterdex.com",
+      "twitter": "https://x.com/Aster_DEX",
+      "description": "Aster is a decentralized perpetual exchange built for everyone. It offers MEV-free, one-click trading with up to 1001x leverage in Simple Mode, and full-featured, pro-grade tools in Pro Mode. Backed b",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 67,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL rất lớn ($481.8M)",
+        "Nằm trên hệ nóng: Solana, Scroll"
+      ]
+    },
+    {
+      "id": "rad_rocketswap-anubis-v2",
+      "slug": "rocketswap-anubis-v2",
+      "name": "RocketSwap Anubis V2",
+      "category": "Dexs",
+      "chains": [
+        "Anubis"
+      ],
+      "tvl": 418238160.6401706,
+      "change7d": 2.6,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 157,
+      "listedAt": "2026-06-30",
+      "url": "https://defillama.com/protocol/rocketswap-anubis-v2",
+      "twitter": "https://x.com/Rocket_Swap_",
+      "description": "RocketSwap is a Uniswap V2 fork DEX deployed on Anubis.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 67,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL rất lớn ($418.2M)",
+        "Dự án còn sớm (157 ngày)"
+      ]
+    },
+    {
+      "id": "rad_cian-yield-layer",
+      "slug": "cian-yield-layer",
+      "name": "CIAN Yield Layer",
+      "category": "Yield Aggregator",
+      "chains": [
+        "Mantle",
+        "Ethereum",
+        "Arbitrum",
+        "Optimism",
+        "Base"
+      ],
+      "tvl": 226532103.99171722,
+      "change7d": -14.5,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 746,
+      "listedAt": "2024-11-18",
+      "url": "https://yieldlayer.cian.app/vaults/0xB13aa2d0345b0439b064f26B82D8dCf3f508775d?chainId=1&utm_source=TPFDZE",
+      "twitter": "https://x.com/CIAN_protocol",
+      "description": "Redistribute Yield Sources For Sustainable DeFi & Optimized APY For Your Assets",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 67,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL rất lớn ($226.5M)",
+        "Nằm trên hệ nóng: Base"
+      ]
+    },
+    {
+      "id": "rad_rockawayx",
+      "slug": "rockawayx",
+      "name": "RockawayX",
+      "category": "Risk Curators",
+      "chains": [
+        "Ethereum",
+        "Solana",
+        "Pharos",
+        "Monad",
+        "Base"
+      ],
+      "tvl": 218751623.04110232,
+      "change7d": -17,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 253,
+      "listedAt": "2026-03-26",
+      "url": "https://rockawayx.com/",
+      "twitter": "https://x.com/Rockaway_X",
+      "description": "On-chain asset manager. Risk curator on Morpho and other DeFi lending protocols. Market-neutral yield strategies for institutional and HNWI clients - stablecoins, ETH, BTC, SOL",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 67,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL rất lớn ($218.8M)",
+        "Nằm trên hệ nóng: Solana, Monad"
+      ]
+    },
+    {
+      "id": "rad_defi-saver-asset-management",
+      "slug": "defi-saver-asset-management",
+      "name": "Defi Saver Asset Management",
+      "category": "CDP Manager",
+      "chains": [
+        "Ethereum",
+        "Arbitrum",
+        "Optimism",
+        "Base"
+      ],
+      "tvl": 201878446.07124448,
+      "change7d": -5.5,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 9999,
+      "listedAt": "",
+      "url": "https://defisaver.com/",
+      "twitter": "https://x.com/DefiSaver",
+      "description": "DeFi Saver is a one-stop management solution for decentralized finance with advanced leverage management tools and unique automated management features.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 67,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL rất lớn ($201.9M)",
+        "Nằm trên hệ nóng: Base"
+      ]
+    }
+  ]
+}

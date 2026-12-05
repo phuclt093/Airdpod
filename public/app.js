@@ -1,0 +1,1270 @@
+const LS_KEY = 'airdpod_pages_state_v1';
+const LS_REPO = 'airdpod_gh_repo';
+
+const state = {
+  mode: 'local', // 'local' (Node server) | 'pages' (GitHub Pages static)
+  data: null,
+  radarFeed: { generatedAt: null, items: [], faucets: [], sources: [] },
+  activeTab: 'radar',
+};
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => [...document.querySelectorAll(sel)];
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function localUid(prefix = 'id') {
+  return `${prefix}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.add('hidden'), 3400);
+}
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    headers: { 'content-type': 'application/json', ...(opts.headers || {}) },
+    ...opts,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+// ---- STATIC GITHUB PAGES FALLBACK STORAGE (localStorage) ----
+function loadPagesLocalState(feed) {
+  const today = todayStr();
+  let saved = null;
+  try {
+    saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+  } catch {
+    saved = null;
+  }
+  const base = saved || {
+    airdrops: [],
+    wallets: [],
+    networks: [
+      { id: 'net_sepolia', name: 'Ethereum Sepolia', kind: 'evm', symbol: 'ETH', rpcUrl: 'https://ethereum-sepolia-rpc.publicnode.com', explorerUrl: 'https://sepolia.etherscan.io', faucetUrl: 'https://cloud.google.com/application/web3/faucet/ethereum/sepolia' },
+      { id: 'net_base_sepolia', name: 'Base Sepolia', kind: 'evm', symbol: 'ETH', rpcUrl: 'https://sepolia.base.org', explorerUrl: 'https://sepolia.basescan.org', faucetUrl: 'https://www.alchemy.com/faucets/base-sepolia' },
+      { id: 'net_sol_devnet', name: 'Solana Devnet', kind: 'solana', symbol: 'SOL', rpcUrl: 'https://api.devnet.solana.com', explorerUrl: 'https://explorer.solana.com/?cluster=devnet', faucetUrl: 'https://faucet.solana.com/' },
+    ],
+    completions: {},
+    toolProposals: [],
+  };
+  const streak = computeLocalStreak(base.completions || {});
+  return {
+    today,
+    streak,
+    airdrops: base.airdrops || [],
+    wallets: base.wallets || [],
+    networks: base.networks || [],
+    completions: base.completions || {},
+    completionsToday: (base.completions || {})[today] || {},
+    tools: [],
+    toolRuns: [],
+    toolProposals: base.toolProposals || [],
+    faucets: feed?.faucets || [],
+    radarFeed: feed,
+    notifyConfigured: false,
+  };
+}
+
+function savePagesLocalState() {
+  if (state.mode !== 'pages' || !state.data) return;
+  const payload = {
+    airdrops: state.data.airdrops,
+    wallets: state.data.wallets,
+    networks: state.data.networks,
+    completions: state.data.completions || { [state.data.today]: state.data.completionsToday || {} },
+    toolProposals: state.data.toolProposals || [],
+  };
+  localStorage.setItem(LS_KEY, JSON.stringify(payload));
+}
+
+function computeLocalStreak(completions) {
+  let streak = 0;
+  const cur = new Date();
+  const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  if (!Object.keys(completions[fmt(cur)] || {}).length) cur.setDate(cur.getDate() - 1);
+  for (let i = 0; i < 365; i++) {
+    if (Object.keys(completions[fmt(cur)] || {}).length > 0) {
+      streak++;
+      cur.setDate(cur.getDate() - 1);
+    } else break;
+  }
+  return streak;
+}
+
+// ---- BOOT / REFRESH ----
+async function refreshState() {
+  if (state.mode === 'pages') {
+    state.data.streak = computeLocalStreak(state.data.completions || {});
+    renderAll();
+    return;
+  }
+  try {
+    state.data = await api('/api/state');
+    state.radarFeed = state.data.radarFeed || state.radarFeed;
+    state.mode = 'local';
+    renderAll();
+  } catch {
+    // Fallback sang chế độ GitHub Pages static!
+    state.mode = 'pages';
+    let feed = { generatedAt: null, items: [], faucets: [], sources: [] };
+    try {
+      const r = await fetch(`./data/radar-feed.json?t=${Date.now()}`);
+      if (r.ok) feed = await r.json();
+    } catch {
+      // ignore
+    }
+    state.radarFeed = feed;
+    state.data = loadPagesLocalState(feed);
+    renderAll();
+  }
+}
+
+function switchTab(name) {
+  state.activeTab = name;
+  $$('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+  $$('.panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${name}`));
+}
+
+function renderAll() {
+  if (!state.data) return;
+  const isPages = state.mode === 'pages';
+  $('#modeBadge').textContent = isPages ? '☁️ GitHub Pages' : '🟢 Local Server';
+  $('#modeBadge').className = `pill ${isPages ? 'badge-primary' : 'badge-ok'}`;
+  $('#todayBadge').textContent = `📅 ${state.data.today}`;
+  $('#streakBadge').textContent = `🔥 Streak ${state.data.streak} ngày`;
+
+  if (isPages) {
+    $('#btnAutoDiscover').textContent = '⟳ Tải lại Feed mới nhất';
+    $('#toolsModeBanner').innerHTML =
+      '☁️ <strong>Đang ở chế độ GitHub Pages:</strong> Bạn có thể duyệt Radar, quản lý kèo và tạo <strong>Đề xuất viết Tool</strong> ngay tại đây. Để chạy plugin <code>tools/*.mjs</code> cục bộ, chạy <code>npm start</code> trên máy tính.';
+    $('#btnReloadTools').style.display = 'none';
+    $('#btnOpenNewTool').style.display = 'none';
+    $('#sseStatus').textContent = '☁️ Chế độ tĩnh (chạy npm start cục bộ để dùng Live Terminal)';
+  }
+
+  renderRadar();
+  renderFaucets();
+  renderDaily();
+  renderAirdrops();
+  renderWallets();
+  renderProposals();
+  renderTools();
+}
+
+// ---- TAB 1: RADAR & AUTO DISCOVER ----
+function renderRadar() {
+  const feed = state.radarFeed || { items: [], generatedAt: null };
+  const q = ($('#radarSearch').value || '').trim().toLowerCase();
+  const tagFilter = $('#radarTagFilter').value;
+
+  const updatedTxt = feed.generatedAt
+    ? `Cập nhật lúc: ${new Date(feed.generatedAt).toLocaleString('vi-VN')} · Tổng ${feed.items?.length || 0} kèo nổi bật`
+    : 'Chưa có dữ liệu radar — bấm "⚡ Auto Dò Kèo ngay" để quét lần đầu.';
+  $('#radarMeta').textContent = updatedTxt;
+
+  const items = (feed.items || []).filter((it) => {
+    if (tagFilter === 'tier-s' && it.tier !== 'S') return false;
+    if (tagFilter === 'chain' && it.source !== 'tokenless-chain') return false;
+    if (tagFilter === 'boom' && !(typeof it.change7d === 'number' && it.change7d >= 20)) return false;
+    if (tagFilter === 'new' && !(it.ageDays <= 90)) return false;
+    if (q && !`${it.name} ${it.category} ${(it.chains || []).join(' ')} ${it.description}`.toLowerCase().includes(q)) {
+      return false;
+    }
+    return true;
+  });
+
+  if (!items.length) {
+    $('#radarResults').innerHTML = `<p class="muted">Không có kèo nào khớp bộ lọc. Hãy thử chọn "Tất cả tín hiệu" hoặc bấm <strong>⚡ Auto Dò Kèo ngay</strong>.</p>`;
+    return;
+  }
+
+  $('#radarResults').innerHTML = items
+    .map((it) => {
+      const tierCls = it.tier === 'S' ? 'tier-s' : it.tier === 'A' ? 'tier-a' : 'tier-b';
+      const moneyBadges = [];
+      if (it.raisedMillions > 0) {
+        moneyBadges.push(`<span class="badge badge-warn">💰 $${it.raisedMillions}M${it.round ? ` · ${esc(it.round)}` : ''}</span>`);
+      }
+      if (it.tvl > 0) {
+        moneyBadges.push(`<span class="badge badge-ok">TVL $${(it.tvl / 1e6).toFixed(1)}M</span>`);
+      }
+      if (typeof it.change7d === 'number') {
+        moneyBadges.push(`<span class="badge ${it.change7d >= 0 ? 'badge-ok' : 'badge-err'}">7d: ${it.change7d >= 0 ? '+' : ''}${it.change7d}%</span>`);
+      }
+
+      return `
+        <div class="radar-card">
+          <div class="row between gap-8">
+            <strong>${esc(it.name)}</strong>
+            <span class="badge ${tierCls}">Tier ${esc(it.tier)} · ${it.score}đ</span>
+          </div>
+          <div class="row gap-8 wrap">
+            <span class="badge badge-primary">${esc(it.category)}</span>
+            ${moneyBadges.join('')}
+            ${(it.chains || []).slice(0, 3).map((c) => `<span class="badge">${esc(c)}</span>`).join('')}
+          </div>
+          <div class="row gap-8 wrap">
+            ${(it.tags || []).map((t) => `<span class="badge">${esc(t)}</span>`).join('')}
+          </div>
+          ${
+            (it.reasons || []).length
+              ? `<ul class="reasons-list">${it.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`
+              : ''
+          }
+          ${it.description ? `<p class="muted">${esc(it.description)}</p>` : ''}
+          <div class="card-foot wrap">
+            <div class="links-row">
+              ${it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noreferrer">Website ↗</a>` : ''}
+              ${it.twitter ? `<a href="${esc(it.twitter)}" target="_blank" rel="noreferrer">X ↗</a>` : ''}
+            </div>
+            <div class="row gap-8">
+              <button class="btn btn-secondary btn-sm" data-track-radar="${esc(it.id)}">+ Theo dõi</button>
+              <button class="btn btn-primary btn-sm" data-propose-radar="${esc(it.id)}">🛠️ Đề xuất Tool</button>
+            </div>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+function renderFaucets() {
+  const faucets = state.data.faucets || state.radarFeed?.faucets || [];
+  $('#faucetsGrid').innerHTML = faucets
+    .map(
+      (f) => `
+      <div class="radar-card">
+        <div class="row between gap-8">
+          <strong>${esc(f.name)}</strong>
+          <span class="badge badge-primary">${esc(f.chain)}</span>
+        </div>
+        <p class="muted">${esc(f.note)}</p>
+        <a href="${esc(f.url)}" target="_blank" rel="noreferrer">Mở trang Faucet ↗</a>
+      </div>`,
+    )
+    .join('');
+}
+
+// ---- TAB 2: DAILY ----
+function renderDaily() {
+  const { airdrops, completionsToday, wallets, tools, streak, toolProposals } = state.data;
+  const activeAirdrops = airdrops.filter((a) => a.status === 'Đang cày');
+  const allTasks = activeAirdrops.flatMap((a) =>
+    (a.tasks || []).map((t) => ({ ...t, airdropId: a.id, airdropName: a.name, done: Boolean(completionsToday[t.id]) })),
+  );
+  const doneCount = allTasks.filter((t) => t.done).length;
+  const pct = allTasks.length ? Math.round((doneCount / allTasks.length) * 100) : 0;
+
+  $('#kpiGrid').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">Kèo đang cày</div>
+      <div class="kpi-val">${activeAirdrops.length}</div>
+      <div class="kpi-sub">Tổng ${airdrops.length} kèo đã lưu</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Tiến độ hôm nay</div>
+      <div class="kpi-val">${doneCount} / ${allTasks.length}</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Chuỗi chăm chỉ (Streak)</div>
+      <div class="kpi-val">🔥 ${streak} ngày</div>
+      <div class="kpi-sub">Giữ đều mỗi ngày 1–2 tx thật</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Đề xuất Tool & Plugin</div>
+      <div class="kpi-val">${(toolProposals || []).length} đề xuất · ${tools.length} tool</div>
+      <div class="kpi-sub">${wallets.length} ví phụ đang theo dõi</div>
+    </div>
+  `;
+
+  const filter = $('#dailyFilter').value;
+  const container = $('#dailyList');
+  if (!activeAirdrops.length) {
+    container.innerHTML = `<p class="muted">Chưa có kèo nào ở trạng thái "Đang cày". Qua tab <strong>Radar</strong> bấm <strong>+ Theo dõi</strong> hoặc bấm <strong>+ Thêm kèo</strong>!</p>`;
+    return;
+  }
+
+  let html = '';
+  for (const air of activeAirdrops) {
+    const tasks = (air.tasks || [])
+      .map((t) => ({ ...t, done: Boolean(completionsToday[t.id]) }))
+      .filter((t) => (filter === 'all' ? true : filter === 'done' ? t.done : !t.done));
+    if (!tasks.length) continue;
+
+    html += `
+      <div class="daily-group">
+        <div class="daily-group-head">
+          <div class="row gap-8 wrap">
+            <strong>${esc(air.name)}</strong>
+            <span class="badge badge-primary">${esc(air.category)}</span>
+            <span class="badge">${esc(air.chain)}</span>
+          </div>
+          <div class="links-row">
+            ${air.appUrl ? `<a href="${esc(air.appUrl)}" target="_blank" rel="noreferrer">Mở App ↗</a>` : ''}
+            ${air.faucetUrl ? `<a href="${esc(air.faucetUrl)}" target="_blank" rel="noreferrer">Faucet ↗</a>` : ''}
+          </div>
+        </div>
+        ${tasks
+          .map(
+            (t) => `
+          <div class="task-item ${t.done ? 'done' : ''}">
+            <label class="task-left">
+              <input type="checkbox" data-toggle-task="${esc(t.id)}" ${t.done ? 'checked' : ''} />
+              <span class="task-title">${esc(t.title)}</span>
+              <span class="badge">${t.frequency === 'weekly' ? 'Tuần' : t.frequency === 'once' ? '1 lần' : 'Hằng ngày'}</span>
+            </label>
+            ${t.url ? `<a class="btn btn-secondary btn-sm" href="${esc(t.url)}" target="_blank" rel="noreferrer">Làm ngay ↗</a>` : ''}
+          </div>`,
+          )
+          .join('')}
+      </div>
+    `;
+  }
+
+  container.innerHTML = html || `<p class="muted">🎉 Không còn nhiệm vụ nào trong bộ lọc này!</p>`;
+}
+
+// ---- TAB 3: AIRDROPS ----
+function renderAirdrops() {
+  const q = ($('#airdropSearch').value || '').trim().toLowerCase();
+  const stFilter = $('#airdropStatusFilter').value;
+  const list = state.data.airdrops.filter((a) => {
+    if (stFilter !== 'all' && a.status !== stFilter) return false;
+    if (q && !`${a.name} ${a.chain} ${a.category} ${a.notes}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if (!list.length) {
+    $('#airdropsGrid').innerHTML = `<p class="muted">Chưa có kèo nào. Bạn có thể chọn nhanh từ tab <strong>Radar</strong> hoặc bấm <strong>+ Thêm kèo mới</strong>.</p>`;
+    return;
+  }
+
+  $('#airdropsGrid').innerHTML = list
+    .map((a) => {
+      const prioCls = a.priority === 'Cao' ? 'badge-warn' : a.priority === 'Vui' ? 'badge-primary' : '';
+      const stCls = a.status === 'Đang cày' ? 'badge-ok' : a.status === 'Đã Claim' ? 'badge-primary' : '';
+      return `
+        <div class="airdrop-card">
+          <div class="row between gap-8">
+            <h3>${esc(a.name)}</h3>
+            <span class="badge ${stCls}">${esc(a.status)}</span>
+          </div>
+          <div class="row gap-8 wrap">
+            <span class="badge badge-primary">${esc(a.category)}</span>
+            <span class="badge">${esc(a.chain)}</span>
+            <span class="badge ${prioCls}">Ưu tiên: ${esc(a.priority)}</span>
+            <span class="badge">${esc(a.cost || 'Free')}</span>
+          </div>
+          ${a.notes ? `<p class="muted">${esc(a.notes)}</p>` : ''}
+          <div class="muted">📋 ${(a.tasks || []).length} nhiệm vụ</div>
+          <div class="links-row">
+            ${a.appUrl ? `<a href="${esc(a.appUrl)}" target="_blank" rel="noreferrer">App ↗</a>` : ''}
+            ${a.faucetUrl ? `<a href="${esc(a.faucetUrl)}" target="_blank" rel="noreferrer">Faucet ↗</a>` : ''}
+            ${a.docsUrl ? `<a href="${esc(a.docsUrl)}" target="_blank" rel="noreferrer">Docs/X ↗</a>` : ''}
+          </div>
+          <div class="card-foot wrap">
+            <button class="btn btn-primary btn-sm" data-propose-airdrop="${esc(a.id)}">🛠️ Đề xuất Tool</button>
+            <div class="row gap-8">
+              <button class="btn btn-secondary btn-sm" data-edit-airdrop="${esc(a.id)}">Sửa</button>
+              <button class="btn btn-danger btn-sm" data-del-airdrop="${esc(a.id)}">Xóa</button>
+            </div>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+// ---- TAB 4: WALLETS & NETWORKS ----
+async function browserRpcScan(wallet, networks) {
+  const matching = networks.filter((n) => n.enabled !== false && n.kind === wallet.kind);
+  const stats = {};
+  for (const net of matching) {
+    const started = Date.now();
+    try {
+      const rpcReq = async (method, params) => {
+        const res = await fetch(net.rpcUrl, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+        });
+        const j = await res.json();
+        if (j.error) throw new Error(j.error.message || 'RPC error');
+        return j.result;
+      };
+      if (wallet.kind === 'solana') {
+        const bal = await rpcReq('getBalance', [wallet.address]);
+        const sigs = await rpcReq('getSignaturesForAddress', [wallet.address, { limit: 100 }]);
+        stats[net.id] = {
+          networkId: net.id,
+          networkName: net.name,
+          symbol: net.symbol || 'SOL',
+          ok: true,
+          balance: (Number(bal?.value || 0) / 1e9).toFixed(4),
+          txCount: Array.isArray(sigs) ? sigs.length : 0,
+          latencyMs: Date.now() - started,
+          explorerAddressUrl: `https://explorer.solana.com/address/${wallet.address}?cluster=devnet`,
+        };
+      } else {
+        const [balHex, txHex] = await Promise.all([
+          rpcReq('eth_getBalance', [wallet.address, 'latest']),
+          rpcReq('eth_getTransactionCount', [wallet.address, 'latest']),
+        ]);
+        stats[net.id] = {
+          networkId: net.id,
+          networkName: net.name,
+          symbol: net.symbol || 'ETH',
+          ok: true,
+          balance: (Number(BigInt(balHex || '0x0')) / 1e18).toFixed(5),
+          txCount: Number(BigInt(txHex || '0x0')),
+          latencyMs: Date.now() - started,
+          explorerAddressUrl: net.explorerUrl ? `${net.explorerUrl.replace(/\/+$/, '')}/address/${wallet.address}` : '',
+        };
+      }
+    } catch (err) {
+      stats[net.id] = {
+        networkId: net.id,
+        networkName: net.name,
+        symbol: net.symbol || 'ETH',
+        ok: false,
+        error: err?.message || 'CORS / Lỗi RPC',
+        latencyMs: Date.now() - started,
+      };
+    }
+  }
+  return stats;
+}
+
+function renderWallets() {
+  const { wallets, networks } = state.data;
+  if (!wallets.length) {
+    $('#walletsList').innerHTML = `<p class="muted">Chưa có ví nào. Nhập địa chỉ ví public ở trên để bắt đầu theo dõi.</p>`;
+  } else {
+    $('#walletsList').innerHTML = wallets
+      .map((w) => {
+        const statsEntries = Object.values(w.stats || {});
+        return `
+          <div class="wallet-card">
+            <div class="row between wrap gap-8">
+              <div>
+                <strong>${esc(w.label)}</strong>
+                <span class="badge badge-primary">${w.kind.toUpperCase()}</span>
+                <div class="muted"><code>${esc(w.address)}</code></div>
+              </div>
+              <div class="row gap-8">
+                <button class="btn btn-secondary btn-sm" data-scan-wallet="${esc(w.id)}">⟳ Quét On-chain</button>
+                <button class="btn btn-danger btn-sm" data-del-wallet="${esc(w.id)}">Xóa</button>
+              </div>
+            </div>
+            <div class="wallet-stats">
+              ${
+                statsEntries.length
+                  ? statsEntries
+                      .map((st) =>
+                        st.ok
+                          ? `<div class="stat-chip">
+                              <div class="row between"><strong>${esc(st.networkName)}</strong><span class="badge badge-ok">${st.latencyMs}ms</span></div>
+                              <div style="margin-top:4px">💰 <strong>${esc(st.balance)} ${esc(st.symbol)}</strong> · 🧾 <strong>${st.txCount}${esc(st.txCountNote || '')} tx</strong></div>
+                              ${st.explorerAddressUrl ? `<a href="${esc(st.explorerAddressUrl)}" target="_blank" rel="noreferrer">Xem Explorer ↗</a>` : ''}
+                            </div>`
+                          : `<div class="stat-chip">
+                              <div class="row between"><strong>${esc(st.networkName)}</strong><span class="badge badge-err">Lỗi</span></div>
+                              <div class="muted" style="margin-top:4px">${esc(st.error)}</div>
+                            </div>`,
+                      )
+                      .join('')
+                  : `<div class="muted">Chưa quét dữ liệu on-chain. Bấm "Quét On-chain" để kiểm tra.</div>`
+              }
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  $('#networksList').innerHTML = networks
+    .map(
+      (n) => `
+      <div class="net-card">
+        <div>
+          <strong>${esc(n.name)}</strong> <span class="badge">${n.kind.toUpperCase()}</span>
+          <div class="muted" style="word-break:break-all">${esc(n.rpcUrl)}</div>
+          ${n.faucetUrl ? `<a href="${esc(n.faucetUrl)}" target="_blank" rel="noreferrer">Faucet ↗</a>` : ''}
+        </div>
+        <button class="icon-btn" title="Xóa mạng" data-del-net="${esc(n.id)}">✕</button>
+      </div>`,
+    )
+    .join('');
+}
+
+// ---- TAB 5: TOOL PROPOSALS & RUNNER ----
+function renderProposals() {
+  const list = state.data.toolProposals || [];
+  $('#ghRepoInput').value = localStorage.getItem(LS_REPO) || '';
+  if (!list.length) {
+    $('#proposalsList').innerHTML = `<p class="muted">Chưa có đề xuất nào. Hãy qua tab <strong>Radar</strong> và bấm <strong>"🛠️ Đề xuất Tool"</strong> ở kèo bạn muốn viết tool!</p>`;
+    return;
+  }
+  $('#proposalsList').innerHTML = list
+    .map((p) => {
+      const done = p.status === 'Đã viết tool';
+      return `
+        <div class="proposal-card">
+          <div class="row between wrap gap-8">
+            <div class="row gap-8 wrap">
+              <strong>${esc(p.projectName)}</strong>
+              ${p.chain ? `<span class="badge">${esc(p.chain)}</span>` : ''}
+              <span class="badge ${done ? 'badge-ok' : 'badge-warn'}">${esc(p.status)}</span>
+            </div>
+            <div class="row gap-8">
+              <button class="btn btn-primary btn-sm" data-copy-prop="${esc(p.id)}">📋 Copy Prompt</button>
+              <button class="btn btn-secondary btn-sm" data-toggle-prop="${esc(p.id)}">${done ? 'Mở lại' : '✓ Đã xong'}</button>
+              <button class="btn btn-danger btn-sm" data-del-prop="${esc(p.id)}">Xóa</button>
+            </div>
+          </div>
+          <div class="muted">🎯 ${esc(p.goal)}${p.url ? ` · <a href="${esc(p.url)}" target="_blank" rel="noreferrer">Link ↗</a>` : ''}</div>
+          ${p.notes ? `<div class="muted">📝 ${esc(p.notes)}</div>` : ''}
+        </div>
+      `;
+    })
+    .join('');
+}
+
+function renderTools() {
+  const { tools, toolRuns } = state.data;
+  if (state.mode === 'pages') {
+    $('#toolsList').innerHTML = `<p class="muted">Chạy <code>npm start</code> tại máy cục bộ (<code>D:\\Projects\\Airdpod</code>) để thực thi trực tiếp các plugin trong <code>tools/*.mjs</code>.</p>`;
+    $('#runsHistory').innerHTML = '';
+    return;
+  }
+  $('#toolsList').innerHTML = tools
+    .map((t) => {
+      const paramsHtml = (t.params || [])
+        .map((p) => {
+          const val = t.schedule?.params?.[p.key] ?? p.default ?? '';
+          if (p.type === 'boolean') {
+            return `<label class="row gap-8" style="flex-direction:row;align-items:center">
+              <input type="checkbox" data-param="${esc(p.key)}" ${val ? 'checked' : ''} />
+              <span>${esc(p.label)}</span>
+            </label>`;
+          }
+          return `<label>${esc(p.label)}
+            <input class="input" type="${p.type === 'number' ? 'number' : 'text'}" data-param="${esc(p.key)}" value="${esc(val)}" />
+          </label>`;
+        })
+        .join('');
+
+      return `
+        <div class="tool-card" data-tool-card="${esc(t.id)}">
+          <div class="row between wrap gap-8">
+            <div>
+              <strong>${esc(t.name)}</strong>
+              <span class="badge badge-primary">${esc(t.category)}</span>
+              <span class="muted"><code>tools/${esc(t.file)}</code></span>
+            </div>
+            <div class="row gap-8">
+              ${
+                t.runningRunId
+                  ? `<button class="btn btn-danger btn-sm" data-stop-run="${esc(t.runningRunId)}">■ Dừng</button>`
+                  : `<button class="btn btn-primary btn-sm" data-run-tool="${esc(t.id)}">▶ Chạy ngay</button>`
+              }
+            </div>
+          </div>
+          <p class="muted" style="margin-top:6px">${esc(t.description)}</p>
+          ${t.loadError ? `<div class="badge badge-err" style="margin-top:6px">${esc(t.loadError)}</div>` : ''}
+          ${paramsHtml ? `<div class="tool-params">${paramsHtml}</div>` : ''}
+          <div class="sched-row">
+            <label class="row gap-8" style="cursor:pointer">
+              <input type="checkbox" data-sched-enabled ${t.schedule?.enabled ? 'checked' : ''} />
+              <span>Tự chạy mỗi</span>
+            </label>
+            <input type="number" min="5" class="input input-xs" data-sched-mins value="${esc(t.schedule?.intervalMinutes || 60)}" />
+            <span>phút</span>
+            <button class="btn btn-secondary btn-sm" data-save-sched="${esc(t.id)}">Lưu lịch</button>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  $('#runsHistory').innerHTML = (toolRuns || []).length
+    ? toolRuns
+        .map((r) => {
+          const badge = r.status === 'ok' ? 'badge-ok' : r.status === 'stopped' ? 'badge-warn' : 'badge-err';
+          return `
+            <div class="run-row" data-view-run="${esc(r.runId)}">
+              <div>
+                <strong>${esc(r.toolName)}</strong> · <span class="muted">${esc(r.summary)}</span>
+              </div>
+              <div class="row gap-8">
+                <span class="muted">${esc((r.startedAt || '').slice(11, 19))}</span>
+                <span class="badge ${badge}">${esc(r.status)}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('')
+    : `<p class="muted">Chưa có lịch sử chạy tool nào.</p>`;
+}
+
+function appendTerminalLog(entry) {
+  const term = $('#logTerminal');
+  const div = document.createElement('div');
+  div.className = `log-line log-${entry.level || 'info'}`;
+  const ts = (entry.ts || new Date().toISOString()).slice(11, 19);
+  div.innerHTML = `<span class="log-ts">[${esc(ts)}]</span>${esc(entry.message)}`;
+  term.appendChild(div);
+  term.scrollTop = term.scrollHeight;
+}
+
+function readToolParams(toolId) {
+  const card = document.querySelector(`[data-tool-card="${CSS.escape(toolId)}"]`);
+  if (!card) return {};
+  const params = {};
+  card.querySelectorAll('[data-param]').forEach((inp) => {
+    params[inp.dataset.param] = inp.type === 'checkbox' ? inp.checked : inp.value;
+  });
+  return params;
+}
+
+// ---- PROPOSAL MODAL ----
+function buildProposalPrompt(f) {
+  const name = f.elements.projectName.value.trim() || '<Tên kèo>';
+  const chain = f.elements.chain.value.trim() || 'EVM';
+  const cat = f.elements.category.value.trim() || 'Testnet';
+  const url = f.elements.url.value.trim();
+  const goal = f.elements.goal.value;
+  const notes = f.elements.notes.value.trim();
+  return [
+    `📁 Airdpod — Đề xuất viết tool plugin mới cho kèo: ${name}`,
+    `- Phân loại / Chain: ${cat} | ${chain}`,
+    url ? `- Link dự án: ${url}` : null,
+    `- Mục tiêu tool: ${goal}`,
+    notes ? `- Ghi chú thêm: ${notes}` : null,
+    `Hãy giúp mình tạo file plugin trong Airdpod/tools/ tương thích với Airdpod Tool Runner (không bypass CAPTCHA, chỉ dùng ví phụ/testnet).`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+function openProposalModal(prefill = {}) {
+  const f = $('#proposalForm');
+  f.reset();
+  f.elements.projectName.value = prefill.projectName || '';
+  f.elements.chain.value = prefill.chain || '';
+  f.elements.category.value = prefill.category || '';
+  f.elements.url.value = prefill.url || '';
+  if (prefill.goal) f.elements.goal.value = prefill.goal;
+  f.elements.notes.value = prefill.notes || '';
+  $('#proposalPromptPreview').value = buildProposalPrompt(f);
+  $('#proposalModal').classList.remove('hidden');
+}
+
+// ---- AIRDROP MODAL ----
+function addTaskRow(task = { title: '', frequency: 'daily', url: '' }) {
+  const row = document.createElement('div');
+  row.className = 'task-edit-row';
+  row.innerHTML = `
+    <input class="input" data-task-id="${esc(task.id || '')}" data-task-title placeholder="Tên nhiệm vụ (vd: Swap testnet)" value="${esc(task.title || '')}" />
+    <select class="input input-xs" data-task-freq>
+      <option value="daily" ${task.frequency === 'daily' ? 'selected' : ''}>Hằng ngày</option>
+      <option value="weekly" ${task.frequency === 'weekly' ? 'selected' : ''}>Hằng tuần</option>
+      <option value="once" ${task.frequency === 'once' ? 'selected' : ''}>1 lần</option>
+    </select>
+    <input class="input" data-task-url placeholder="Link task (tùy chọn)" value="${esc(task.url || '')}" />
+    <button type="button" class="icon-btn" title="Xóa dòng">✕</button>
+  `;
+  row.querySelector('.icon-btn').addEventListener('click', () => row.remove());
+  $('#taskRows').appendChild(row);
+}
+
+function openAirdropModal(airdrop = null) {
+  const form = $('#airdropForm');
+  form.reset();
+  $('#taskRows').innerHTML = '';
+  $('#airdropModalTitle').textContent = airdrop ? `Sửa kèo: ${airdrop.name}` : 'Thêm kèo Airdrop mới';
+  form.elements.id.value = airdrop?.id || '';
+  form.elements.name.value = airdrop?.name || '';
+  form.elements.category.value = airdrop?.category || 'Testnet';
+  form.elements.chain.value = airdrop?.chain || 'EVM';
+  form.elements.priority.value = airdrop?.priority || 'Trung bình';
+  form.elements.status.value = airdrop?.status || 'Đang cày';
+  form.elements.cost.value = airdrop?.cost || 'Free (0$)';
+  form.elements.appUrl.value = airdrop?.appUrl || '';
+  form.elements.faucetUrl.value = airdrop?.faucetUrl || '';
+  form.elements.docsUrl.value = airdrop?.docsUrl || '';
+  form.elements.notes.value = airdrop?.notes || '';
+  const tasks = airdrop?.tasks?.length ? airdrop.tasks : [{ title: 'Tương tác / check-in hằng ngày', frequency: 'daily', url: airdrop?.appUrl || '' }];
+  tasks.forEach(addTaskRow);
+  $('#airdropModal').classList.remove('hidden');
+}
+
+// ---- SSE REALTIME (Local mode only) ----
+function connectSSE() {
+  if (state.mode !== 'local') return;
+  const es = new EventSource('/api/events');
+  es.onopen = () => {
+    $('#sseStatus').textContent = '🟢 Đã kết nối luồng log realtime';
+  };
+  es.onerror = () => {
+    if (state.mode === 'local') {
+      $('#sseStatus').textContent = '🟠 Đang thử kết nối lại luồng log...';
+    } else {
+      es.close();
+    }
+  };
+  es.onmessage = (ev) => {
+    try {
+      const msg = JSON.parse(ev.data);
+      if (msg.type === 'log' && msg.entry) appendTerminalLog(msg.entry);
+      else if (msg.type === 'run:start' || msg.type === 'run:end') refreshState().catch(() => {});
+    } catch {
+      // ignore
+    }
+  };
+}
+
+// ---- EVENTS ----
+function bindEvents() {
+  $('#navTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.tab');
+    if (btn) switchTab(btn.dataset.tab);
+  });
+
+  $$('[data-close]').forEach((btn) =>
+    btn.addEventListener('click', () => $(`#${btn.dataset.close}`).classList.add('hidden')),
+  );
+
+  $('#radarSearch').addEventListener('input', renderRadar);
+  $('#radarTagFilter').addEventListener('change', renderRadar);
+  $('#dailyFilter').addEventListener('change', renderDaily);
+  $('#airdropSearch').addEventListener('input', renderAirdrops);
+  $('#airdropStatusFilter').addEventListener('change', renderAirdrops);
+
+  $('#ghRepoInput').addEventListener('change', (e) => {
+    localStorage.setItem(LS_REPO, e.target.value.trim());
+    toast('Đã lưu GitHub repo.');
+  });
+
+  $('#btnQuickAddAirdrop').addEventListener('click', () => openAirdropModal(null));
+  $('#btnNewAirdrop').addEventListener('click', () => openAirdropModal(null));
+  $('#btnAddTaskRow').addEventListener('click', () => addTaskRow());
+  $('#btnManualProposal').addEventListener('click', () => openProposalModal({}));
+
+  $('#btnExportData').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `airdpod-backup-${state.data.today}.json`;
+    a.click();
+    toast('Đã xuất file backup JSON.');
+  });
+
+  $('#proposalForm').addEventListener('input', (e) => {
+    $('#proposalPromptPreview').value = buildProposalPrompt(e.currentTarget);
+  });
+
+  $('#btnCopyProposal').addEventListener('click', async () => {
+    const text = $('#proposalPromptPreview').value;
+    await navigator.clipboard.writeText(text);
+    toast('Đã copy Prompt! Dán vào chat để mình viết tool nhé.');
+  });
+
+  $('#btnOpenGhIssue').addEventListener('click', () => {
+    const repo = (localStorage.getItem(LS_REPO) || $('#ghRepoInput').value || '').trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/+$/, '');
+    if (!repo || !repo.includes('/')) {
+      toast('Hãy nhập tên GitHub repo dạng "username/Airdpod" ở tab Tool Runner & Đề xuất trước.');
+      return;
+    }
+    const f = $('#proposalForm');
+    const title = encodeURIComponent(`[Tool Request] ${f.elements.projectName.value.trim()}`);
+    const body = encodeURIComponent($('#proposalPromptPreview').value);
+    window.open(`https://github.com/${repo}/issues/new?title=${title}&body=${body}`, '_blank', 'noopener');
+  });
+
+  $('#proposalForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const prompt = buildProposalPrompt(f);
+    const payload = {
+      projectName: f.elements.projectName.value.trim(),
+      chain: f.elements.chain.value.trim(),
+      category: f.elements.category.value.trim(),
+      url: f.elements.url.value.trim(),
+      goal: f.elements.goal.value,
+      notes: f.elements.notes.value.trim(),
+      prompt,
+    };
+
+    if (state.mode === 'pages') {
+      state.data.toolProposals.unshift({
+        id: localUid('prop'),
+        ...payload,
+        status: 'Chờ viết tool',
+        createdAt: new Date().toISOString(),
+      });
+      savePagesLocalState();
+    } else {
+      await api('/api/proposals', { method: 'POST', body: JSON.stringify(payload) });
+    }
+    try {
+      await navigator.clipboard.writeText(prompt);
+    } catch {
+      // clipboard optional
+    }
+    $('#proposalModal').classList.add('hidden');
+    toast('Đã lưu đề xuất & copy sẵn Prompt vào Clipboard!');
+    await refreshState();
+  });
+
+  $('#btnAutoDiscover').addEventListener('click', async (e) => {
+    const btn = e.target;
+    btn.disabled = true;
+    const orig = btn.textContent;
+    btn.textContent = 'Đang quét Radar...';
+    try {
+      if (state.mode === 'pages') {
+        const res = await fetch(`./data/radar-feed.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error('Không tải được radar-feed.json');
+        state.radarFeed = await res.json();
+        renderRadar();
+        toast(`Đã tải ${state.radarFeed.items.length} kèo từ GitHub Pages feed.`);
+      } else {
+        state.radarFeed = await api('/api/radar/discover', { method: 'POST' });
+        renderRadar();
+        toast(`Auto dò xong ${state.radarFeed.items.length} kèo tiềm năng!`);
+      }
+    } catch (err) {
+      toast(`Lỗi dò kèo: ${err.message}`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = orig;
+    }
+  });
+
+  $('#btnOpenPendingLinks').addEventListener('click', () => {
+    const { airdrops, completionsToday } = state.data;
+    const urls = [];
+    for (const a of airdrops.filter((x) => x.status === 'Đang cày')) {
+      for (const t of a.tasks || []) {
+        if (!completionsToday[t.id] && t.url) urls.push(t.url);
+      }
+    }
+    const unique = [...new Set(urls)].slice(0, 8);
+    if (!unique.length) return toast('Không có link task nào chưa làm.');
+    unique.forEach((u) => window.open(u, '_blank', 'noopener'));
+    toast(`Đã mở ${unique.length} trang nhiệm vụ.`);
+  });
+
+  document.body.addEventListener('click', async (e) => {
+    const propRadarId = e.target.closest('[data-propose-radar]')?.dataset.proposeRadar;
+    if (propRadarId) {
+      const it = (state.radarFeed.items || []).find((x) => x.id === propRadarId);
+      if (it) {
+        openProposalModal({
+          projectName: it.name,
+          chain: (it.chains || []).join(', '),
+          category: it.category,
+          url: it.url,
+          notes: (it.reasons || []).join('; '),
+        });
+      }
+      return;
+    }
+
+    const propAirId = e.target.closest('[data-propose-airdrop]')?.dataset.proposeAirdrop;
+    if (propAirId) {
+      const a = state.data.airdrops.find((x) => x.id === propAirId);
+      if (a) {
+        openProposalModal({
+          projectName: a.name,
+          chain: a.chain,
+          category: a.category,
+          url: a.appUrl || a.faucetUrl || a.docsUrl,
+          notes: a.notes,
+        });
+      }
+      return;
+    }
+
+    const trackRadarId = e.target.closest('[data-track-radar]')?.dataset.trackRadar;
+    if (trackRadarId) {
+      const it = (state.radarFeed.items || []).find((x) => x.id === trackRadarId);
+      if (!it) return;
+      const newAirdrop = {
+        name: it.name,
+        category: it.source === 'raise-only' ? 'Testnet' : (it.category || 'Points'),
+        chain: (it.chains || []).slice(0, 2).join(', ') || 'Multi-chain',
+        priority: it.tier === 'S' ? 'Cao' : 'Trung bình',
+        status: 'Đang cày',
+        cost: 'Free / Testnet',
+        appUrl: it.url,
+        docsUrl: it.twitter,
+        notes: `[Radar ${it.score}đ] ${(it.reasons || []).join(' · ')}`.trim(),
+        tasks: [{ id: localUid('tsk'), title: `Tương tác / theo dõi kèo ${it.name}`, frequency: 'weekly', url: it.url }],
+      };
+      if (state.mode === 'pages') {
+        state.data.airdrops.unshift({ id: localUid('air'), ...newAirdrop });
+        savePagesLocalState();
+      } else {
+        await api('/api/airdrops', { method: 'POST', body: JSON.stringify(newAirdrop) });
+      }
+      toast(`Đã thêm "${it.name}" vào danh sách kèo!`);
+      return refreshState();
+    }
+
+    const copyPropId = e.target.closest('[data-copy-prop]')?.dataset.copyProp;
+    if (copyPropId) {
+      const p = (state.data.toolProposals || []).find((x) => x.id === copyPropId);
+      if (p) {
+        await navigator.clipboard.writeText(p.prompt || `Viết tool cho kèo ${p.projectName}`);
+        toast('Đã copy Prompt đề xuất!');
+      }
+      return;
+    }
+
+    const togglePropId = e.target.closest('[data-toggle-prop]')?.dataset.toggleProp;
+    if (togglePropId) {
+      const p = (state.data.toolProposals || []).find((x) => x.id === togglePropId);
+      if (!p) return;
+      const nextStatus = p.status === 'Đã viết tool' ? 'Chờ viết tool' : 'Đã viết tool';
+      if (state.mode === 'pages') {
+        p.status = nextStatus;
+        savePagesLocalState();
+      } else {
+        await api(`/api/proposals/${togglePropId}`, { method: 'PATCH', body: JSON.stringify({ status: nextStatus }) });
+      }
+      return refreshState();
+    }
+
+    const delPropId = e.target.closest('[data-del-prop]')?.dataset.delProp;
+    if (delPropId) {
+      if (state.mode === 'pages') {
+        state.data.toolProposals = state.data.toolProposals.filter((x) => x.id !== delPropId);
+        savePagesLocalState();
+      } else {
+        await api(`/api/proposals/${delPropId}`, { method: 'DELETE' });
+      }
+      toast('Đã xóa đề xuất.');
+      return refreshState();
+    }
+
+    const editId = e.target.closest('[data-edit-airdrop]')?.dataset.editAirdrop;
+    if (editId) {
+      const item = state.data.airdrops.find((a) => a.id === editId);
+      if (item) openAirdropModal(item);
+      return;
+    }
+
+    const delAir = e.target.closest('[data-del-airdrop]')?.dataset.delAirdrop;
+    if (delAir) {
+      if (!confirm('Xóa kèo airdrop này?')) return;
+      if (state.mode === 'pages') {
+        state.data.airdrops = state.data.airdrops.filter((a) => a.id !== delAir);
+        savePagesLocalState();
+      } else {
+        await api(`/api/airdrops/${delAir}`, { method: 'DELETE' });
+      }
+      toast('Đã xóa kèo.');
+      return refreshState();
+    }
+
+    const scanWal = e.target.closest('[data-scan-wallet]')?.dataset.scanWallet;
+    if (scanWal) {
+      const btn = e.target.closest('[data-scan-wallet]');
+      btn.disabled = true;
+      btn.textContent = 'Đang quét...';
+      try {
+        if (state.mode === 'pages') {
+          const w = state.data.wallets.find((x) => x.id === scanWal);
+          if (w) {
+            w.stats = await browserRpcScan(w, state.data.networks);
+            savePagesLocalState();
+          }
+        } else {
+          await api(`/api/wallets/${scanWal}/scan`, { method: 'POST' });
+        }
+        toast('Đã cập nhật dữ liệu On-chain!');
+        await refreshState();
+      } catch (err) {
+        toast(`Lỗi quét: ${err.message}`);
+      }
+      return;
+    }
+
+    const delWal = e.target.closest('[data-del-wallet]')?.dataset.delWallet;
+    if (delWal) {
+      if (!confirm('Xóa ví này khỏi danh sách theo dõi?')) return;
+      if (state.mode === 'pages') {
+        state.data.wallets = state.data.wallets.filter((w) => w.id !== delWal);
+        savePagesLocalState();
+      } else {
+        await api(`/api/wallets/${delWal}`, { method: 'DELETE' });
+      }
+      toast('Đã xóa ví.');
+      return refreshState();
+    }
+
+    const delNet = e.target.closest('[data-del-net]')?.dataset.delNet;
+    if (delNet) {
+      if (state.mode === 'pages') {
+        state.data.networks = state.data.networks.filter((n) => n.id !== delNet);
+        savePagesLocalState();
+      } else {
+        await api(`/api/networks/${delNet}`, { method: 'DELETE' });
+      }
+      toast('Đã xóa mạng RPC.');
+      return refreshState();
+    }
+
+    const runToolId = e.target.closest('[data-run-tool]')?.dataset.runTool;
+    if (runToolId) {
+      const params = readToolParams(runToolId);
+      switchTab('tools');
+      appendTerminalLog({ level: 'info', message: `--- Chạy tool: ${runToolId} ---` });
+      try {
+        const res = await api(`/api/tools/${runToolId}/run`, {
+          method: 'POST',
+          body: JSON.stringify({ params }),
+        });
+        toast(`Tool "${runToolId}": ${res.run.summary}`);
+        await refreshState();
+      } catch (err) {
+        appendTerminalLog({ level: 'error', message: err.message });
+        toast(`Lỗi: ${err.message}`);
+      }
+      return;
+    }
+
+    const stopRunId = e.target.closest('[data-stop-run]')?.dataset.stopRun;
+    if (stopRunId) {
+      await api(`/api/runs/${stopRunId}/stop`, { method: 'POST' });
+      toast('Đã gửi lệnh dừng tool.');
+      return;
+    }
+
+    const saveSchedId = e.target.closest('[data-save-sched]')?.dataset.saveSched;
+    if (saveSchedId) {
+      const card = document.querySelector(`[data-tool-card="${CSS.escape(saveSchedId)}"]`);
+      const enabled = card.querySelector('[data-sched-enabled]').checked;
+      const intervalMinutes = Number(card.querySelector('[data-sched-mins]').value || 60);
+      const params = readToolParams(saveSchedId);
+      await api(`/api/tools/${saveSchedId}/schedule`, {
+        method: 'PUT',
+        body: JSON.stringify({ enabled, intervalMinutes, params }),
+      });
+      toast(enabled ? `Đã bật lịch tự chạy mỗi ${intervalMinutes} phút.` : 'Đã tắt lịch tự chạy.');
+      return refreshState();
+    }
+
+    const viewRunId = e.target.closest('[data-view-run]')?.dataset.viewRun;
+    if (viewRunId) {
+      const run = (state.data.toolRuns || []).find((r) => r.runId === viewRunId);
+      if (run) {
+        $('#logTerminal').innerHTML = '';
+        (run.logs || []).forEach(appendTerminalLog);
+      }
+    }
+  });
+
+  document.body.addEventListener('change', async (e) => {
+    const taskId = e.target.dataset?.toggleTask;
+    if (taskId) {
+      if (state.mode === 'pages') {
+        const key = state.data.today;
+        if (!state.data.completions[key]) state.data.completions[key] = {};
+        if (e.target.checked) state.data.completions[key][taskId] = new Date().toISOString();
+        else delete state.data.completions[key][taskId];
+        state.data.completionsToday = state.data.completions[key];
+        state.data.streak = computeLocalStreak(state.data.completions);
+        savePagesLocalState();
+        renderAll();
+      } else {
+        const res = await api('/api/tasks/toggle', {
+          method: 'POST',
+          body: JSON.stringify({ taskId, done: e.target.checked }),
+        });
+        state.data.completionsToday = res.completionsToday;
+        state.data.streak = res.streak;
+        renderAll();
+      }
+    }
+  });
+
+  $('#airdropForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const tasks = [...$('#taskRows').querySelectorAll('.task-edit-row')]
+      .map((row) => ({
+        id: row.querySelector('[data-task-title]').dataset.taskId || localUid('tsk'),
+        title: row.querySelector('[data-task-title]').value.trim(),
+        frequency: row.querySelector('[data-task-freq]').value,
+        url: row.querySelector('[data-task-url]').value.trim(),
+      }))
+      .filter((t) => t.title);
+
+    const payload = {
+      name: f.elements.name.value.trim(),
+      category: f.elements.category.value,
+      chain: f.elements.chain.value.trim(),
+      priority: f.elements.priority.value,
+      status: f.elements.status.value,
+      cost: f.elements.cost.value.trim(),
+      appUrl: f.elements.appUrl.value.trim(),
+      faucetUrl: f.elements.faucetUrl.value.trim(),
+      docsUrl: f.elements.docsUrl.value.trim(),
+      notes: f.elements.notes.value.trim(),
+      tasks,
+    };
+
+    const id = f.elements.id.value;
+    if (state.mode === 'pages') {
+      if (id) {
+        const idx = state.data.airdrops.findIndex((a) => a.id === id);
+        if (idx >= 0) state.data.airdrops[idx] = { ...state.data.airdrops[idx], ...payload };
+      } else {
+        state.data.airdrops.unshift({ id: localUid('air'), ...payload });
+      }
+      savePagesLocalState();
+    } else if (id) {
+      await api(`/api/airdrops/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+    } else {
+      await api('/api/airdrops', { method: 'POST', body: JSON.stringify(payload) });
+    }
+    toast(id ? 'Đã cập nhật kèo!' : 'Đã thêm kèo mới!');
+    $('#airdropModal').classList.add('hidden');
+    await refreshState();
+  });
+
+  $('#walletForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const payload = {
+      label: f.elements.label.value.trim(),
+      kind: f.elements.kind.value,
+      address: f.elements.address.value.trim(),
+    };
+    try {
+      if (state.mode === 'pages') {
+        state.data.wallets.push({ id: localUid('wal'), ...payload, stats: {} });
+        savePagesLocalState();
+      } else {
+        await api('/api/wallets', { method: 'POST', body: JSON.stringify(payload) });
+      }
+      f.reset();
+      toast('Đã thêm ví!');
+      await refreshState();
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+
+  $('#btnScanAllWallets').addEventListener('click', async (e) => {
+    const btn = e.target;
+    btn.disabled = true;
+    btn.textContent = 'Đang quét tất cả...';
+    try {
+      if (state.mode === 'pages') {
+        for (const w of state.data.wallets) {
+          w.stats = await browserRpcScan(w, state.data.networks);
+        }
+        savePagesLocalState();
+      } else {
+        await api('/api/wallets/scan-all', { method: 'POST' });
+      }
+      toast('Đã quét xong tất cả ví!');
+      await refreshState();
+    } catch (err) {
+      toast(`Lỗi: ${err.message}`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '⟳ Quét tất cả On-chain';
+    }
+  });
+
+  $('#networkForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const payload = {
+      name: f.elements.name.value.trim(),
+      kind: f.elements.kind.value,
+      symbol: f.elements.symbol.value.trim() || 'ETH',
+      chainId: Number(f.elements.chainId.value || 0),
+      rpcUrl: f.elements.rpcUrl.value.trim(),
+      explorerUrl: f.elements.explorerUrl.value.trim(),
+    };
+    try {
+      if (state.mode === 'pages') {
+        state.data.networks.push({ id: localUid('net'), ...payload, enabled: true });
+        savePagesLocalState();
+      } else {
+        await api('/api/networks', { method: 'POST', body: JSON.stringify(payload) });
+      }
+      f.reset();
+      toast('Đã thêm mạng RPC!');
+      await refreshState();
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+
+  $('#btnReloadTools').addEventListener('click', async () => {
+    await refreshState();
+    toast('Đã tải lại danh sách tool từ thư mục tools/.');
+  });
+
+  $('#btnOpenNewTool').addEventListener('click', () => {
+    $('#newToolForm').reset();
+    $('#newToolModal').classList.remove('hidden');
+  });
+
+  $('#newToolForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    try {
+      const res = await api('/api/tools/new', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: f.elements.name.value.trim(),
+          slug: f.elements.slug.value.trim(),
+          kind: f.elements.kind.value,
+          description: f.elements.description.value.trim(),
+        }),
+      });
+      $('#newToolModal').classList.add('hidden');
+      toast(`Đã tạo file tools/${res.created.file}!`);
+      await refreshState();
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+
+  $('#btnClearLog').addEventListener('click', () => {
+    $('#logTerminal').innerHTML = '';
+  });
+}
+
+bindEvents();
+refreshState().then(() => {
+  if (state.mode === 'local') connectSSE();
+});

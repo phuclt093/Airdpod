@@ -1,0 +1,145 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { loadDb, saveDb, computeStreak, todayKey } from '../src/store.mjs';
+import { isValidEvmAddress, isValidSolanaAddress, formatUnits } from '../src/rpc.mjs';
+import { listTools, runTool, scaffoldTool } from '../src/runner.mjs';
+import { scoreOpportunity } from '../src/auto-discover.mjs';
+import { createAppServer } from '../src/server.mjs';
+
+test('RPC validation and unit formatting', () => {
+  assert.equal(isValidEvmAddress('0x000000000000000000000000000000000000dEaD'), true);
+  assert.equal(isValidEvmAddress('0x123'), false);
+  assert.equal(isValidSolanaAddress('11111111111111111111111111111111'), true);
+  assert.equal(isValidSolanaAddress('invalid!@#'), false);
+  assert.equal(formatUnits('0xde0b6b3a7640000', 18, 4), '1');
+  assert.equal(formatUnits(1500000000n, 9, 4), '1.5');
+});
+
+test('Store persistence and streak calculation', async () => {
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'airdpod-store-'));
+  const dbPath = path.join(tmpDir, 'db.json');
+  try {
+    const db = await loadDb(dbPath);
+    assert.ok(db.airdrops.length >= 1);
+    const today = todayKey();
+    const yest = new Date();
+    yest.setDate(yest.getDate() - 1);
+    db.completions[today] = { tsk_1: new Date().toISOString() };
+    db.completions[todayKey(yest)] = { tsk_1: yest.toISOString() };
+    await saveDb(db, dbPath);
+
+    const reloaded = await loadDb(dbPath);
+    assert.equal(computeStreak(reloaded.completions), 2);
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('Tool discovery, scaffold, and execution', async () => {
+  const tools = await listTools();
+  const ids = tools.map((t) => t.id);
+  assert.ok(ids.includes('daily-briefing'));
+  assert.ok(ids.includes('evm-testnet-health'));
+  assert.ok(ids.includes('defillama-radar'));
+
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'airdpod-tools-'));
+  const dbPath = path.join(tmpDir, 'db.json');
+  try {
+    const created = await scaffoldTool({ name: 'Test Alert Tool', slug: 'test-alert', kind: 'alert' }, tmpDir);
+    assert.equal(created.file, 'test-alert.mjs');
+    const customTools = await listTools(tmpDir);
+    assert.equal(customTools.length, 1);
+    const run = await runTool('test-alert', { sendNotify: false }, { toolsDir: tmpDir, dbPath });
+    assert.equal(run.status, 'ok');
+    assert.ok(run.logs.length >= 2);
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('HTTP server API & static UI end-to-end', async () => {
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'airdpod-http-'));
+  const dbPath = path.join(tmpDir, 'db.json');
+  const server = createAppServer({ dbPath });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  const base = `http://127.0.0.1:${port}`;
+
+  try {
+    const htmlRes = await fetch(`${base}/`);
+    assert.equal(htmlRes.status, 200);
+    const html = await htmlRes.text();
+    assert.ok(html.includes('Airdpod'));
+
+    const stRes = await fetch(`${base}/api/state`);
+    assert.equal(stRes.status, 200);
+    const st = await stRes.json();
+    assert.ok(Array.isArray(st.airdrops));
+    assert.ok(st.tools.length >= 3);
+
+    const createRes = await fetch(`${base}/api/airdrops`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Monad Testnet',
+        category: 'Testnet',
+        chain: 'Monad',
+        tasks: [{ title: 'Claim faucet', frequency: 'daily', url: 'https://example.com' }],
+      }),
+    });
+    assert.equal(createRes.status, 201);
+    const { item } = await createRes.json();
+    assert.equal(item.name, 'Monad Testnet');
+
+    const toggleRes = await fetch(`${base}/api/tasks/toggle`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ taskId: item.tasks[0].id, done: true }),
+    });
+    assert.equal(toggleRes.status, 200);
+    const toggled = await toggleRes.json();
+    assert.equal(toggled.done, true);
+    assert.equal(toggled.streak, 1);
+
+    const runRes = await fetch(`${base}/api/tools/daily-briefing/run`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ params: { sendNotify: false } }),
+    });
+    assert.equal(runRes.status, 200);
+    const { run } = await runRes.json();
+    assert.equal(run.status, 'ok');
+
+    // Kiểm tra chấm điểm Auto-Discover & API đề xuất viết Tool
+    const scored = scoreOpportunity({
+      raisedMillions: 25,
+      tvl: 20_000_000,
+      change7d: 30,
+      ageDays: 40,
+      chains: ['Base'],
+      source: 'protocol+raise',
+    });
+    assert.equal(scored.tier, 'S');
+    assert.ok(scored.score >= 75);
+
+    const propRes = await fetch(`${base}/api/proposals`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        projectName: 'Monad Testnet',
+        chain: 'Monad',
+        goal: 'Quét On-chain Testnet',
+        prompt: 'Viết tool cho Monad Testnet',
+      }),
+    });
+    assert.equal(propRes.status, 201);
+    const { proposal } = await propRes.json();
+    assert.equal(proposal.projectName, 'Monad Testnet');
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+});

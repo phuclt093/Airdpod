@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Airdpod — Auto Dò Kèo & Cày Airdrop Free</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">🪂</div>
+      <div>
+        <h1>Airdpod</h1>
+        <p class="subtitle">Auto dò kèo free · Đề xuất viết Tool · Daily & On-chain</p>
+      </div>
+    </div>
+    <nav class="tabs" id="navTabs">
+      <button class="tab active" data-tab="radar">Radar & Auto Dò Kèo</button>
+      <button class="tab" data-tab="daily">Daily & Tổng quan</button>
+      <button class="tab" data-tab="airdrops">Quản lý Kèo</button>
+      <button class="tab" data-tab="wallets">Ví & On-chain</button>
+      <button class="tab" data-tab="tools">Tool Runner & Đề xuất</button>
+    </nav>
+    <div class="top-actions">
+      <span class="pill" id="modeBadge">Đang tải...</span>
+      <span class="pill" id="todayBadge">—</span>
+      <span class="pill pill-accent" id="streakBadge">🔥 0 ngày</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: RADAR & AUTO DISCOVER -->
+    <section class="panel active" id="tab-radar">
+      <div class="banner-info" id="radarBanner">
+        📡 <strong>Auto Dò Kèo (0$ server):</strong> Trên <strong>GitHub Pages</strong>, GitHub Actions tự động quét <strong>mỗi 6 giờ</strong> (DeFiLlama Tokenless + Gọi vốn mới) và chấm điểm Tier S/A/B. Bấm <strong>"🛠️ Đề xuất viết Tool"</strong> ở bất kỳ kèo nào để tạo prompt gửi mình viết tool plugin ngay!
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Radar Kèo Airdrop Tự Động</h2>
+            <p class="muted" id="radarMeta">Đang tải bảng radar...</p>
+          </div>
+          <div class="row gap-8 wrap">
+            <input id="radarSearch" class="input input-sm" placeholder="Tìm tên dự án, chain..." />
+            <select id="radarTagFilter" class="input input-sm">
+              <option value="all">Tất cả tín hiệu</option>
+              <option value="tier-s">⭐ Chỉ Tier S (≥75đ)</option>
+              <option value="chain">⛓️ Chain L1/L2 chưa có Token</option>
+              <option value="boom">📈 TVL bùng nổ (7d ≥ +20%)</option>
+              <option value="new">🆕 Dự án mới (≤90 ngày)</option>
+            </select>
+            <button class="btn btn-primary" id="btnAutoDiscover">⚡ Auto Dò Kèo ngay</button>
+          </div>
+        </div>
+        <div id="radarResults" class="radar-grid">
+          <p class="muted">Đang tải dữ liệu Radar...</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Danh mục Faucet & Nguồn Testnet Free</h2>
+            <p class="muted">Các trang lấy token testnet miễn phí thường dùng</p>
+          </div>
+        </div>
+        <div id="faucetsGrid" class="faucets-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DAILY & OVERVIEW -->
+    <section class="panel" id="tab-daily">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Nhiệm vụ hôm nay (Daily Checklist)</h2>
+            <p class="muted">Tự reset mỗi ngày mới · Bấm link để mở nhanh trang quest/faucet rồi tick hoàn thành</p>
+          </div>
+          <div class="row gap-8 wrap">
+            <select id="dailyFilter" class="input input-sm">
+              <option value="all">Tất cả task</option>
+              <option value="pending">Chưa làm</option>
+              <option value="done">Đã xong</option>
+            </select>
+            <button class="btn btn-secondary" id="btnOpenPendingLinks">Mở link chưa làm</button>
+            <button class="btn btn-primary" id="btnQuickAddAirdrop">+ Thêm kèo</button>
+          </div>
+        </div>
+        <div id="dailyList" class="daily-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AIRDROPS -->
+    <section class="panel" id="tab-airdrops">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Danh sách kèo Airdrop Free đang theo dõi</h2>
+            <p class="muted">Quản lý kèo Testnet, Points, Quest, DePIN kèm danh sách nhiệm vụ riêng</p>
+          </div>
+          <div class="row gap-8 wrap">
+            <input id="airdropSearch" class="input input-sm" placeholder="Tìm theo tên, chain..." />
+            <select id="airdropStatusFilter" class="input input-sm">
+              <option value="all">Mọi trạng thái</option>
+              <option value="Đang cày">Đang cày</option>
+              <option value="Chờ Snapshot">Chờ Snapshot</option>
+              <option value="Đã Claim">Đã Claim</option>
+              <option value="Tạm dừng">Tạm dừng</option>
+            </select>
+            <button class="btn btn-secondary" id="btnExportData">↓ Xuất JSON</button>
+            <button class="btn btn-primary" id="btnNewAirdrop">+ Thêm kèo mới</button>
+          </div>
+        </div>
+        <div id="airdropsGrid" class="airdrops-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: WALLETS & ON-CHAIN -->
+    <section class="panel" id="tab-wallets">
+      <div class="banner-info">
+        🛡️ <strong>An toàn ví:</strong> Chỉ lưu <strong>địa chỉ công khai</strong> (read-only RPC). Luôn dùng ví phụ / ví testnet riêng để cày airdrop, tuyệt đối không dùng ví chính chứa tài sản thật.
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Ví phụ / Ví Testnet đang theo dõi</h2>
+            <p class="muted">Quét số dư & tổng số giao dịch (tx count) trên các mạng testnet công khai</p>
+          </div>
+          <div class="row gap-8">
+            <button class="btn btn-secondary" id="btnScanAllWallets">⟳ Quét tất cả On-chain</button>
+          </div>
+        </div>
+
+        <form id="walletForm" class="inline-form">
+          <input name="label" class="input" placeholder="Tên gợi nhớ (vd: Ví Testnet #1)" required />
+          <select name="kind" class="input input-sm">
+            <option value="evm">EVM (0x...)</option>
+            <option value="solana">Solana</option>
+          </select>
+          <input name="address" class="input flex-2" placeholder="Địa chỉ ví public (0x... hoặc Solana)" required />
+          <button type="submit" class="btn btn-primary">+ Thêm ví</button>
+        </form>
+
+        <div id="walletsList" class="wallets-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Mạng Testnet & RPC công khai</h2>
+            <p class="muted">Thêm bất kỳ mạng EVM Testnet mới nào (Monad, MegaETH, Pharos, Sepolia…) để quét tự động</p>
+          </div>
+        </div>
+        <form id="networkForm" class="inline-form wrap">
+          <input name="name" class="input" placeholder="Tên mạng (vd: Monad Testnet)" required />
+          <select name="kind" class="input input-sm">
+            <option value="evm">EVM</option>
+            <option value="solana">Solana</option>
+          </select>
+          <input name="symbol" class="input input-xs" placeholder="Symbol (ETH)" value="ETH" />
+          <input name="chainId" type="number" class="input input-xs" placeholder="Chain ID" />
+          <input name="rpcUrl" class="input flex-2" placeholder="RPC URL (https://...)" required />
+          <input name="explorerUrl" class="input" placeholder="Explorer URL (tùy chọn)" />
+          <button type="submit" class="btn btn-secondary">+ Thêm mạng</button>
+        </form>
+        <div id="networksList" class="networks-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: TOOL RUNNER & PROPOSALS -->
+    <section class="panel" id="tab-tools">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Hàng chờ Đề xuất viết Tool</h2>
+            <p class="muted">Các kèo bạn đã chọn từ Radar để gửi mình viết plugin vào <code>tools/*.mjs</code></p>
+          </div>
+          <div class="row gap-8 wrap">
+            <input id="ghRepoInput" class="input input-sm" placeholder="GitHub repo (vd: user/Airdpod)" title="Tùy chọn: để mở GitHub Issue 1 bấm" />
+            <button class="btn btn-primary" id="btnManualProposal">+ Tạo đề xuất thủ công</button>
+          </div>
+        </div>
+        <div id="proposalsList" class="proposals-list"></div>
+      </div>
+
+      <div id="localToolsSection">
+        <div class="banner-info" id="toolsModeBanner">
+          ⚙️ <strong>Khung viết Tool (<code>tools/*.mjs</code>):</strong> Mọi file <code>.mjs</code> trong thư mục <code>tools/</code> sẽ tự hiện ở đây và cập nhật nóng khi lưu code. Không dùng để vượt CAPTCHA/anti-bot.
+        </div>
+
+        <div class="tools-layout">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Danh sách Tool Plugin (Chạy cục bộ)</h2>
+                <p class="muted">Chạy tay hoặc bật lịch tự chạy định kỳ</p>
+              </div>
+              <div class="row gap-8">
+                <button class="btn btn-secondary" id="btnReloadTools">⟳ Tải lại</button>
+                <button class="btn btn-primary" id="btnOpenNewTool">+ Tạo Tool mới</button>
+              </div>
+            </div>
+            <div id="toolsList" class="tools-list"></div>
+          </div>
+
+          <div class="card terminal-card">
+            <div class="card-head">
+              <div>
+                <h2>Live Log Terminal</h2>
+                <p class="muted" id="sseStatus">Đang kết nối luồng log realtime...</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btnClearLog">Xóa màn hình</button>
+            </div>
+            <div id="logTerminal" class="terminal"></div>
+
+            <h3 class="subhead">Lịch sử chạy gần đây</h3>
+            <div id="runsHistory" class="runs-history"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL THÊM / SỬA KÈO AIRDROP -->
+  <div class="modal-backdrop hidden" id="airdropModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="airdropModalTitle">Thêm kèo Airdrop mới</h3>
+        <button class="icon-btn" data-close="airdropModal">✕</button>
+      </div>
+      <form id="airdropForm" class="modal-body">
+        <input type="hidden" name="id" />
+        <div class="form-grid">
+          <label>Tên dự án *<input name="name" class="input" required placeholder="vd: Monad Testnet" /></label>
+          <label>Phân loại
+            <select name="category" class="input">
+              <option>Testnet</option>
+              <option>Points</option>
+              <option>Quest</option>
+              <option>DePIN</option>
+              <option>Mainnet-Free</option>
+            </select>
+          </label>
+          <label>Hệ sinh thái / Chain<input name="chain" class="input" value="EVM" placeholder="EVM, Solana, Move..." /></label>
+          <label>Độ ưu tiên
+            <select name="priority" class="input">
+              <option>Cao</option>
+              <option selected>Trung bình</option>
+              <option>Vui</option>
+            </select>
+          </label>
+          <label>Trạng thái
+            <select name="status" class="input">
+              <option>Đang cày</option>
+              <option>Chờ Snapshot</option>
+              <option>Đã Claim</option>
+              <option>Tạm dừng</option>
+            </select>
+          </label>
+          <label>Chi phí<input name="cost" class="input" value="Free (0$)" /></label>
+        </div>
+        <div class="form-grid">
+          <label>Link App / Quest<input name="appUrl" class="input" placeholder="https://..." /></label>
+          <label>Link Faucet<input name="faucetUrl" class="input" placeholder="https://..." /></label>
+          <label>Link Docs / X<input name="docsUrl" class="input" placeholder="https://..." /></label>
+        </div>
+        <label>Ghi chú / Hạn Snapshot<textarea name="notes" class="input" rows="2" placeholder="Ghi chú cách làm, điều kiện nhận thưởng..."></textarea></label>
+
+        <div class="tasks-editor">
+          <div class="row between">
+            <strong>Danh sách nhiệm vụ (Tasks)</strong>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnAddTaskRow">+ Thêm dòng task</button>
+          </div>
+          <div id="taskRows"></div>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" data-close="airdropModal">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu kèo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TẠO TOOL PLUGIN MỚI -->
+  <div class="modal-backdrop hidden" id="newToolModal">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3>Tạo khung Tool mới cho kèo</h3>
+        <button class="icon-btn" data-close="newToolModal">✕</button>
+      </div>
+      <form id="newToolForm" class="modal-body">
+        <label>Tên hiển thị của Tool *<input name="name" class="input" required placeholder="vd: Kiểm tra điểm Monad" /></label>
+        <label>Tên file (slug — không dấu)<input name="slug" class="input" placeholder="vd: monad-checker (để trống tự tạo)" /></label>
+        <label>Mẫu khởi tạo
+          <select name="kind" class="input">
+            <option value="checker">Checker API / Points công khai</option>
+            <option value="testnet-rpc">On-chain Testnet RPC (kiểm tra ví)</option>
+            <option value="alert">Tổng hợp & Cảnh báo Telegram/Discord</option>
+          </select>
+        </label>
+        <label>Mô tả ngắn<input name="description" class="input" placeholder="Công dụng chính của tool..." /></label>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" data-close="newToolModal">Hủy</button>
+          <button type="submit" class="btn btn-primary">Tạo file tools/*.mjs</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL ĐỀ XUẤT VIẾT TOOL CHO KÈO -->
+  <div class="modal-backdrop hidden" id="proposalModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>🛠️ Đề xuất viết Tool cho kèo</h3>
+        <button class="icon-btn" data-close="proposalModal">✕</button>
+      </div>
+      <form id="proposalForm" class="modal-body">
+        <div class="form-grid">
+          <label>Tên dự án *<input name="projectName" class="input" required placeholder="vd: Monad / MegaETH / ..." /></label>
+          <label>Chain / Hệ sinh thái<input name="chain" class="input" placeholder="EVM, Base, Solana..." /></label>
+          <label>Phân loại<input name="category" class="input" placeholder="Testnet, DEX, Lending..." /></label>
+        </div>
+        <label>Link dự án / Testnet / Docs<input name="url" class="input" placeholder="https://..." /></label>
+        <label>Mục tiêu tool muốn viết
+          <select name="goal" class="input">
+            <option value="Kiểm tra điểm Points / Eligibility qua API công khai">Kiểm tra điểm Points / Eligibility qua API công khai</option>
+            <option value="Quét On-chain Testnet (số dư, tx count, hợp đồng đã tương tác)">Quét On-chain Testnet (số dư, tx count, hợp đồng đã tương tác)</option>
+            <option value="Tương tác Smart Contract Testnet tự động (ví testnet riêng)">Tương tác Smart Contract Testnet tự động (ví testnet riêng)</option>
+            <option value="Theo dõi thông báo / snapshot & nhắc việc Telegram/Discord">Theo dõi thông báo / snapshot & nhắc việc Telegram/Discord</option>
+          </select>
+        </label>
+        <label>Yêu cầu chi tiết của bạn (tùy chọn)<textarea name="notes" class="input" rows="2" placeholder="vd: Mình muốn check ví đã làm đủ 10 tx trên testnet chưa, kèm link faucet..."></textarea></label>
+
+        <label>
+          <span>Prompt đề xuất chuẩn (copy dán thẳng vào chat để mình viết plugin <code>tools/*.mjs</code>):</span>
+          <textarea name="prompt" id="proposalPromptPreview" class="input mono" rows="6" readonly></textarea>
+        </label>
+
+        <div class="modal-foot wrap">
+          <button type="button" class="btn btn-secondary" id="btnOpenGhIssue">🐙 Mở GitHub Issue</button>
+          <button type="button" class="btn btn-secondary" id="btnCopyProposal">📋 Copy Prompt</button>
+          <button type="submit" class="btn btn-primary">💾 Lưu vào hàng chờ & Copy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="./app.js"></script>
+</body>
+</html>

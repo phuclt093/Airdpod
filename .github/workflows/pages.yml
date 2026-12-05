@@ -1,0 +1,52 @@
+name: Auto Dò Kèo & Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Tự động quét kèo mới mỗi 6 giờ (UTC) và xuất bản lại GitHub Pages — hoàn toàn miễn phí!
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  discover-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Chạy unit test lõi
+        run: npm test
+
+      - name: Auto dò kèo Airdrop (DeFiLlama Protocols + Raises)
+        run: npm run discover
+
+      - name: Đóng gói artifact tĩnh cho GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: discover-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy lên GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
