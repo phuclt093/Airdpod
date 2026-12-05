@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Airdpod — Auto Dò Kèo & Cày Airdrop Free</title>
-  <link rel="stylesheet" href="./style.css?v=20261205g" />
+  <link rel="stylesheet" href="./style.css?v=20261205h" />
 </head>
 <body>
   <header class="topbar">
@@ -538,8 +538,94 @@
     </div>
   </div>
 
+  <!-- MODAL TỰ ĐỘNG CÀI CLOUD 100% TRÊN WEB (0 MÁY TÍNH, 0 GÕ TÊN BIẾN) -->
+  <div class="modal-backdrop hidden" id="cloudAutoSetupModal">
+    <div class="modal" style="max-width:640px">
+      <div class="modal-head">
+        <h3>☁️ Tự động cài Cloud Auto-Farm (100% trên Web)</h3>
+        <button class="icon-btn" data-close="cloudAutoSetupModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="cloud-status-box">
+          <strong>Không cần bật máy tính · Không cần tự đặt tên biến trên GitHub!</strong>
+          <p class="muted" style="margin:4px 0 0">
+            Web tự mã hóa đầu-cuối ngay trên trình duyệt rồi đẩy thẳng <code>TESTNET_PRIVATE_KEY</code> lên GitHub Secrets của repo và tự bật lịch chạy hằng ngày (08:00–10:30 sáng, miễn phí 0$).
+          </p>
+        </div>
+
+        <div class="cloud-setup-box">
+          <div class="row between wrap gap-8" style="margin-bottom:8px">
+            <strong>1. Ví Testnet phụ 0$ cho Cloud Farm</strong>
+            <span class="muted" style="font-size:12px">Repo: <code id="autoSetupRepoLabel">phuclt093/Airdpod</code></span>
+          </div>
+          <div class="row gap-8 wrap" style="margin-bottom:8px">
+            <input id="autoSetupPkInput" type="password" class="input" style="flex:1;min-width:220px" placeholder="Dán Private Key ví phụ (hoặc bấm Tự tạo ví mới)..." autocomplete="off" />
+            <button type="button" class="btn btn-secondary btn-sm" id="btnTogglePkVis" title="Hiện/Ẩn key">👁</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnGenRandomPk">🎲 Tự tạo ví Testnet mới</button>
+          </div>
+          <div id="autoSetupPkMsg" class="muted" style="margin-bottom:6px">
+            Chỉ dùng <strong>ví phụ Testnet (0$ tiền thật)</strong>. Để trống nếu bạn chỉ muốn kích hoạt chạy Cloud bằng ví đã cài sẵn trước đó.
+          </div>
+          <div id="autoSetupDerivedBox" class="hidden" style="background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.3);border-radius:10px;padding:10px;margin-top:8px">
+            <div style="font-size:12px;margin-bottom:6px">
+              Địa chỉ ví Cloud nhận gas Testnet: <code id="autoSetupDerivedAddr"></code>
+            </div>
+            <div class="row gap-8 wrap">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnAutoCopyAddr">📋 Copy địa chỉ</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnAutoSaveWallet">➕ Lưu vào Ví theo dõi</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnAutoOpenFaucet">💧 Đi xin Faucet cho ví này</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cloud-setup-box">
+          <strong>2. Kết nối 1 lần với GitHub (để web tự ghi Secrets &amp; chạy Cloud)</strong>
+          <p class="muted" style="margin:4px 0 8px">
+            Bấm nút xanh bên dưới → GitHub đã <strong>tích sẵn đúng quyền</strong> → cuộn xuống bấm <strong>Generate token</strong> → Copy rồi dán vào đây:
+          </p>
+          <div class="row gap-8 wrap" style="margin-bottom:8px">
+            <a class="btn btn-primary btn-sm" id="btnGetClassicToken" href="https://github.com/settings/tokens/new?scopes=repo,workflow&amp;description=Airdpod+Cloud+Auto-Setup" target="_blank" rel="noreferrer">🔑 Lấy nhanh GitHub Token (đã tích sẵn quyền) ↗</a>
+            <a class="btn btn-secondary btn-sm" id="btnGetFineToken" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer" title="Chọn 1 repo Airdpod → bật Secrets (Read &amp; write) + Actions (Read &amp; write)">Fine-grained Token (1 repo) ↗</a>
+          </div>
+          <div class="row gap-8 wrap">
+            <input id="autoSetupGhToken" type="password" class="input" style="flex:1;min-width:220px" placeholder="Dán GitHub Token (ghp_... hoặc github_pat_...)..." autocomplete="off" />
+            <button type="button" class="btn btn-secondary btn-sm" id="btnCheckCloudSecrets">🔍 Kiểm tra Cloud</button>
+          </div>
+          <div id="autoSetupSecretsStatus" class="muted" style="margin-top:6px;font-size:12px"></div>
+        </div>
+
+        <details class="step-details">
+          <summary>⚙️ Tùy chọn nâng cao: Báo Telegram mỗi sáng &amp; Faucet API (không bắt buộc)</summary>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+            <label>Telegram Bot Token (<code>TELEGRAM_BOT_TOKEN</code>):
+              <input id="autoSetupTgToken" type="password" class="input" placeholder="123456789:AA..." autocomplete="off" />
+            </label>
+            <label>Telegram Chat ID (<code>TELEGRAM_CHAT_ID</code>):
+              <input id="autoSetupTgChat" type="text" class="input" placeholder="vd: 6123456789" autocomplete="off" />
+            </label>
+            <label>Faucet Provider Keys dạng JSON (<code>FAUCET_KEYS</code>):
+              <input id="autoSetupFaucetKeys" type="password" class="input" placeholder='vd: {"circle":"..."}' autocomplete="off" />
+            </label>
+          </div>
+        </details>
+
+        <div class="row gap-8 wrap">
+          <button type="button" class="btn btn-go" id="btnCloudOneClickDeploy">🚀 Tự động cài lên Cloud &amp; Chạy thử ngay</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnCloudSaveSecretsOnly">☁️ Chỉ cài Secrets</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnCloudTriggerOnly">▶ Chỉ chạy Cloud ngay</button>
+        </div>
+
+        <div id="autoSetupLog" class="hidden" style="background:#0b1020;border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12px;line-height:1.6"></div>
+
+        <div class="banner-info" style="margin:0">
+          🛡️ <strong>An toàn tuyệt đối:</strong> Private Key &amp; GitHub Token chỉ xử lý tạm trong RAM trình duyệt để mã hóa gửi thẳng GitHub API, <strong>không bao giờ</strong> lưu vào LocalStorage hay Firebase. Cài xong web tự xóa trắng ô nhập.
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
-  <script src="./firebase-config.js?v=20261205g"></script>
-  <script type="module" src="./app.js?v=20261205g"></script>
+  <script src="./firebase-config.js?v=20261205i"></script>
+  <script type="module" src="./app.js?v=20261205i"></script>
 </body>
 </html>

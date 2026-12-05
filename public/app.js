@@ -5,15 +5,27 @@ import {
   saveLocalFirebaseConfig,
   clearLocalFirebaseConfig,
   createCloudSync,
-} from './cloud-sync.js?v=20261205g';
-import { runWebTool, stopWebRun, browserRpc } from './web-runner.js?v=20261205g';
+} from './cloud-sync.js?v=20261205i';
+import { runWebTool, stopWebRun, browserRpc } from './web-runner.js?v=20261205i';
 import {
   CHAIN_PRESETS,
   findChainPreset,
   createWalletConnector,
   formatShortAddress,
   switchOrAddNetwork,
-} from './wallet-connect.js?v=20261205g';
+} from './wallet-connect.js?v=20261205i';
+import {
+  parseRepoSlug,
+  normalizePrivateKey,
+  generateRandomTestnetWallet,
+  deriveWalletAddress,
+  checkCloudSecrets,
+  uploadCloudSecrets,
+  triggerCloudFarmWorkflow,
+  fetchRecentCloudRuns,
+  getClassicTokenUrl,
+  getFineGrainedTokenUrl,
+} from './cloud-setup.js?v=20261205i';
 
 const LS_KEY = 'airdpod_pages_state_v1';
 const LS_REPO = 'airdpod_gh_repo';
@@ -24,6 +36,7 @@ const state = {
   radarFeed: { generatedAt: null, items: [], faucets: [], sources: [] },
   tgeStatus: { generatedAt: null, items: [] },
   farmStatus: null,
+  cloudRuns: { loaded: false, loading: false, runs: [], error: '' },
   activeTab: 'radar',
   activeToolId: '',
   toolStatsCache: {},
@@ -223,8 +236,32 @@ function switchTab(name) {
   state.activeTab = name;
   $$('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
   $$('.panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${name}`));
-  if (name === 'tools' && state.activeToolId && !state.toolStatsCache[state.activeToolId]) {
-    refreshActiveToolStats().catch(() => {});
+  if (name === 'tools') {
+    if (state.activeToolId && !state.toolStatsCache[state.activeToolId]) {
+      refreshActiveToolStats().catch(() => {});
+    }
+    if (!state.cloudRuns.loaded && !state.cloudRuns.loading) {
+      refreshCloudRunsStatus().catch(() => {});
+    }
+  }
+}
+
+async function refreshCloudRunsStatus() {
+  const repo = parseRepoSlug(localStorage.getItem(LS_REPO) || 'phuclt093/Airdpod');
+  state.cloudRuns = { ...state.cloudRuns, loading: true, error: '' };
+  try {
+    const [res, fsRes] = await Promise.all([
+      fetchRecentCloudRuns(repo),
+      fetch(`./data/farm-status.json?t=${Date.now()}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]);
+    if (fsRes) state.farmStatus = fsRes;
+    state.cloudRuns = { loaded: true, loading: false, runs: res.runs || [], error: '' };
+  } catch (err) {
+    state.cloudRuns = { loaded: true, loading: false, runs: state.cloudRuns.runs || [], error: err?.message || '' };
+  }
+  if (state.data && state.activeToolId) {
+    const t = (state.data.tools || []).find((x) => x.id === state.activeToolId);
+    if (t) renderActiveToolWorkspace(t);
   }
 }
 
@@ -685,45 +722,68 @@ function renderActiveToolWorkspace(t) {
     $('#step3Params').innerHTML = '';
   }
 
-  // ---- BƯỚC 4: TỰ CHẠY MỖI NGÀY ----
-  const repo = (localStorage.getItem(LS_REPO) || 'phuclt093/Airdpod').trim();
+  // ---- BƯỚC 4: TỰ CHẠY MỖI NGÀY (100% CLOUD) ----
+  const repo = parseRepoSlug(localStorage.getItem(LS_REPO) || 'phuclt093/Airdpod');
+  const fs = state.farmStatus;
+  const runs = state.cloudRuns?.runs || [];
+  const latestRun = runs[0] || null;
+  const isCloudRunning = latestRun && (latestRun.status === 'queued' || latestRun.status === 'in_progress');
+  const cloudLive = Boolean(fs && fs.mode === 'live');
+  const latestOk = latestRun && latestRun.status === 'completed' && latestRun.conclusion === 'success';
+
+  const cloudRunsHtml = runs.length
+    ? `<div class="row gap-8 wrap" style="margin-top:6px;font-size:12px">
+        <span class="muted">Lịch sử Cloud gần nhất:</span>
+        ${runs.slice(0, 3).map((r) => {
+          const icon = r.status !== 'completed' ? '🟡' : r.conclusion === 'success' ? '🟢' : '🔴';
+          const cls = r.status !== 'completed' ? 'badge-warn' : r.conclusion === 'success' ? 'badge-ok' : 'badge-err';
+          const timeTxt = r.createdAt ? new Date(r.createdAt).toLocaleString('vi-VN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+          return `<a class="badge ${cls}" href="${esc(r.htmlUrl)}" target="_blank" rel="noreferrer" style="text-decoration:none">${icon} #${r.runNumber} (${esc(timeTxt)}) ↗</a>`;
+        }).join('')}
+      </div>`
+    : '';
+
   if (!isPages) {
     const schedOn = Boolean(t.schedule?.enabled);
     const mins = t.schedule?.intervalMinutes || 60;
-    $('#stepCard4').classList.toggle('done', schedOn);
+    $('#stepCard4').classList.toggle('done', schedOn || cloudLive);
     $('#step4Body').innerHTML = `
       <div class="row gap-8 wrap">
-        <button type="button" class="btn btn-primary btn-sm" data-quick-sched="${esc(t.id)}" data-sched-val="1">Bật tự chạy</button>
-        <button type="button" class="btn btn-secondary btn-sm" data-quick-sched="${esc(t.id)}" data-sched-val="0">Tắt</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnOpenAutoSetup">☁️ Tự động cài Cloud (1 bấm)</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-quick-sched="${esc(t.id)}" data-sched-val="1">Bật Local</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-quick-sched="${esc(t.id)}" data-sched-val="0">Tắt Local</button>
         <input type="number" min="5" class="input input-xs" id="step4Mins" value="${esc(mins)}" />
-        <span class="muted">phút / lần</span>
-        <span class="badge ${schedOn ? 'badge-ok' : ''}">${schedOn ? `✅ Đang bật (${mins}p)` : 'Đang tắt'}</span>
+        <span class="muted">phút</span>
+        <span class="badge ${schedOn ? 'badge-ok' : ''}">${schedOn ? `✅ Local (${mins}p)` : 'Local tắt'}</span>
       </div>
+      ${cloudRunsHtml}
     `;
   } else {
-    const fs = state.farmStatus;
-    const cloudLive = fs && fs.mode === 'live';
-    $('#stepCard4').classList.toggle('done', Boolean(cloudLive));
+    $('#stepCard4').classList.toggle('done', Boolean(cloudLive || latestOk));
+    const badgeCls = isCloudRunning ? 'badge-warn' : (cloudLive || latestOk) ? 'badge-ok' : 'badge-primary';
+    const badgeTxt = isCloudRunning
+      ? '🟡 Cloud đang chạy...'
+      : cloudLive
+        ? `✅ Cloud Live (${fs.totalTxs || 0} tx)`
+        : latestOk
+          ? '🟢 Cloud đã kích hoạt'
+          : '☁️ Chưa bật Cloud (0$ GitHub Actions)';
     const statusLine = fs?.ranAt
-      ? `Lần chạy Cloud gần nhất: ${new Date(fs.ranAt).toLocaleString('vi-VN')} · Chế độ: ${fs.mode} · ${fs.totalTxs} tx`
-      : 'Lịch Cloud tự chạy mỗi ngày trong khoảng 08:00–10:30 sáng (giờ ngẫu nhiên) trên GitHub Actions (miễn phí 0$).';
+      ? `Báo cáo gần nhất: ${new Date(fs.ranAt).toLocaleString('vi-VN')} · Chế độ: ${fs.mode} · ${fs.totalTxs || 0} tx${fs.walletMasked ? ` · Ví ${fs.walletMasked}` : ''}`
+      : 'Cài 1 lần duy nhất ngay trên web — không cần mở máy tính, Cloud tự chạy 08:00–10:30 sáng mỗi ngày (0$).';
     const lowList = (fs?.lowBalance || [])
       .map((l) => `<a href="${esc(l.faucetUrl || '#')}" target="_blank" rel="noreferrer">${esc(l.name)} ↗</a>`)
       .join(' · ');
     $('#step4Body').innerHTML = `
       <div class="row gap-8 wrap">
-        <a class="btn btn-primary btn-sm" href="https://github.com/${esc(repo)}/actions" target="_blank" rel="noreferrer">☁️ Mở GitHub Actions (Auto-Farm hằng ngày) ↗</a>
-        <span class="badge ${cloudLive ? 'badge-ok' : 'badge-primary'}">${cloudLive ? '✅ Cloud Live' : '🦊 Đang dùng MetaMask 1-bấm (0 Private Key)'}</span>
+        <button type="button" class="btn btn-primary btn-sm" id="btnOpenAutoSetup">☁️ Tự động cài Cloud (1 bấm)</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnRefreshCloudRuns">${state.cloudRuns.loading ? '⟳ Đang tải...' : '↻ Cập nhật Cloud'}</button>
+        <a class="btn btn-secondary btn-sm" href="https://github.com/${esc(repo)}/actions/workflows/daily-farm.yml" target="_blank" rel="noreferrer">GitHub Actions ↗</a>
+        <span class="badge ${badgeCls}">${esc(badgeTxt)}</span>
       </div>
       <div class="muted">${esc(statusLine)}</div>
-      ${lowList ? `<div class="muted">⚠️ Sắp hết gas, xin faucet: ${lowList}</div>` : ''}
-      <details class="adv-details">
-        <summary>⚙️ Hướng dẫn bật tự chạy khi tắt máy (tùy chọn)</summary>
-        <p class="muted" style="margin-top:8px">
-          Nếu chỉ muốn bấm tay gọn &amp; an toàn nhất thì <strong>không cần bước này</strong> (cứ bấm Bước 3 bằng MetaMask là xong).<br/>
-          Nếu muốn GitHub tự farm mỗi sáng 08:00 khi tắt máy: vào <strong>GitHub Repo → Settings → Secrets → Actions</strong> thêm <code>TESTNET_PRIVATE_KEY</code> của <strong>1 ví Testnet phụ riêng 0$</strong> (không để tiền thật).
-        </p>
-      </details>
+      ${cloudRunsHtml}
+      ${lowList ? `<div class="muted">⚠️ Sắp hết gas trên ví Cloud, xin faucet: ${lowList}</div>` : ''}
     `;
   }
 }
@@ -1433,7 +1493,11 @@ function bindEvents() {
   });
 
   $$('[data-close]').forEach((btn) =>
-    btn.addEventListener('click', () => $(`#${btn.dataset.close}`).classList.add('hidden')),
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.close;
+      $(`#${id}`).classList.add('hidden');
+      if (id === 'cloudAutoSetupModal') wipeCloudSetupSensitiveInputs();
+    }),
   );
 
   $('#radarSearch').addEventListener('input', renderRadar);
@@ -1521,6 +1585,279 @@ function bindEvents() {
     walletConn.disconnectLocal();
     toast('Đã ngắt hiển thị ví trên web.');
   });
+
+  // ---- 100% CLOUD WEB AUTO-SETUP (DIRECT GITHUB SECRETS API) ----
+  let validatedCleanPk = '';
+  let derivedCloudAddr = '';
+  let pkDeriveSeq = 0;
+
+  function wipeCloudSetupSensitiveInputs() {
+    validatedCleanPk = '';
+    if ($('#autoSetupPkInput')) {
+      $('#autoSetupPkInput').value = '';
+      $('#autoSetupPkInput').type = 'password';
+    }
+    if ($('#autoSetupGhToken')) $('#autoSetupGhToken').value = '';
+    if ($('#autoSetupTgToken')) $('#autoSetupTgToken').value = '';
+    if ($('#autoSetupFaucetKeys')) $('#autoSetupFaucetKeys').value = '';
+  }
+
+  function appendAutoSetupLog(htmlLine) {
+    const box = $('#autoSetupLog');
+    if (!box) return;
+    box.classList.remove('hidden');
+    const div = document.createElement('div');
+    div.innerHTML = htmlLine;
+    box.appendChild(div);
+  }
+
+  function resetAutoSetupLog() {
+    const box = $('#autoSetupLog');
+    if (!box) return;
+    box.innerHTML = '';
+    box.classList.add('hidden');
+  }
+
+  const validateAutoSetupPk = async (raw) => {
+    const seq = ++pkDeriveSeq;
+    const msg = $('#autoSetupPkMsg');
+    const box = $('#autoSetupDerivedBox');
+    validatedCleanPk = '';
+    derivedCloudAddr = '';
+    if (box) box.classList.add('hidden');
+
+    const res = normalizePrivateKey(raw);
+    if (!String(raw || '').trim()) {
+      msg.innerHTML = 'Chỉ dùng <strong>ví phụ Testnet (0$ tiền thật)</strong>. Để trống nếu bạn chỉ muốn kích hoạt chạy Cloud bằng ví đã cài sẵn trước đó.';
+      msg.className = 'muted';
+      return;
+    }
+    if (!res.ok) {
+      msg.textContent = `❌ ${res.error}`;
+      msg.className = 'badge badge-err';
+      return;
+    }
+    validatedCleanPk = res.key;
+    msg.textContent = '⏳ Private Key hợp lệ — đang tính địa chỉ ví Testnet...';
+    msg.className = 'badge badge-primary';
+    try {
+      const addr = await deriveWalletAddress(res.key);
+      if (seq !== pkDeriveSeq) return;
+      derivedCloudAddr = addr;
+      msg.textContent = '✅ Private Key hợp lệ (0x + 64 ký tự hex) — sẵn sàng đẩy tự động lên Cloud!';
+      msg.className = 'badge badge-ok';
+      if (box) {
+        $('#autoSetupDerivedAddr').textContent = addr;
+        box.classList.remove('hidden');
+      }
+    } catch (err) {
+      if (seq !== pkDeriveSeq) return;
+      msg.textContent = `✅ Key hợp lệ (chưa tính được địa chỉ: ${err?.message || 'lỗi mạng'})`;
+      msg.className = 'badge badge-ok';
+    }
+  };
+
+  $('#autoSetupPkInput')?.addEventListener('input', (e) => {
+    validateAutoSetupPk(e.target.value);
+  });
+
+  $('#btnTogglePkVis')?.addEventListener('click', () => {
+    const inp = $('#autoSetupPkInput');
+    if (!inp) return;
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  });
+
+  $('#btnGenRandomPk')?.addEventListener('click', async () => {
+    const btn = $('#btnGenRandomPk');
+    btn.disabled = true;
+    btn.textContent = '⏳ Đang tạo ví...';
+    try {
+      const w = await generateRandomTestnetWallet();
+      $('#autoSetupPkInput').value = w.privateKey;
+      validatedCleanPk = w.privateKey;
+      derivedCloudAddr = w.address;
+      $('#autoSetupPkMsg').textContent = '✅ Đã tạo ví Testnet phụ mới (0$)! Nhớ xin gas Faucet cho địa chỉ ví bên dưới.';
+      $('#autoSetupPkMsg').className = 'badge badge-ok';
+      $('#autoSetupDerivedAddr').textContent = w.address;
+      $('#autoSetupDerivedBox').classList.remove('hidden');
+      toast(`Đã tạo ví Testnet mới: ${formatShortAddress(w.address)}`);
+    } catch (err) {
+      toast(`Lỗi tạo ví: ${err?.message || err}`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🎲 Tự tạo ví Testnet mới';
+    }
+  });
+
+  $('#btnAutoCopyAddr')?.addEventListener('click', async () => {
+    if (!derivedCloudAddr) return;
+    await navigator.clipboard.writeText(derivedCloudAddr);
+    toast(`Đã copy địa chỉ ví Cloud: ${formatShortAddress(derivedCloudAddr)}`);
+  });
+
+  $('#btnAutoSaveWallet')?.addEventListener('click', async () => {
+    if (!derivedCloudAddr) return;
+    const exists = (state.data?.wallets || []).some((w) => w.address.toLowerCase() === derivedCloudAddr.toLowerCase());
+    if (exists) {
+      toast('Ví Cloud này đã có trong danh sách theo dõi rồi!');
+      return;
+    }
+    const payload = {
+      label: `Cloud Auto-Farm (${formatShortAddress(derivedCloudAddr)})`,
+      kind: 'evm',
+      address: derivedCloudAddr,
+    };
+    if (state.mode === 'pages') {
+      state.data.wallets.push({ id: localUid('wal'), ...payload, stats: {} });
+      savePagesLocalState();
+    } else {
+      await api('/api/wallets', { method: 'POST', body: JSON.stringify(payload) });
+    }
+    toast(`Đã lưu ví Cloud ${formatShortAddress(derivedCloudAddr)} vào danh sách Ví!`);
+    await refreshState();
+    triggerCloudPush();
+  });
+
+  $('#btnAutoOpenFaucet')?.addEventListener('click', async () => {
+    if (derivedCloudAddr) {
+      try {
+        await navigator.clipboard.writeText(derivedCloudAddr);
+      } catch {
+        // ignore
+      }
+    }
+    $('#cloudAutoSetupModal').classList.add('hidden');
+    switchTab('radar');
+    $('#faucetsGrid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast('Đã copy địa chỉ ví Cloud! Chọn 1 faucet bên dưới để xin gas 0$.');
+  });
+
+  $('#btnCheckCloudSecrets')?.addEventListener('click', async () => {
+    const token = ($('#autoSetupGhToken')?.value || '').trim();
+    const repo = parseRepoSlug(localStorage.getItem(LS_REPO) || 'phuclt093/Airdpod');
+    const stEl = $('#autoSetupSecretsStatus');
+    if (!token) {
+      toast('Hãy dán GitHub Token trước rồi bấm Kiểm tra Cloud.');
+      return;
+    }
+    stEl.textContent = '⏳ Đang kiểm tra Secrets hiện có trên GitHub Cloud...';
+    stEl.className = 'muted';
+    try {
+      const info = await checkCloudSecrets({ repo, token });
+      const parts = [
+        info.hasTestnetKey ? '✅ TESTNET_PRIVATE_KEY' : '⚪ Chưa có TESTNET_PRIVATE_KEY',
+        info.hasTelegram ? '✅ Telegram' : '⚪ Chưa có Telegram',
+        info.hasFaucetKeys ? '✅ FAUCET_KEYS' : '⚪ Chưa có FAUCET_KEYS',
+      ];
+      stEl.textContent = `Cloud (${info.repo}): ${parts.join(' · ')}`;
+      stEl.className = info.hasTestnetKey ? 'badge badge-ok' : 'badge badge-warn';
+    } catch (err) {
+      stEl.textContent = `❌ ${err.message}`;
+      stEl.className = 'badge badge-err';
+    }
+  });
+
+  async function runCloudSetupFlow({ saveSecrets, triggerRun }) {
+    const repo = parseRepoSlug(localStorage.getItem(LS_REPO) || 'phuclt093/Airdpod');
+    const token = ($('#autoSetupGhToken')?.value || '').trim();
+    if (!token) {
+      toast('Hãy bấm "🔑 Lấy nhanh GitHub Token" rồi dán token vào ô Bước 2.');
+      $('#autoSetupGhToken')?.focus();
+      return;
+    }
+
+    const rawPk = ($('#autoSetupPkInput')?.value || '').trim();
+    const tgToken = ($('#autoSetupTgToken')?.value || '').trim();
+    const tgChat = ($('#autoSetupTgChat')?.value || '').trim();
+    const faucetKeysRaw = ($('#autoSetupFaucetKeys')?.value || '').trim();
+
+    const secretsToUpload = {};
+    if (saveSecrets) {
+      if (rawPk) {
+        const pkCheck = normalizePrivateKey(rawPk);
+        if (!pkCheck.ok) {
+          toast(pkCheck.error);
+          return;
+        }
+        secretsToUpload.TESTNET_PRIVATE_KEY = pkCheck.key;
+      }
+      if (tgToken) secretsToUpload.TELEGRAM_BOT_TOKEN = tgToken;
+      if (tgChat) secretsToUpload.TELEGRAM_CHAT_ID = tgChat;
+      if (faucetKeysRaw) {
+        try {
+          const parsed = JSON.parse(faucetKeysRaw);
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+            throw new Error('Phải là JSON object dạng {"circle":"..."}');
+          }
+          secretsToUpload.FAUCET_KEYS = JSON.stringify(parsed);
+        } catch (err) {
+          toast(`FAUCET_KEYS chưa đúng định dạng JSON: ${err.message}`);
+          return;
+        }
+      }
+      if (!Object.keys(secretsToUpload).length && !triggerRun) {
+        toast('Bạn chưa nhập Private Key hoặc cấu hình nào để cài lên Cloud.');
+        return;
+      }
+    }
+
+    const btns = ['#btnCloudOneClickDeploy', '#btnCloudSaveSecretsOnly', '#btnCloudTriggerOnly'].map((s) => $(s)).filter(Boolean);
+    btns.forEach((b) => { b.disabled = true; });
+    resetAutoSetupLog();
+
+    try {
+      if (saveSecrets && Object.keys(secretsToUpload).length) {
+        const names = Object.keys(secretsToUpload);
+        appendAutoSetupLog(`🔐 Đang mã hóa đầu-cuối (${esc(names.join(', '))}) bằng Public Key của <code>${esc(repo)}</code>...`);
+        const up = await uploadCloudSecrets({ repo, token, secrets: secretsToUpload });
+        for (const r of up.results) {
+          appendAutoSetupLog(`✅ Đã tự động cài Secret <code>${esc(r.name)}</code> lên GitHub Cloud (${r.created ? 'tạo mới' : 'cập nhật'}).`);
+        }
+      }
+
+      if (triggerRun) {
+        appendAutoSetupLog('🚀 Đang kích hoạt Cloud Auto-Farm (<code>daily-farm.yml</code>)...');
+        const trig = await triggerCloudFarmWorkflow({ repo, token, dryRun: false });
+        appendAutoSetupLog(`✅ <strong>Cloud Auto-Farm đã bắt đầu chạy!</strong> <a href="${esc(trig.actionsUrl)}" target="_blank" rel="noreferrer">Xem tiến trình trực tiếp trên GitHub Actions ↗</a>`);
+        appendAutoSetupLog('⏰ Từ ngày mai, Cloud sẽ tự động chạy mỗi sáng lúc <strong>08:00–10:30</strong> hoàn toàn miễn phí — không cần bật máy tính.');
+      }
+
+      // Tự động lưu địa chỉ ví công khai vào danh sách Ví theo dõi (nếu mới tạo/dán)
+      if (derivedCloudAddr) {
+        const exists = (state.data?.wallets || []).some((w) => w.address.toLowerCase() === derivedCloudAddr.toLowerCase());
+        if (!exists) {
+          const payload = {
+            label: `Cloud Auto-Farm (${formatShortAddress(derivedCloudAddr)})`,
+            kind: 'evm',
+            address: derivedCloudAddr,
+          };
+          if (state.mode === 'pages') {
+            state.data.wallets.push({ id: localUid('wal'), ...payload, stats: {} });
+            savePagesLocalState();
+          } else {
+            await api('/api/wallets', { method: 'POST', body: JSON.stringify(payload) }).catch(() => {});
+          }
+          triggerCloudPush();
+          appendAutoSetupLog(`👛 Đã tự thêm địa chỉ ví công khai <code>${esc(derivedCloudAddr)}</code> vào tab Ví theo dõi.`);
+        }
+      }
+
+      // Xóa sạch Private Key & Token khỏi DOM/RAM sau khi đẩy thành công
+      wipeCloudSetupSensitiveInputs();
+      toast('🎉 Đã hoàn tất cài đặt Cloud 100%!');
+      setTimeout(() => refreshCloudRunsStatus().catch(() => {}), 3500);
+      if (state.mode === 'pages') renderAll();
+    } catch (err) {
+      appendAutoSetupLog(`❌ <span style="color:#f87171">${esc(err?.message || String(err))}</span>`);
+      toast(err?.message || 'Lỗi cài đặt Cloud.');
+    } finally {
+      btns.forEach((b) => { b.disabled = false; });
+    }
+  }
+
+  $('#btnCloudOneClickDeploy')?.addEventListener('click', () => runCloudSetupFlow({ saveSecrets: true, triggerRun: true }));
+  $('#btnCloudSaveSecretsOnly')?.addEventListener('click', () => runCloudSetupFlow({ saveSecrets: true, triggerRun: false }));
+  $('#btnCloudTriggerOnly')?.addEventListener('click', () => runCloudSetupFlow({ saveSecrets: false, triggerRun: true }));
 
   // ---- CLOUD SYNC (FIREBASE GOOGLE) EVENTS ----
   $('#btnCloudSync').addEventListener('click', () => {
@@ -1896,6 +2233,26 @@ function bindEvents() {
       toast('Đã xóa mạng RPC.');
       await refreshState();
       triggerCloudPush();
+      return;
+    }
+
+    if (e.target.closest('#btnOpenAutoSetup')) {
+      const repo = parseRepoSlug(localStorage.getItem(LS_REPO) || 'phuclt093/Airdpod');
+      if ($('#autoSetupRepoLabel')) $('#autoSetupRepoLabel').textContent = repo;
+      if ($('#btnGetClassicToken')) $('#btnGetClassicToken').href = getClassicTokenUrl();
+      if ($('#btnGetFineToken')) $('#btnGetFineToken').href = getFineGrainedTokenUrl();
+      wipeCloudSetupSensitiveInputs();
+      resetAutoSetupLog();
+      if ($('#autoSetupSecretsStatus')) $('#autoSetupSecretsStatus').textContent = '';
+      validateAutoSetupPk('');
+      $('#cloudAutoSetupModal').classList.remove('hidden');
+      return;
+    }
+
+    if (e.target.closest('#btnRefreshCloudRuns')) {
+      refreshCloudRunsStatus()
+        .then(() => toast('Đã cập nhật trạng thái Cloud Auto-Farm!'))
+        .catch(() => {});
       return;
     }
 

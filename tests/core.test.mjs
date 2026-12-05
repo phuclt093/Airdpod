@@ -8,6 +8,7 @@ import { isValidEvmAddress, isValidSolanaAddress, formatUnits } from '../src/rpc
 import { listTools, runTool, scaffoldTool } from '../src/runner.mjs';
 import { scoreOpportunity } from '../src/auto-discover.mjs';
 import { parseFirebaseConfigInput } from '../public/cloud-sync.js';
+import { normalizeAndValidatePrivateKey, upsertEnvVars } from '../src/setup-auto.mjs';
 import { createAppServer } from '../src/server.mjs';
 
 test('RPC validation and unit formatting', () => {
@@ -163,6 +164,50 @@ test('HTTP server API & static UI end-to-end', async () => {
     const stAfter = await (await fetch(`${base}/api/state`)).json();
     assert.equal(stAfter.airdrops[0].name, 'Synced Airdrop');
     assert.equal(stAfter.toolProposals[0].projectName, 'Tydro');
+
+    // Kiểm tra normalizeAndValidatePrivateKey (chặn seed phrase, tự thêm 0x) & upsertEnvVars
+    assert.throws(() => normalizeAndValidatePrivateKey('word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 word12'), /Seed Phrase/);
+    const pkOk = normalizeAndValidatePrivateKey('11'.repeat(32));
+    assert.equal(pkOk.privateKey, '0x' + '11'.repeat(32));
+    assert.ok(/^0x[0-9a-fA-F]{40}$/.test(pkOk.address));
+    const envTestPath = path.join(tmpDir, '.env.test');
+    await upsertEnvVars({ TESTNET_PRIVATE_KEY: pkOk.privateKey }, envTestPath);
+    const envRaw = await fs.readFile(envTestPath, 'utf8');
+    assert.ok(envRaw.includes(`TESTNET_PRIVATE_KEY=${pkOk.privateKey}`));
+
+    // 100% Cloud browser setup helpers
+    const cloudSetup = await import('../public/cloud-setup.js');
+    assert.equal(cloudSetup.parseRepoSlug('https://github.com/phuclt093/Airdpod.git'), 'phuclt093/Airdpod');
+    assert.equal(cloudSetup.parseRepoSlug('bad-slug', 'phuclt093/Airdpod'), 'phuclt093/Airdpod');
+    assert.equal(cloudSetup.normalizePrivateKey('word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 word12').ok, false);
+    assert.equal(cloudSetup.normalizePrivateKey('00'.repeat(32)).ok, false);
+    assert.equal(cloudSetup.normalizePrivateKey('ab'.repeat(32)).key, '0x' + 'ab'.repeat(32));
+    const b64 = cloudSetup.bytesToBase64(new Uint8Array([1, 2, 3, 4]));
+    assert.deepEqual([...cloudSetup.base64ToBytes(b64)], [1, 2, 3, 4]);
+    const mockPub = new Uint8Array(32).fill(7);
+    const mockEpk = new Uint8Array(32).fill(9);
+    const mockEsk = new Uint8Array(32).fill(5);
+    const sealedMock = cloudSetup.sealBoxWithPrimitives(mockPub, new Uint8Array([10, 20, 30]), {
+      nacl: {
+        box: Object.assign(
+          (msg, nonce, pk, sk) => {
+            assert.equal(nonce.length, 24);
+            assert.equal(pk.length, 32);
+            assert.equal(sk.length, 32);
+            return new Uint8Array(16 + msg.length).fill(42);
+          },
+          { keyPair: () => ({ publicKey: mockEpk, secretKey: mockEsk }) },
+        ),
+      },
+      blake2b: (input, key, outLen) => {
+        assert.equal(input.length, 64);
+        assert.equal(key, null);
+        assert.equal(outLen, 24);
+        return new Uint8Array(24).fill(3);
+      },
+    });
+    assert.equal(sealedMock.length, 32 + 16 + 3);
+    assert.equal(mockEsk.every((b) => b === 0), true);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     await fs.rm(tmpDir, { recursive: true, force: true });

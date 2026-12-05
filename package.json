@@ -10,6 +10,7 @@
     "discover": "node src/auto-discover.mjs",
     "watch:tge": "node src/token-watcher.mjs",
     "farm:cloud": "node src/cloud-farm.mjs",
+    "setup:auto": "node src/setup-auto.mjs",
     "build:web-tools": "node src/sync-web-tools.mjs",
     "cli": "node src/cli.mjs",
     "new-tool": "node src/cli.mjs new",
