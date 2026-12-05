@@ -73,6 +73,17 @@ export function createDefaultDb() {
         enabled: true,
       },
       {
+        id: 'net_ink_mainnet',
+        name: 'Ink Mainnet',
+        kind: 'evm',
+        chainId: 57073,
+        symbol: 'ETH',
+        rpcUrl: 'https://rpc-gel.inkonchain.com',
+        explorerUrl: 'https://explorer.inkonchain.com',
+        faucetUrl: 'https://inkonchain.com/faucet',
+        enabled: true,
+      },
+      {
         id: 'net_sol_devnet',
         name: 'Solana Devnet',
         kind: 'solana',

@@ -7,6 +7,7 @@ import { loadDb, saveDb, computeStreak, todayKey } from '../src/store.mjs';
 import { isValidEvmAddress, isValidSolanaAddress, formatUnits } from '../src/rpc.mjs';
 import { listTools, runTool, scaffoldTool } from '../src/runner.mjs';
 import { scoreOpportunity } from '../src/auto-discover.mjs';
+import { parseFirebaseConfigInput } from '../public/cloud-sync.js';
 import { createAppServer } from '../src/server.mjs';
 
 test('RPC validation and unit formatting', () => {
@@ -138,6 +139,30 @@ test('HTTP server API & static UI end-to-end', async () => {
     assert.equal(propRes.status, 201);
     const { proposal } = await propRes.json();
     assert.equal(proposal.projectName, 'Monad Testnet');
+
+    // Kiểm tra parse firebaseConfig JS snippet & API sync/import
+    const fb = parseFirebaseConfigInput(`
+      const firebaseConfig = {
+        apiKey: "AIzaSyTest123",
+        authDomain: "airdpod-demo.firebaseapp.com",
+        projectId: "airdpod-demo",
+        appId: "1:123:web:abc"
+      };
+    `);
+    assert.equal(fb.projectId, 'airdpod-demo');
+
+    const syncRes = await fetch(`${base}/api/sync/import`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        airdrops: [{ id: 'air_sync', name: 'Synced Airdrop', status: 'Đang cày', tasks: [] }],
+        toolProposals: [{ id: 'prop_sync', projectName: 'Tydro', status: 'Chờ viết tool' }],
+      }),
+    });
+    assert.equal(syncRes.status, 200);
+    const stAfter = await (await fetch(`${base}/api/state`)).json();
+    assert.equal(stAfter.airdrops[0].name, 'Synced Airdrop');
+    assert.equal(stAfter.toolProposals[0].projectName, 'Tydro');
   } finally {
     await new Promise((resolve) => server.close(resolve));
     await fs.rm(tmpDir, { recursive: true, force: true });

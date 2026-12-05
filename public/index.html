@@ -23,6 +23,7 @@
       <button class="tab" data-tab="tools">Tool Runner & Đề xuất</button>
     </nav>
     <div class="top-actions">
+      <button class="btn btn-secondary btn-sm cloud-btn" id="btnCloudSync" title="Đồng bộ dữ liệu qua tài khoản Google (Firebase)">☁️ Đăng nhập Google</button>
       <span class="pill" id="modeBadge">Đang tải...</span>
       <span class="pill" id="todayBadge">—</span>
       <span class="pill pill-accent" id="streakBadge">🔥 0 ngày</span>
@@ -351,7 +352,72 @@
     </div>
   </div>
 
+  <!-- MODAL ĐỒNG BỘ GOOGLE CLOUD (FIREBASE) -->
+  <div class="modal-backdrop hidden" id="cloudModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>☁️ Đồng bộ đa máy bằng tài khoản Google</h3>
+        <button class="icon-btn" data-close="cloudModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="cloud-status-box" id="cloudStatusBox">
+          <strong id="cloudUserTitle">Chưa đăng nhập Google</strong>
+          <p class="muted" id="cloudStatusMsg">Đồng bộ tự động kèo Airdrop, Daily Checklist, Streak, Ví public và Đề xuất Tool trên mọi máy tính & điện thoại.</p>
+        </div>
+
+        <div id="cloudSignedInActions" class="row gap-8 wrap hidden">
+          <button type="button" class="btn btn-primary" id="btnCloudPush">⬆ Đẩy lên Cloud ngay</button>
+          <button type="button" class="btn btn-secondary" id="btnCloudPull">⬇ Tải từ Cloud ngay</button>
+          <button type="button" class="btn btn-danger" id="btnCloudSignOut">Đăng xuất Google</button>
+        </div>
+
+        <div id="cloudSignedOutActions" class="row gap-8 wrap hidden">
+          <button type="button" class="btn btn-primary" id="btnCloudSignIn">🔐 Đăng nhập bằng tài khoản Google</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnCloudEditCfg">Sửa firebaseConfig</button>
+        </div>
+
+        <div id="cloudSetupBox" class="cloud-setup-box">
+          <strong>Hướng dẫn thiết lập miễn phí 1 lần (Firebase Spark Plan — 0$):</strong>
+          <ol class="setup-steps">
+            <li>Mở <a href="https://console.firebase.google.com/" target="_blank" rel="noreferrer">Firebase Console ↗</a> → tạo project mới (tắt Analytics cho nhanh).</li>
+            <li>Vào <strong>Authentication → Sign-in method</strong> → bật <strong>Google</strong>. Ở tab <strong>Settings → Authorized domains</strong>, thêm domain GitHub Pages (vd: <code>phuclt093.github.io</code>).</li>
+            <li>Vào <strong>Firestore Database → Create database</strong> (Production mode) → tab <strong>Rules</strong> dán đoạn bảo mật bên dưới rồi bấm <strong>Publish</strong>.</li>
+            <li>Vào <strong>Project settings → Your apps → Web (&lt;/&gt;)</strong> → copy đoạn <code>firebaseConfig</code> dán vào ô dưới (hoặc dán vào <code>public/firebase-config.js</code> rồi push lên GitHub để mọi máy tự nhận).</li>
+          </ol>
+
+          <div class="row between" style="margin-top:6px">
+            <span class="muted">Firestore Security Rules (chỉ đúng UID Google của bạn đọc/ghi):</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnCopyRules">📋 Copy Rules</button>
+          </div>
+          <pre class="code-box" id="firestoreRulesBox"></pre>
+
+          <form id="firebaseConfigForm" style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+            <label>Dán đoạn <code>firebaseConfig</code> (JS hoặc JSON) từ Firebase Console:
+              <textarea name="rawConfig" id="rawFirebaseConfig" class="input mono" rows="5" placeholder='const firebaseConfig = { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." };'></textarea>
+            </label>
+            <div class="row gap-8 wrap">
+              <button type="submit" class="btn btn-primary">💾 Lưu cấu hình & Kết nối</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnClearFbCfg">Xóa cấu hình trình duyệt</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="sched-row" style="justify-content:space-between">
+          <span>Dự phòng ngoại tuyến (Backup / Khôi phục file JSON):</span>
+          <div class="row gap-8">
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;display:inline-block">
+              ↑ Nhập JSON
+              <input type="file" id="importJsonFile" accept="application/json" style="display:none" />
+            </label>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnCloudExportJson">↓ Xuất JSON</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
-  <script src="./app.js"></script>
+  <script src="./firebase-config.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

@@ -64,6 +64,13 @@ Trên trang GitHub Pages, bạn có thể mở bằng máy tính hoặc điện 
 - Theo dõi danh sách kèo & Daily Checklist (lưu cục bộ trên trình duyệt `localStorage`, xuất backup JSON được).
 - Bấm **"🛠️ Đề xuất Tool"** ở bất kỳ kèo nào để copy sẵn **Prompt chuẩn** (gửi cho AI viết ngay plugin `tools/<slug>.mjs`) hoặc mở **GitHub Issue** 1 bấm.
 
+## Đồng bộ đa máy bằng tài khoản Google (Firebase — 0$)
+Bấm nút **☁️ Đồng bộ Google** ở góc phải thanh tiêu đề để xem hướng dẫn 4 bước hoặc dán sẵn vào `public/firebase-config.js`:
+1. Tạo project miễn phí tại [Firebase Console](https://console.firebase.google.com/).
+2. Bật **Authentication → Google** và thêm domain GitHub Pages (`<username>.github.io`) vào **Authorized domains**.
+3. Tạo **Firestore Database** và dán nội dung [`firestore.rules`](firestore.rules) vào tab **Rules → Publish**.
+4. Copy `firebaseConfig` vào `public/firebase-config.js` (hoặc dán thẳng trên giao diện web) → bấm **Đăng nhập Google** để đồng bộ realtime giữa Windows, Linux và điện thoại!
+
 ## Lưu ý bảo mật
 - Luôn dùng **ví phụ / ví testnet riêng**, không dùng ví chính chứa tài sản thật.
 - Không commit file `.env` hoặc `data/db.json` lên Git (đã được chặn sẵn trong `.gitignore`).

@@ -92,6 +92,25 @@ export function createAppServer({ dbPath = DB_PATH, toolsDir = TOOLS_DIR } = {})
         return;
       }
 
+      // ---- Đồng bộ dữ liệu từ Google Cloud (Firestore) / Import JSON về db cục bộ ----
+      if (method === 'POST' && pathname === '/api/sync/import') {
+        const body = await readJsonBody(req);
+        const db = await loadDb(dbPath);
+        if (Array.isArray(body.airdrops)) db.airdrops = body.airdrops;
+        if (Array.isArray(body.wallets)) db.wallets = body.wallets;
+        if (Array.isArray(body.networks)) db.networks = body.networks;
+        if (body.completions && typeof body.completions === 'object') db.completions = body.completions;
+        if (Array.isArray(body.toolProposals)) db.toolProposals = body.toolProposals;
+        await saveDb(db, dbPath);
+        const today = todayKey();
+        return sendJson(res, 200, {
+          ok: true,
+          today,
+          streak: computeStreak(db.completions),
+          completionsToday: db.completions[today] || {},
+        });
+      }
+
       // ---- State tổng hợp ----
       if (method === 'GET' && pathname === '/api/state') {
         const db = await loadDb(dbPath);
@@ -104,6 +123,7 @@ export function createAppServer({ dbPath = DB_PATH, toolsDir = TOOLS_DIR } = {})
           airdrops: db.airdrops,
           wallets: db.wallets,
           networks: db.networks,
+          completions: db.completions || {},
           completionsToday: db.completions[today] || {},
           tools: tools.map((t) => serializeTool(t, db)),
           toolRuns: (db.toolRuns || []).slice(0, 20),

@@ -1,3 +1,12 @@
+import {
+  FIRESTORE_RULES_SNIPPET,
+  getSavedFirebaseConfig,
+  parseFirebaseConfigInput,
+  saveLocalFirebaseConfig,
+  clearLocalFirebaseConfig,
+  createCloudSync,
+} from './cloud-sync.js';
+
 const LS_KEY = 'airdpod_pages_state_v1';
 const LS_REPO = 'airdpod_gh_repo';
 
@@ -6,7 +15,10 @@ const state = {
   data: null,
   radarFeed: { generatedAt: null, items: [], faucets: [], sources: [] },
   activeTab: 'radar',
+  cloud: { configured: false, status: 'unconfigured', user: null, message: '' },
 };
+
+let cloudSync = null;
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -744,6 +756,99 @@ function connectSSE() {
   };
 }
 
+function triggerCloudPush() {
+  if (cloudSync && cloudSync.isSignedIn()) {
+    cloudSync.schedulePush();
+  }
+}
+
+async function applyImportedSnapshot(cloudData) {
+  if (!state.data) return;
+  const normalized = {
+    airdrops: Array.isArray(cloudData.airdrops) ? cloudData.airdrops : state.data.airdrops,
+    wallets: Array.isArray(cloudData.wallets) ? cloudData.wallets : state.data.wallets,
+    networks: Array.isArray(cloudData.networks) ? cloudData.networks : state.data.networks,
+    completions: cloudData.completions && typeof cloudData.completions === 'object' ? cloudData.completions : (state.data.completions || {}),
+    toolProposals: Array.isArray(cloudData.toolProposals) ? cloudData.toolProposals : (state.data.toolProposals || []),
+  };
+
+  if (state.mode === 'pages') {
+    state.data.airdrops = normalized.airdrops;
+    state.data.wallets = normalized.wallets;
+    state.data.networks = normalized.networks;
+    state.data.completions = normalized.completions;
+    state.data.completionsToday = normalized.completions[state.data.today] || {};
+    state.data.toolProposals = normalized.toolProposals;
+    state.data.streak = computeLocalStreak(normalized.completions);
+    savePagesLocalState();
+    renderAll();
+  } else {
+    await api('/api/sync/import', { method: 'POST', body: JSON.stringify(normalized) });
+    await refreshState();
+  }
+}
+
+function renderCloudUi() {
+  const c = state.cloud;
+  const btn = $('#btnCloudSync');
+  const { config, source } = getSavedFirebaseConfig();
+
+  if (c.user) {
+    const shortName = c.user.displayName.split(' ')[0].slice(0, 14);
+    const icon = c.status === 'syncing' ? '⟳' : c.status === 'error' ? '⚠️' : '☁️';
+    btn.textContent = `${icon} ${shortName}`;
+    btn.classList.toggle('synced', c.status === 'synced');
+    $('#cloudUserTitle').textContent = `Đã đăng nhập: ${c.user.displayName} (${c.user.email})`;
+    $('#cloudStatusMsg').textContent = c.updatedAt
+      ? `${c.message} · Lần cuối: ${new Date(c.updatedAt).toLocaleTimeString('vi-VN')}`
+      : c.message;
+    $('#cloudSignedInActions').classList.remove('hidden');
+    $('#cloudSignedOutActions').classList.add('hidden');
+    $('#cloudSetupBox').classList.add('hidden');
+  } else if (config) {
+    btn.textContent = '☁️ Đăng nhập Google';
+    btn.classList.remove('synced');
+    $('#cloudUserTitle').textContent = `Firebase đã sẵn sàng (${config.projectId} · ${source === 'file' ? 'từ firebase-config.js' : 'từ trình duyệt'})`;
+    $('#cloudStatusMsg').textContent = c.message || 'Bấm nút bên dưới để đăng nhập Google và tự động đồng bộ đa máy.';
+    $('#cloudSignedInActions').classList.add('hidden');
+    $('#cloudSignedOutActions').classList.remove('hidden');
+    $('#cloudSetupBox').classList.add('hidden');
+  } else {
+    btn.textContent = '☁️ Đồng bộ Google';
+    btn.classList.remove('synced');
+    $('#cloudUserTitle').textContent = 'Chưa kết nối Firebase (Google Sync)';
+    $('#cloudStatusMsg').textContent = 'Làm 4 bước miễn phí bên dưới để bật đăng nhập Google 1 bấm trên mọi máy.';
+    $('#cloudSignedInActions').classList.add('hidden');
+    $('#cloudSignedOutActions').classList.add('hidden');
+    $('#cloudSetupBox').classList.remove('hidden');
+  }
+}
+
+function initCloudSyncModule() {
+  $('#firestoreRulesBox').textContent = FIRESTORE_RULES_SNIPPET;
+  cloudSync = createCloudSync({
+    getLocalSnapshot: () => ({
+      airdrops: state.data?.airdrops || [],
+      wallets: state.data?.wallets || [],
+      networks: state.data?.networks || [],
+      completions: state.data?.completions || { [state.data?.today || todayStr()]: state.data?.completionsToday || {} },
+      toolProposals: state.data?.toolProposals || [],
+    }),
+    applyCloudSnapshot: applyImportedSnapshot,
+    onStatusChange: (next) => {
+      state.cloud = { ...state.cloud, ...next };
+      renderCloudUi();
+    },
+  });
+  renderCloudUi();
+  if (getSavedFirebaseConfig().config) {
+    cloudSync.init().catch((err) => {
+      state.cloud = { ...state.cloud, status: 'error', message: err?.message || String(err) };
+      renderCloudUi();
+    });
+  }
+}
+
 // ---- EVENTS ----
 function bindEvents() {
   $('#navTabs').addEventListener('click', (e) => {
@@ -771,13 +876,97 @@ function bindEvents() {
   $('#btnAddTaskRow').addEventListener('click', () => addTaskRow());
   $('#btnManualProposal').addEventListener('click', () => openProposalModal({}));
 
-  $('#btnExportData').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json' });
+  const doExportJson = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      airdrops: state.data.airdrops,
+      wallets: state.data.wallets,
+      networks: state.data.networks,
+      completions: state.data.completions || { [state.data.today]: state.data.completionsToday || {} },
+      toolProposals: state.data.toolProposals || [],
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `airdpod-backup-${state.data.today}.json`;
     a.click();
     toast('Đã xuất file backup JSON.');
+  };
+
+  $('#btnExportData').addEventListener('click', doExportJson);
+  $('#btnCloudExportJson').addEventListener('click', doExportJson);
+
+  // ---- CLOUD SYNC (FIREBASE GOOGLE) EVENTS ----
+  $('#btnCloudSync').addEventListener('click', () => {
+    renderCloudUi();
+    $('#cloudModal').classList.remove('hidden');
+  });
+
+  $('#btnCopyRules').addEventListener('click', async () => {
+    await navigator.clipboard.writeText(FIRESTORE_RULES_SNIPPET);
+    toast('Đã copy Firestore Rules!');
+  });
+
+  $('#btnCloudEditCfg').addEventListener('click', () => {
+    $('#cloudSetupBox').classList.toggle('hidden');
+  });
+
+  $('#firebaseConfigForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const cfg = parseFirebaseConfigInput($('#rawFirebaseConfig').value);
+      saveLocalFirebaseConfig(cfg);
+      toast(`Đã lưu cấu hình Firebase (${cfg.projectId})!`);
+      await cloudSync.init();
+      renderCloudUi();
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+
+  $('#btnClearFbCfg').addEventListener('click', () => {
+    clearLocalFirebaseConfig();
+    toast('Đã xóa cấu hình Firebase lưu trong trình duyệt. Tải lại trang để áp dụng.');
+    renderCloudUi();
+  });
+
+  $('#btnCloudSignIn').addEventListener('click', async () => {
+    try {
+      await cloudSync.signInGoogle();
+      toast('Đang đăng nhập Google...');
+    } catch (err) {
+      toast(`Lỗi đăng nhập Google: ${err?.message || err}`);
+    }
+  });
+
+  $('#btnCloudSignOut').addEventListener('click', async () => {
+    await cloudSync.signOutGoogle();
+    toast('Đã đăng xuất tài khoản Google.');
+  });
+
+  $('#btnCloudPush').addEventListener('click', async () => {
+    const ok = await cloudSync.pushNow();
+    toast(ok ? 'Đã đẩy dữ liệu lên Google Cloud!' : 'Chưa thể đẩy lên Cloud.');
+  });
+
+  $('#btnCloudPull').addEventListener('click', async () => {
+    const ok = await cloudSync.pullNow();
+    toast(ok ? 'Đã tải dữ liệu mới nhất từ Google Cloud!' : 'Chưa có dữ liệu trên Cloud.');
+  });
+
+  $('#importJsonFile').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      await applyImportedSnapshot(parsed);
+      triggerCloudPush();
+      toast('Đã nhập dữ liệu backup thành công!');
+    } catch (err) {
+      toast(`File JSON không hợp lệ: ${err.message}`);
+    } finally {
+      e.target.value = '';
+    }
   });
 
   $('#proposalForm').addEventListener('input', (e) => {
@@ -835,6 +1024,7 @@ function bindEvents() {
     $('#proposalModal').classList.add('hidden');
     toast('Đã lưu đề xuất & copy sẵn Prompt vào Clipboard!');
     await refreshState();
+    triggerCloudPush();
   });
 
   $('#btnAutoDiscover').addEventListener('click', async (e) => {
@@ -930,7 +1120,9 @@ function bindEvents() {
         await api('/api/airdrops', { method: 'POST', body: JSON.stringify(newAirdrop) });
       }
       toast(`Đã thêm "${it.name}" vào danh sách kèo!`);
-      return refreshState();
+      await refreshState();
+      triggerCloudPush();
+      return;
     }
 
     const copyPropId = e.target.closest('[data-copy-prop]')?.dataset.copyProp;
@@ -954,7 +1146,9 @@ function bindEvents() {
       } else {
         await api(`/api/proposals/${togglePropId}`, { method: 'PATCH', body: JSON.stringify({ status: nextStatus }) });
       }
-      return refreshState();
+      await refreshState();
+      triggerCloudPush();
+      return;
     }
 
     const delPropId = e.target.closest('[data-del-prop]')?.dataset.delProp;
@@ -966,7 +1160,9 @@ function bindEvents() {
         await api(`/api/proposals/${delPropId}`, { method: 'DELETE' });
       }
       toast('Đã xóa đề xuất.');
-      return refreshState();
+      await refreshState();
+      triggerCloudPush();
+      return;
     }
 
     const editId = e.target.closest('[data-edit-airdrop]')?.dataset.editAirdrop;
@@ -986,7 +1182,9 @@ function bindEvents() {
         await api(`/api/airdrops/${delAir}`, { method: 'DELETE' });
       }
       toast('Đã xóa kèo.');
-      return refreshState();
+      await refreshState();
+      triggerCloudPush();
+      return;
     }
 
     const scanWal = e.target.closest('[data-scan-wallet]')?.dataset.scanWallet;
@@ -1022,7 +1220,9 @@ function bindEvents() {
         await api(`/api/wallets/${delWal}`, { method: 'DELETE' });
       }
       toast('Đã xóa ví.');
-      return refreshState();
+      await refreshState();
+      triggerCloudPush();
+      return;
     }
 
     const delNet = e.target.closest('[data-del-net]')?.dataset.delNet;
@@ -1034,7 +1234,9 @@ function bindEvents() {
         await api(`/api/networks/${delNet}`, { method: 'DELETE' });
       }
       toast('Đã xóa mạng RPC.');
-      return refreshState();
+      await refreshState();
+      triggerCloudPush();
+      return;
     }
 
     const runToolId = e.target.closest('[data-run-tool]')?.dataset.runTool;
@@ -1105,9 +1307,12 @@ function bindEvents() {
           body: JSON.stringify({ taskId, done: e.target.checked }),
         });
         state.data.completionsToday = res.completionsToday;
+        if (!state.data.completions) state.data.completions = {};
+        state.data.completions[state.data.today] = res.completionsToday;
         state.data.streak = res.streak;
         renderAll();
       }
+      triggerCloudPush();
     }
   });
 
@@ -1154,6 +1359,7 @@ function bindEvents() {
     toast(id ? 'Đã cập nhật kèo!' : 'Đã thêm kèo mới!');
     $('#airdropModal').classList.add('hidden');
     await refreshState();
+    triggerCloudPush();
   });
 
   $('#walletForm').addEventListener('submit', async (e) => {
@@ -1174,6 +1380,7 @@ function bindEvents() {
       f.reset();
       toast('Đã thêm ví!');
       await refreshState();
+      triggerCloudPush();
     } catch (err) {
       toast(err.message);
     }
@@ -1223,6 +1430,7 @@ function bindEvents() {
       f.reset();
       toast('Đã thêm mạng RPC!');
       await refreshState();
+      triggerCloudPush();
     } catch (err) {
       toast(err.message);
     }
@@ -1267,4 +1475,5 @@ function bindEvents() {
 bindEvents();
 refreshState().then(() => {
   if (state.mode === 'local') connectSSE();
+  initCloudSyncModule();
 });
