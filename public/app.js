@@ -5,13 +5,13 @@ import {
   saveLocalFirebaseConfig,
   clearLocalFirebaseConfig,
   createCloudSync,
-} from './cloud-sync.js';
-import { runWebTool, stopWebRun } from './web-runner.js';
+} from './cloud-sync.js?v=20261205c';
+import { runWebTool, stopWebRun } from './web-runner.js?v=20261205c';
 import {
   createWalletConnector,
   formatShortAddress,
   switchOrAddNetwork,
-} from './wallet-connect.js';
+} from './wallet-connect.js?v=20261205c';
 
 const LS_KEY = 'airdpod_pages_state_v1';
 const LS_REPO = 'airdpod_gh_repo';
@@ -891,9 +891,10 @@ function renderMetaMaskUi() {
   if (m.connected) {
     btn.textContent = `🦊 ${formatShortAddress(m.address)}`;
     btn.classList.add('connected');
-    $('#mmStatusTitle').textContent = `Đã kết nối: ${formatShortAddress(m.address)}${m.chainName ? ` · ${m.chainName}` : ''}`;
+    $('#mmStatusTitle').textContent = `Đã kết nối (${m.walletName || 'Ví EVM'}): ${formatShortAddress(m.address)}${m.chainName ? ` · ${m.chainName}` : ''}`;
     $('#mmStatusSub').textContent = m.address;
     $('#mmDisconnectedBox').classList.add('hidden');
+    $('#mmWalletPicker').classList.add('hidden');
     $('#mmConnectedBox').classList.remove('hidden');
     const evmNets = (state.data?.networks || []).filter((n) => n.kind === 'evm' && n.chainId);
     $('#mmQuickNetworks').innerHTML = evmNets
@@ -907,12 +908,23 @@ function renderMetaMaskUi() {
   } else {
     btn.textContent = m.available ? '🦊 Kết nối MetaMask' : '🦊 MetaMask';
     btn.classList.remove('connected');
-    $('#mmStatusTitle').textContent = m.available ? 'Sẵn sàng kết nối MetaMask / Rabby' : 'Chưa phát hiện extension MetaMask';
+    $('#mmStatusTitle').textContent = m.available ? `Phát hiện ${m.wallets?.length || 1} ví trình duyệt` : 'Chưa phát hiện extension MetaMask';
     $('#mmStatusSub').textContent = m.available
       ? 'Bấm nút bên dưới để kết nối ví phụ, thêm nhanh mạng Ink/Sepolia và tự điền địa chỉ vào tool.'
-      : 'Cài extension MetaMask hoặc Rabby trên trình duyệt, sau đó tải lại trang.';
+      : 'Cài extension MetaMask hoặc Rabby trên trình duyệt (hoặc bật extension trên trang này), sau đó tải lại trang.';
     $('#mmDisconnectedBox').classList.remove('hidden');
     $('#mmConnectedBox').classList.add('hidden');
+    const picker = $('#mmWalletPicker');
+    if (picker) {
+      if ((m.wallets || []).length > 1) {
+        picker.classList.remove('hidden');
+        picker.innerHTML = m.wallets
+          .map((w) => `<button type="button" class="btn btn-secondary btn-sm" data-connect-wallet-key="${esc(w.key)}">Kết nối ${esc(w.name)}</button>`)
+          .join('');
+      } else {
+        picker.classList.add('hidden');
+      }
+    }
   }
 }
 
@@ -948,7 +960,7 @@ function initMetaMaskModule() {
     onChange: (next) => {
       state.mm = next;
       renderMetaMaskUi();
-      renderTools();
+      if (state.data) renderTools();
     },
   });
   walletConn.initSilent();
@@ -1008,12 +1020,19 @@ function bindEvents() {
   });
 
   $('#btnMmConnect').addEventListener('click', async () => {
+    const btn = $('#btnMmConnect');
+    btn.disabled = true;
+    $('#mmStatusSub').textContent = 'Đang mở popup MetaMask… (nếu không hiện, hãy bấm icon con cáo 🦊 ở góc phải thanh trình duyệt)';
     try {
       await walletConn.connect();
       toast(`Đã kết nối ví ${formatShortAddress(state.mm.address)}!`);
       renderMetaMaskUi();
     } catch (err) {
-      toast(err?.message || 'Không thể kết nối ví.');
+      const msg = err?.message || 'Không thể kết nối ví.';
+      $('#mmStatusSub').textContent = `⚠️ ${msg}`;
+      toast(msg);
+    } finally {
+      btn.disabled = false;
     }
   });
 
@@ -1387,6 +1406,21 @@ function bindEvents() {
       return;
     }
 
+    const connectKey = e.target.closest('[data-connect-wallet-key]')?.dataset.connectWalletKey;
+    if (connectKey) {
+      $('#mmStatusSub').textContent = 'Đang gửi yêu cầu kết nối tới ví…';
+      try {
+        await walletConn.connect(connectKey);
+        toast(`Đã kết nối ví ${formatShortAddress(state.mm.address)}!`);
+        renderMetaMaskUi();
+      } catch (err) {
+        const msg = err?.message || 'Không thể kết nối ví.';
+        $('#mmStatusSub').textContent = `⚠️ ${msg}`;
+        toast(msg);
+      }
+      return;
+    }
+
     const addMmNetId = e.target.closest('[data-add-mm-net]')?.dataset.addMmNet;
     if (addMmNetId) {
       const net = (state.data.networks || []).find((n) => n.id === addMmNetId);
@@ -1673,8 +1707,9 @@ function bindEvents() {
 }
 
 bindEvents();
+initMetaMaskModule();
 refreshState().then(() => {
   if (state.mode === 'local') connectSSE();
   initCloudSyncModule();
-  initMetaMaskModule();
+  renderMetaMaskUi();
 });
