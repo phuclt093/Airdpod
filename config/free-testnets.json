@@ -1,5 +1,45 @@
 {
+  "_huong_dan": "verifiedAt = ngày kiểm tra lại thông tin gần nhất (Radar gắn cờ ⚠️ khi quá 30 ngày). cloudFarm = có cho Cloud Auto-Farm chạy mặc định hay không. minBalance/amountRange tính theo đồng gas của mạng. erc20 = token ERC-20 dùng cho hành động chuyển/approve. Mọi thông số mạng lấy từ docs chính thức.",
   "testnets": [
+    {
+      "id": "tn_arc_testnet",
+      "name": "Arc Testnet (Circle)",
+      "chainId": 5042002,
+      "symbol": "USDC",
+      "rpcUrl": "https://rpc.testnet.arc.io",
+      "wethAddress": "",
+      "erc20": { "symbol": "USDC", "address": "0x3600000000000000000000000000000000000000", "decimals": 6 },
+      "explorerUrl": "https://explorer.testnet.arc.io",
+      "faucetUrl": "https://faucet.circle.com",
+      "appUrl": "https://docs.arc.io/integrate/connect-to-arc",
+      "announcedDate": "2025-10-28",
+      "tgeHint": "unreleased",
+      "expectedSymbol": "",
+      "cloudFarm": true,
+      "minBalance": 1,
+      "amountRange": [0.001, 0.02],
+      "verifiedAt": "2026-12-05",
+      "note": "L1 của Circle, gas trả bằng USDC (faucet.circle.com, không cần tài khoản). Chưa có airdrop/points chính thức cho testnet; thông tin về token ARC đang mâu thuẫn giữa các nguồn. Trang nào bảo 'ví testnet của bạn đủ điều kiện' là lừa đảo."
+    },
+    {
+      "id": "tn_giwa_sepolia",
+      "name": "GIWA Sepolia (Upbit)",
+      "chainId": 91342,
+      "symbol": "ETH",
+      "rpcUrl": "https://sepolia-rpc.giwa.io",
+      "wethAddress": "0x4200000000000000000000000000000000000006",
+      "explorerUrl": "https://sepolia-explorer.giwa.io",
+      "faucetUrl": "https://faucet.giwa.io",
+      "appUrl": "https://docs.giwa.io",
+      "announcedDate": "2025-09-01",
+      "tgeHint": "unreleased",
+      "expectedSymbol": "",
+      "cloudFarm": true,
+      "minBalance": 0.0005,
+      "amountRange": [0.00001, 0.00006],
+      "verifiedAt": "2026-12-05",
+      "note": "L2 OP Stack của Upbit (Dunamu), vẫn đang testnet, chưa có token. Upbit đã cảnh báo các trang giả mạo 'mainnet/token GIWA'. Faucet chỉ cho 0.005 ETH/24h (thêm Nodit faucet 0.01 ETH/24h)."
+    },
     {
       "id": "tn_ink_sepolia",
       "name": "Ink Sepolia Testnet",
@@ -13,7 +53,11 @@
       "announcedDate": "2024-10-24",
       "tgeHint": "confirmed",
       "expectedSymbol": "INK",
-      "note": "Mạng Testnet của Ink (Kraken L2 — Ink Foundation đã xác nhận phát hành token $INK). Miễn phí 0$, hỗ trợ Auto Farm Wrap/Unwrap WETH hằng ngày."
+      "cloudFarm": true,
+      "minBalance": 0.0004,
+      "amountRange": [0.00002, 0.00008],
+      "verifiedAt": "2026-12-05",
+      "note": "Token $INK đã xác nhận nhưng TGE chưa có ngày (dự đoán T7–T9/2026 đã trôi qua). Airdrop nghiêng về hoạt động MAINNET (Kraken Pro, Tydro, Nado) — farm testnet chỉ là phụ, giá trị thấp."
     },
     {
       "id": "tn_base_sepolia",
@@ -28,7 +72,11 @@
       "announcedDate": "2023-08-09",
       "tgeHint": "unreleased",
       "expectedSymbol": "",
-      "note": "Testnet của Base (L2 TVL lớn nhất chưa ra token). Hợp luyện tx count & tương tác on-chain free 0$."
+      "cloudFarm": true,
+      "minBalance": 0.0004,
+      "amountRange": [0.00002, 0.00008],
+      "verifiedAt": "2026-12-05",
+      "note": "Base mới chỉ 'đang cân nhắc' ra token (BaseCamp 2025), chưa có ngày. Nếu có, gần như chắc chắn xét hoạt động mainnet — testnet chủ yếu để luyện tay và làm mạng gas cho các dApp testnet khác."
     },
     {
       "id": "tn_soneium_minato",
@@ -41,9 +89,13 @@
       "faucetUrl": "https://console.optimism.io/faucet",
       "appUrl": "https://soneium.org/",
       "announcedDate": "2024-08-28",
-      "tgeHint": "unreleased",
-      "expectedSymbol": "",
-      "note": "Testnet của Soneium (L2 OP Stack do Sony hậu thuẫn — chưa có token gốc). Miễn phí 0$."
+      "tgeHint": "confirmed",
+      "expectedSymbol": "SONEIUM",
+      "cloudFarm": false,
+      "minBalance": 0.0004,
+      "amountRange": [0.00002, 0.00008],
+      "verifiedAt": "2026-12-05",
+      "note": "Soneium công bố token $SONEIUM ngày 26/10/2026 (chưa có ngày TGE, chưa công bố airdrop). Mainnet đã chạy lâu nên testnet Minato gần như không có giá trị farm — tắt Cloud Farm mặc định."
     },
     {
       "id": "tn_abstract_sepolia",
@@ -58,7 +110,11 @@
       "announcedDate": "2024-07-01",
       "tgeHint": "unreleased",
       "expectedSymbol": "",
-      "note": "Testnet của Abstract Chain (Consumer L2 hệ Igloo/Pudgy Penguins — chưa phát hành token)."
+      "cloudFarm": false,
+      "minBalance": 0.0004,
+      "amountRange": [0.00002, 0.00008],
+      "verifiedAt": "2026-12-05",
+      "note": "Abstract tính XP/huy hiệu trên MAINNET (Abstract Portal), testnet không được tính — tắt Cloud Farm mặc định."
     },
     {
       "id": "tn_op_sepolia",
@@ -73,7 +129,11 @@
       "announcedDate": "2022-05-31",
       "tgeHint": "published",
       "expectedSymbol": "OP",
-      "note": "Token $OP đã phát hành — chỉ giữ làm mạng gas/cầu nối Testnet (ẩn khỏi Radar săn kèo)."
+      "cloudFarm": false,
+      "minBalance": 0.0004,
+      "amountRange": [0.00002, 0.00008],
+      "verifiedAt": "2026-12-05",
+      "note": "Token $OP đã phát hành — chỉ giữ làm mạng gas/cầu nối testnet."
     },
     {
       "id": "tn_arb_sepolia",
@@ -88,7 +148,11 @@
       "announcedDate": "2023-03-23",
       "tgeHint": "published",
       "expectedSymbol": "ARB",
-      "note": "Token $ARB đã phát hành — chỉ giữ làm mạng test kỹ thuật (ẩn khỏi Radar săn kèo)."
+      "cloudFarm": false,
+      "minBalance": 0.0004,
+      "amountRange": [0.00002, 0.00008],
+      "verifiedAt": "2026-12-05",
+      "note": "Token $ARB đã phát hành — chỉ giữ làm mạng test kỹ thuật."
     },
     {
       "id": "tn_eth_sepolia",
@@ -103,7 +167,54 @@
       "announcedDate": "2015-07-30",
       "tgeHint": "published",
       "expectedSymbol": "ETH",
-      "note": "Mạng Testnet gốc để claim ETH test miễn phí rồi bridge sang các L2 testnet khác (ẩn khỏi Radar săn kèo)."
+      "cloudFarm": false,
+      "minBalance": 0.0004,
+      "amountRange": [0.00002, 0.00008],
+      "verifiedAt": "2026-12-05",
+      "note": "Mạng testnet gốc để xin ETH test rồi bridge sang L2 testnet (ví dụ GIWA)."
+    }
+  ],
+  "watchOnly": [
+    {
+      "id": "w_flop",
+      "name": "FLOP Network (Flop Labs)",
+      "kind": "Testnet AI/GPU (không phải EVM)",
+      "status": "live",
+      "verifiedAt": "2026-12-05",
+      "appUrl": "https://flop.finance/official/",
+      "docsUrl": "https://docs.flop.network/docs/testnet-and-timeline",
+      "faucetUrl": "https://faucet.flop.network",
+      "note": "Testnet ĐANG CHẠY: đóng góp (miner/agent) nhận voucher tính vào Genesis airdrop. Cần DID + ví SubWallet; faucet 10 FLOP test/ví/24h, cập nhật 2/12 tách pool ví mới/ví hoạt động và CẤM tự mine cho chính mình. Dùng endpoint inference miễn phí thì KHÔNG được tính điểm. Kiểm tra faucet.flop.network/chain phải trả về genesis testnet trước khi xin."
+    },
+    {
+      "id": "w_tempo",
+      "name": "Tempo Moderato (Stripe)",
+      "kind": "Testnet EVM, gas bằng stablecoin",
+      "status": "live",
+      "verifiedAt": "2026-12-05",
+      "chainId": 42431,
+      "rpcUrl": "https://rpc.moderato.tempo.xyz",
+      "appUrl": "https://tempo.xyz",
+      "docsUrl": "https://docs.tempo.xyz/docs/quickstart/faucet",
+      "note": "Chain ID 42431, không có native token (phí trả bằng stablecoin). Faucet là RPC method tempo_fundAddress (cấp pathUSD/AlphaUSD/BetaUSD/ThetaUSD). Chưa có token hay airdrop xác nhận — kèo cược sớm vào Stripe. Chưa đưa vào Cloud Farm vì giao dịch dùng phí stablecoin cần kiểm thử riêng."
+    },
+    {
+      "id": "w_genlayer",
+      "name": "GenLayer (Season 2)",
+      "kind": "Points / đóng góp",
+      "status": "live",
+      "verifiedAt": "2026-12-05",
+      "appUrl": "https://portal.genlayer.foundation",
+      "note": "Token GEN đã đặt tên và mở đăng ký airdrop, CEO kỳ vọng mainnet trong tháng 12/2026 nhưng chưa có ngày TGE. Season 2 tính điểm theo đóng góp thật (deploy contract có chức năng, bài viết) — làm social không thì không đủ."
+    },
+    {
+      "id": "w_ghostdrive",
+      "name": "Ghostdrive (testnet trên Base Sepolia)",
+      "kind": "Incentivized testnet",
+      "status": "unverified",
+      "verifiedAt": "2026-12-05",
+      "appUrl": "",
+      "note": "Chỉ thấy trên trang tổng hợp (airdropalert): points cho $DRIVE, faucet 369 tDRIVE/ngày trên Base Sepolia. CHƯA xác minh được nguồn chính thức — đừng kết nối ví cho tới khi tìm được website/X chính chủ."
     }
   ],
   "tgeWatchlist": [
@@ -112,11 +223,12 @@
       "name": "Ink (Kraken L2)",
       "kind": "chain",
       "llamaChain": "Ink",
-      "costType": "free-testnet",
+      "costType": "mainnet-activity",
       "announcedDate": "2024-10-24",
       "tgeHint": "confirmed",
       "expectedSymbol": "INK",
-      "tgeNote": "Ink Foundation đã xác nhận phát hành token $INK (công bố kế hoạch token 2025) cho cộng đồng & người dùng hệ sinh thái.",
+      "verifiedAt": "2026-12-05",
+      "tgeNote": "Token $INK đã xác nhận (1 tỷ cung cố định theo tracker), airdrop xét Kraken Pro + hoạt động on-chain thật (Tydro, Nado). Chưa có ngày TGE.",
       "appUrl": "https://inkonchain.com/",
       "faucetUrl": "https://inkonchain.com/faucet",
       "announcementUrl": "https://x.com/inkonchain"
@@ -126,11 +238,12 @@
       "name": "Base (Coinbase L2)",
       "kind": "chain",
       "llamaChain": "Base",
-      "costType": "free-testnet",
+      "costType": "mainnet-activity",
       "announcedDate": "2023-08-09",
       "tgeHint": "unreleased",
       "expectedSymbol": "",
-      "tgeNote": "L2 lớn nhất chưa có token; theo dõi sát mọi tín hiệu TGE trên DeFiLlama.",
+      "verifiedAt": "2026-12-05",
+      "tgeNote": "Base chỉ mới nói 'đang cân nhắc' ra token (BaseCamp 2025). Chưa có ngày, chưa có quy tắc airdrop.",
       "appUrl": "https://base.org/",
       "faucetUrl": "https://www.alchemy.com/faucets/base-sepolia",
       "announcementUrl": "https://x.com/base"
@@ -140,13 +253,14 @@
       "name": "Soneium (Sony L2)",
       "kind": "chain",
       "llamaChain": "Soneium",
-      "costType": "free-testnet",
+      "costType": "mainnet-activity",
       "announcedDate": "2024-08-28",
-      "tgeHint": "unreleased",
-      "expectedSymbol": "",
-      "tgeNote": "L2 OP Stack do Sony hậu thuẫn, chưa ra token gốc.",
+      "tgeHint": "confirmed",
+      "expectedSymbol": "SONEIUM",
+      "verifiedAt": "2026-12-05",
+      "tgeNote": "26/10/2026 công bố token $SONEIUM gắn với IP được token hoá. Chưa có ngày TGE, chưa công bố airdrop; trang 'claim SONE' là lừa đảo.",
       "appUrl": "https://soneium.org/",
-      "faucetUrl": "https://console.optimism.io/faucet",
+      "faucetUrl": "",
       "announcementUrl": "https://x.com/soneium"
     },
     {
@@ -154,27 +268,44 @@
       "name": "Abstract Chain",
       "kind": "chain",
       "llamaChain": "Abstract",
-      "costType": "free-testnet",
+      "costType": "mainnet-activity",
       "announcedDate": "2024-07-01",
       "tgeHint": "unreleased",
       "expectedSymbol": "",
-      "tgeNote": "Consumer L2 của hệ Igloo / Pudgy Penguins, có hệ thống XP & huy hiệu, chưa ra token.",
+      "verifiedAt": "2026-12-05",
+      "tgeNote": "Consumer L2 hệ Igloo/Pudgy Penguins, XP & huy hiệu tính trên mainnet. Chưa có thông tin token mới.",
       "appUrl": "https://www.abs.xyz/",
-      "faucetUrl": "https://faucet.triangleplatform.com/abstract/testnet",
+      "faucetUrl": "",
       "announcementUrl": "https://x.com/AbstractChain"
     },
     {
       "id": "tge_arc",
-      "name": "Arc Chain",
+      "name": "Arc (Circle)",
       "kind": "chain",
       "llamaChain": "Arc",
       "costType": "free-testnet",
-      "announcedDate": "2025-02-01",
+      "announcedDate": "2025-10-28",
+      "tgeHint": "unreleased",
+      "expectedSymbol": "ARC",
+      "verifiedAt": "2026-12-05",
+      "tgeNote": "Nguồn mâu thuẫn: có tin presale ARC $222M (đóng 11/5/2026) và mainnet 16/9/2026, nhưng chưa có airdrop hay tiêu chí chính thức. Chương trình điểm duy nhất là Arc House (không gắn với token).",
+      "appUrl": "https://docs.arc.io",
+      "faucetUrl": "https://faucet.circle.com",
+      "announcementUrl": ""
+    },
+    {
+      "id": "tge_giwa",
+      "name": "GIWA (Upbit L2)",
+      "kind": "chain",
+      "llamaChain": "GIWA",
+      "costType": "free-testnet",
+      "announcedDate": "2025-09-01",
       "tgeHint": "unreleased",
       "expectedSymbol": "",
-      "tgeNote": "Chain TVL > $500M chưa phát hành token gốc trên DeFiLlama.",
-      "appUrl": "https://defillama.com/chain/Arc",
-      "faucetUrl": "",
+      "verifiedAt": "2026-12-05",
+      "tgeNote": "Vẫn testnet, phí trả bằng ETH, chưa có token. Upbit cảnh báo token GIWA giả.",
+      "appUrl": "https://docs.giwa.io",
+      "faucetUrl": "https://faucet.giwa.io",
       "announcementUrl": ""
     },
     {
@@ -186,24 +317,11 @@
       "announcedDate": "2025-03-01",
       "tgeHint": "confirmed",
       "expectedSymbol": "INK / TYDRO",
-      "tgeNote": "Lending #1 trên Ink, đang phát TydroInkPoints qua Merkl (cần vốn Mainnet).",
+      "verifiedAt": "2026-12-05",
+      "tgeNote": "Lending #1 trên Ink, đang phát TydroInkPoints qua Merkl (cần vốn mainnet).",
       "appUrl": "https://tydro.com/",
       "faucetUrl": "",
       "announcementUrl": "https://x.com/tydrohq"
-    },
-    {
-      "id": "tge_etherlink",
-      "name": "Etherlink",
-      "kind": "chain",
-      "llamaChain": "Etherlink",
-      "costType": "free-testnet",
-      "announcedDate": "2024-06-01",
-      "tgeHint": "unreleased",
-      "expectedSymbol": "",
-      "tgeNote": "EVM L2 hệ Tezos, chưa có token riêng trên DeFiLlama.",
-      "appUrl": "https://www.etherlink.com/",
-      "faucetUrl": "",
-      "announcementUrl": ""
     }
   ]
 }

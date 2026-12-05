@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       testnet_ids:
-        description: 'Danh sách ID mạng muốn farm (để trống = tất cả, vd: tn_ink_sepolia,tn_base_sepolia)'
+        description: 'ID mạng muốn farm (để trống = các mạng có cloudFarm=true, vd: tn_arc_testnet,tn_giwa_sepolia)'
         required: false
         default: ''
       dry_run:
@@ -21,6 +21,7 @@ permissions:
 jobs:
   cloud-testnet-farm:
     runs-on: ubuntu-latest
+    timeout-minutes: 240
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -42,6 +43,11 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           FARM_TESTNET_IDS: ${{ inputs.testnet_ids }}
           FARM_DRY_RUN: ${{ inputs.dry_run }}
+          # Cron cố định 08:00 → tool tự nghỉ ngẫu nhiên 0–150 phút (bấm Run workflow tay thì chạy ngay)
+          FARM_START_DELAY_MAX_MIN: ${{ github.event_name == 'schedule' && '150' || '0' }}
+          FARM_MIN_ACTIONS: '2'
+          FARM_MAX_ACTIONS: '4'
+          FARM_SKIP_CHANCE: '0.12'
         run: npm run farm:cloud
 
       - name: Kiểm tra thêm trạng thái Publish Token (TGE)

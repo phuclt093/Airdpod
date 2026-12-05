@@ -42,6 +42,19 @@ function daysSince(unixSec, nowMs = Date.now()) {
   return Math.max(0, Math.floor((nowMs - unixSec * 1000) / (86400 * 1000)));
 }
 
+/** Thông tin kèo quá `days` ngày chưa kiểm tra lại → coi là cũ, cần xác minh trước khi farm. */
+export function isStale(verifiedAt, nowMs = Date.now(), days = 30) {
+  const t = Date.parse(verifiedAt || '');
+  if (!Number.isFinite(t)) return true;
+  return nowMs - t > days * 86400 * 1000;
+}
+
+function freshnessTag(verifiedAt, nowMs) {
+  return isStale(verifiedAt, nowMs)
+    ? `⚠️ Dữ liệu cũ (kiểm tra ${verifiedAt || 'chưa rõ'}) — xác minh lại`
+    : `✔️ Đã kiểm tra ${verifiedAt}`;
+}
+
 export function scoreOpportunity(item) {
   let score = 40;
   const reasons = [];
@@ -154,8 +167,11 @@ export async function runAutoDiscovery({ writeToFile = true, maxItems = 60 } = {
         rpcLive = false;
       }
       const isConfirmed = tn.tgeHint === 'confirmed';
-      const score = isConfirmed ? 92 : 86;
-      const tier = 'S';
+      const stale = isStale(tn.verifiedAt, nowMs);
+      // Testnet bị tắt cloudFarm = giá trị farm thấp (airdrop xét mainnet) → hạ hạng
+      let score = tn.cloudFarm === false ? 62 : isConfirmed ? 90 : 86;
+      if (stale) score -= 15;
+      const tier = score >= 75 ? 'S' : score >= 60 ? 'A' : 'B';
       candidates.push({
         id: `rad_${tn.id}`,
         slug: tn.id,
@@ -180,15 +196,59 @@ export async function runAutoDiscovery({ writeToFile = true, maxItems = 60 } = {
         suggestedToolKind: 'testnet-rpc',
         score,
         tier,
+        verifiedAt: tn.verifiedAt || '',
+        stale,
         tags: [
           '🆓 Free 0$ Testnet',
-          '🚜 Hỗ trợ Auto-Farm',
+          tn.cloudFarm === false ? '💤 Giá trị farm thấp' : '🚜 Hỗ trợ Auto-Farm',
           isConfirmed ? `🟡 Xác nhận Token ($${tn.expectedSymbol})` : '🪙 Chưa ra Token',
+          freshnessTag(tn.verifiedAt, nowMs),
         ],
         reasons: [
-          `Miễn phí 0$ — chạy được cả Farm 1-bấm MetaMask & Cloud Cron hằng ngày`,
-          `RPC ${rpcLive ? 'đang hoạt động tốt' : 'tạm chậm'} (Chain ID ${tn.chainId}) · WETH9 đã xác minh`,
+          tn.cloudFarm === false
+            ? 'Airdrop (nếu có) xét hoạt động mainnet — testnet chỉ để luyện tay'
+            : 'Miễn phí 0$ — chạy được cả Farm 1-bấm MetaMask & Cloud Cron hằng ngày',
+          `RPC ${rpcLive ? 'đang hoạt động tốt' : 'không phản hồi'} (Chain ID ${tn.chainId})`,
         ],
+      });
+    }
+
+    // Kèo đang chạy nhưng chưa có tool tự farm (FLOP, Tempo, GenLayer...) — làm tay theo hướng dẫn
+    for (const w of freeCfg.watchOnly || []) {
+      const stale = isStale(w.verifiedAt, nowMs);
+      const unverified = w.status === 'unverified';
+      let score = unverified ? 55 : 88;
+      if (stale) score -= 15;
+      candidates.push({
+        id: `rad_${w.id}`,
+        slug: w.id,
+        name: w.name,
+        category: w.kind || 'Kèo đang chạy',
+        chains: [],
+        tvl: 0,
+        change7d: null,
+        raisedMillions: 0,
+        round: '',
+        ageDays: 0,
+        announcedDate: w.verifiedAt || '',
+        listedAt: w.verifiedAt || '',
+        url: w.appUrl || w.docsUrl || '',
+        faucetUrl: w.faucetUrl || '',
+        twitter: '',
+        description: w.note || '',
+        source: 'watch',
+        costType: 'free',
+        verifiedAt: w.verifiedAt || '',
+        stale,
+        suggestedToolKind: 'checker',
+        score,
+        tier: score >= 75 ? 'S' : score >= 60 ? 'A' : 'B',
+        tags: [
+          unverified ? '❓ Chưa xác minh nguồn chính thức' : '🔥 Đang chạy',
+          '✋ Làm tay (chưa có tool)',
+          freshnessTag(w.verifiedAt, nowMs),
+        ],
+        reasons: [unverified ? 'Chỉ thấy trên trang tổng hợp — đừng kết nối ví' : 'Đã đối chiếu docs/nguồn chính thức'],
       });
     }
   } catch {

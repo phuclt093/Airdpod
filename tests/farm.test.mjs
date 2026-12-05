@@ -1,0 +1,79 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildPlan, selectTestnets, makeRng, ALLOWED_TESTNET_IDS, readFarmOptions } from '../src/cloud-farm.mjs';
+import { isStale } from '../src/auto-discover.mjs';
+import { loadFreeTestnetsConfig } from '../src/token-watcher.mjs';
+import { SEED_AIRDROPS } from '../src/store.mjs';
+
+// RNG có seed để test lặp lại được
+function seeded(seed) {
+  let a = seed >>> 0; // mulberry32
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const opts = { ...readFarmOptions({}), minActions: 2, maxActions: 4 };
+
+test('Kế hoạch farm: đúng số lượng, đa dạng, unwrap luôn có WETH trước', () => {
+  const net = { wethAddress: '0x4200000000000000000000000000000000000006' };
+  const kinds = new Set();
+  for (let seed = 1; seed <= 400; seed++) {
+    const plan = buildPlan(net, { wethBal: 0 }, opts, makeRng(seeded(seed)));
+    assert.ok(plan.length >= 2 && plan.length <= 5, `độ dài ${plan.length}`); // +1 nếu phải chèn wrap
+    const ui = plan.indexOf('unwrap');
+    if (ui >= 0) assert.ok(plan.slice(0, ui).includes('wrap'), `unwrap không có wrap trước: ${plan}`);
+    plan.forEach((k) => kinds.add(k));
+  }
+  for (const k of ['selfSend', 'wrap', 'unwrap', 'approve', 'deploy']) assert.ok(kinds.has(k), `thiếu loại ${k}`);
+});
+
+test('Kế hoạch farm: mạng không có WETH (Arc) không bao giờ wrap/unwrap', () => {
+  const arc = { wethAddress: '', erc20: { address: '0x3600000000000000000000000000000000000000', decimals: 6 } };
+  const kinds = new Set();
+  for (let seed = 1; seed <= 300; seed++) buildPlan(arc, { tokenBal: 5 }, opts, makeRng(seeded(seed))).forEach((k) => kinds.add(k));
+  assert.ok(!kinds.has('wrap') && !kinds.has('unwrap'));
+  assert.ok(kinds.has('tokenSelf') && kinds.has('selfSend'));
+});
+
+test('Kế hoạch farm: kế hoạch thay đổi giữa các ngày (không lặp 1 mẫu)', () => {
+  const net = { wethAddress: '0x4200000000000000000000000000000000000006' };
+  const rng = makeRng(seeded(7));
+  const plans = new Set();
+  for (let i = 0; i < 30; i++) plans.add(buildPlan(net, {}, opts, rng).join(','));
+  assert.ok(plans.size >= 10, `chỉ có ${plans.size} mẫu khác nhau`);
+});
+
+test('Chọn mạng: chặn mainnet, theo cloudFarm, ghi đè bằng FARM_TESTNET_IDS', () => {
+  const nets = [
+    { id: 'a', chainId: 5042002, cloudFarm: true },
+    { id: 'b', chainId: 1946, cloudFarm: false },
+    { id: 'main', chainId: 1, cloudFarm: true },
+  ];
+  assert.deepEqual(selectTestnets(nets).map((n) => n.id), ['a']);
+  assert.deepEqual(selectTestnets(nets, 'b').map((n) => n.id), ['b']);
+  assert.deepEqual(selectTestnets(nets, 'main,1').map((n) => n.id), []); // mainnet bị chặn kể cả khi chỉ định
+});
+
+test('Config kèo: chainId hợp lệ, có ngày kiểm tra, mạng farm có faucet + explorer', async () => {
+  const cfg = await loadFreeTestnetsConfig();
+  for (const t of cfg.testnets) {
+    assert.ok(ALLOWED_TESTNET_IDS.has(t.chainId), `${t.id} có chainId ngoài danh sách cho phép`);
+    assert.ok(t.verifiedAt, `${t.id} thiếu verifiedAt`);
+    assert.ok(/^https:\/\//.test(t.rpcUrl) && /^https:\/\//.test(t.explorerUrl), `${t.id} thiếu RPC/explorer`);
+    if (t.cloudFarm) assert.ok(t.faucetUrl && t.minBalance > 0, `${t.id} bật cloudFarm nhưng thiếu faucet/minBalance`);
+  }
+  for (const w of [...(cfg.watchOnly || []), ...(cfg.tgeWatchlist || [])]) assert.ok(w.verifiedAt, `${w.id} thiếu verifiedAt`);
+  assert.ok(selectTestnets(cfg.testnets).length >= 2);
+});
+
+test('Cảnh báo dữ liệu cũ sau 30 ngày; kèo mẫu đều có ngày kiểm tra', () => {
+  const now = Date.parse('2026-12-05T00:00:00Z');
+  assert.equal(isStale('2026-11-20', now), false);
+  assert.equal(isStale('2026-10-01', now), true);
+  assert.equal(isStale('', now), true);
+  for (const a of SEED_AIRDROPS) assert.ok(a.verifiedAt && a.tasks.length > 0, `${a.id} thiếu verifiedAt/tasks`);
+});

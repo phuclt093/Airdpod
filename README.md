@@ -72,9 +72,12 @@ Bấm nút **☁️ Đồng bộ Google** ở góc phải thanh tiêu đề đ�
 4. Copy `firebaseConfig` vào `public/firebase-config.js` (hoặc dán thẳng trên giao diện web) → bấm **Đăng nhập Google** để đồng bộ realtime giữa Windows, Linux và điện thoại!
 
 ## Cloud Auto-Farm Testnet (Miễn phí trên GitHub Actions) & Theo dõi Publish Token (TGE)
-- **Theo dõi Publish Token (TGE):** Workflow `pages.yml` chạy `npm run watch:tge` mỗi 6 giờ để kiểm tra các dự án trong [`config/free-testnets.json`](config/free-testnets.json) (Ink, Base, Soneium, Abstract, Arc, Tydro, Etherlink…). Khi phát hiện dự án chuyển từ chưa có token sang **đã Publish Token**, hệ thống cập nhật trực tiếp lên tab Radar và gửi cảnh báo Telegram/Discord nếu bạn đã gắn secret.
-- **Cloud Auto-Farm Testnet hằng ngày (08:00 sáng VN):** Workflow [`.github/workflows/daily-farm.yml`](.github/workflows/daily-farm.yml) chạy `npm run farm:cloud` mỗi ngày:
-  - Chỉ chạy trên 6 mạng **Testnet 0$** đã xác minh (`Ink Sepolia`, `Base Sepolia`, `Unichain Sepolia`, `OP Sepolia`, `Arbitrum Sepolia`, `Ethereum Sepolia`), **chặn tuyệt đối Mainnet**.
+- **Theo dõi Publish Token (TGE):** Workflow `pages.yml` chạy `npm run watch:tge` mỗi 6 giờ để kiểm tra các dự án trong [`config/free-testnets.json`](config/free-testnets.json) (Ink, Base, Soneium, Abstract, Arc, GIWA, Tydro…). Khi phát hiện dự án chuyển từ chưa có token sang **đã Publish Token**, hệ thống cập nhật trực tiếp lên tab Radar và gửi cảnh báo Telegram/Discord nếu bạn đã gắn secret.
+- **Cloud Auto-Farm Testnet hằng ngày (08:00–10:30 sáng VN, giờ ngẫu nhiên):** Workflow [`.github/workflows/daily-farm.yml`](.github/workflows/daily-farm.yml) chạy `npm run farm:cloud` mỗi ngày:
+  - Mặc định farm các mạng có `cloudFarm: true` trong `config/free-testnets.json`: **Arc Testnet, GIWA Sepolia, Ink Sepolia, Base Sepolia**. Muốn chạy mạng khác thì điền ID vào ô `testnet_ids` khi bấm Run workflow. Chỉ cho phép chainId testnet đã xác minh, **chặn tuyệt đối Mainnet**.
+  - Mỗi mạng làm **2–4 hành động ngẫu nhiên** (gửi cho chính mình, wrap/unwrap WETH, approve, chuyển ERC-20, thỉnh thoảng deploy contract nhỏ), số tiền và thời gian nghỉ giữa các giao dịch đều ngẫu nhiên, khoảng 12% số ngày tự nghỉ từng mạng, mỗi giao dịch thử lại 1 lần. Mạng nào sắp hết gas sẽ được báo kèm link faucet (Telegram + trên web).
+  - Tinh chỉnh bằng biến môi trường: `FARM_MIN_ACTIONS`, `FARM_MAX_ACTIONS`, `FARM_MIN_DELAY_SEC`, `FARM_MAX_DELAY_SEC`, `FARM_SKIP_CHANCE`, `FARM_START_DELAY_MAX_MIN`.
+- **Độ tươi của dữ liệu kèo:** mỗi kèo trong `config/free-testnets.json` có `verifiedAt`. Quá 30 ngày chưa kiểm tra lại thì Radar gắn cờ ⚠️ và hạ điểm. Kèo đang chạy nhưng chưa có tool (FLOP, Tempo, GenLayer…) nằm ở mục `watchOnly` và vẫn hiện trên Radar.
   - Để kích hoạt chạy thật trên Cloud: vào **GitHub Repo → Settings → Secrets and variables → Actions** → thêm secret `TESTNET_PRIVATE_KEY` của **1 ví Testnet phụ riêng (không để tiền thật)** (và tùy chọn `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` để nhận báo cáo mỗi sáng).
 
 ## Lưu ý bảo mật

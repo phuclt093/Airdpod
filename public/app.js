@@ -615,13 +615,17 @@ function renderActiveToolWorkspace(t) {
     $('#stepCard4').classList.toggle('done', Boolean(cloudLive));
     const statusLine = fs?.ranAt
       ? `Lần chạy Cloud gần nhất: ${new Date(fs.ranAt).toLocaleString('vi-VN')} · Chế độ: ${fs.mode} · ${fs.totalTxs} tx`
-      : 'Lịch Cloud tự chạy 08:00 sáng mỗi ngày trên GitHub Actions (miễn phí 0$).';
+      : 'Lịch Cloud tự chạy mỗi ngày trong khoảng 08:00–10:30 sáng (giờ ngẫu nhiên) trên GitHub Actions (miễn phí 0$).';
+    const lowList = (fs?.lowBalance || [])
+      .map((l) => `<a href="${esc(l.faucetUrl || '#')}" target="_blank" rel="noreferrer">${esc(l.name)} ↗</a>`)
+      .join(' · ');
     $('#step4Body').innerHTML = `
       <div class="row gap-8 wrap">
-        <a class="btn btn-primary btn-sm" href="https://github.com/${esc(repo)}/actions" target="_blank" rel="noreferrer">☁️ Mở GitHub Actions (Auto-Farm 08:00) ↗</a>
+        <a class="btn btn-primary btn-sm" href="https://github.com/${esc(repo)}/actions" target="_blank" rel="noreferrer">☁️ Mở GitHub Actions (Auto-Farm hằng ngày) ↗</a>
         <span class="badge ${cloudLive ? 'badge-ok' : 'badge-primary'}">${cloudLive ? '✅ Cloud Live' : '🦊 Đang dùng MetaMask 1-bấm (0 Private Key)'}</span>
       </div>
       <div class="muted">${esc(statusLine)}</div>
+      ${lowList ? `<div class="muted">⚠️ Sắp hết gas, xin faucet: ${lowList}</div>` : ''}
       <details class="adv-details">
         <summary>⚙️ Hướng dẫn bật tự chạy khi tắt máy (tùy chọn)</summary>
         <p class="muted" style="margin-top:8px">
