@@ -1,0 +1,128 @@
+{
+  "generatedAt": "2026-12-05T08:40:50.548Z",
+  "total": 5,
+  "webRunnable": 4,
+  "tools": [
+    {
+      "id": "auto-discover-airdrops",
+      "file": "auto-discover-airdrops.mjs",
+      "name": "Auto Dò Kèo Airdrop (Đa nguồn)",
+      "category": "Radar",
+      "description": "Tự động quét dự án chưa có token + dự án vừa gọi vốn, chấm điểm Tier S/A/B và cập nhật feed Radar.",
+      "params": [
+        {
+          "key": "minScore",
+          "label": "Điểm tối thiểu báo log (0-99)",
+          "type": "number",
+          "default": 65
+        },
+        {
+          "key": "sendNotify",
+          "label": "Gửi Telegram/Discord nếu có kèo Tier S",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "web": false,
+      "updatedAt": "2026-12-05T04:23:47.591Z"
+    },
+    {
+      "id": "daily-briefing",
+      "file": "daily-briefing.mjs",
+      "name": "Báo cáo Daily & Nhắc việc",
+      "category": "Automation",
+      "description": "Tổng hợp số task đã xong / còn thiếu hôm nay, streak hiện tại và tùy chọn gửi Telegram/Discord.",
+      "params": [
+        {
+          "key": "sendNotify",
+          "label": "Gửi qua Telegram / Discord (nếu đã cài .env)",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "web": true,
+      "updatedAt": "2026-12-05T04:12:25.134Z"
+    },
+    {
+      "id": "evm-testnet-health",
+      "file": "evm-testnet-health.mjs",
+      "name": "Kiểm tra ví On-chain (Testnet)",
+      "category": "On-chain",
+      "description": "Quét số dư & tx count của toàn bộ ví đã lưu qua RPC công khai và cập nhật vào bảng Ví.",
+      "params": [
+        {
+          "key": "delayMs",
+          "label": "Nghỉ giữa mỗi ví (ms)",
+          "type": "number",
+          "default": 400
+        }
+      ],
+      "web": true,
+      "updatedAt": "2026-12-05T04:12:25.083Z"
+    },
+    {
+      "id": "defillama-radar",
+      "file": "defillama-radar.mjs",
+      "name": "Radar DeFiLlama (Chưa có Token)",
+      "category": "Radar",
+      "description": "Lấy top giao thức chưa ra token trên DeFiLlama có TVL tốt để tìm ý tưởng săn airdrop.",
+      "params": [
+        {
+          "key": "minTvl",
+          "label": "TVL tối thiểu (USD)",
+          "type": "number",
+          "default": 10000000
+        },
+        {
+          "key": "chain",
+          "label": "Lọc theo Chain (để trống = tất cả)",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "limit",
+          "label": "Số lượng kết quả",
+          "type": "number",
+          "default": 15
+        }
+      ],
+      "web": true,
+      "updatedAt": "2026-12-05T04:12:25.113Z"
+    },
+    {
+      "id": "tydro-ink-checker",
+      "file": "tydro-ink-checker.mjs",
+      "name": "Tydro (Ink) — Kiểm tra Points & Vị thế",
+      "category": "Checker",
+      "description": "Kiểm tra các pool đang phát TydroInkPoints trên Merkl, xem điểm/phần thưởng claimable, vị thế aInk và tx count trên mạng Ink (read-only).",
+      "params": [
+        {
+          "key": "walletAddress",
+          "label": "Địa chỉ ví 0x... (để trống = quét tất cả ví EVM đã lưu)",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "rpcUrl",
+          "label": "Ink RPC URL",
+          "type": "text",
+          "default": "https://rpc-gel.inkonchain.com"
+        },
+        {
+          "key": "showCampaigns",
+          "label": "Hiển thị danh sách pool đang phát TydroInkPoints",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "sendNotify",
+          "label": "Gửi báo cáo về Telegram/Discord (nếu cấu hình .env)",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "web": true,
+      "updatedAt": "2026-12-05T07:55:35.569Z"
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import {
   clearLocalFirebaseConfig,
   createCloudSync,
 } from './cloud-sync.js';
+import { runWebTool, stopWebRun } from './web-runner.js';
 
 const LS_KEY = 'airdpod_pages_state_v1';
 const LS_REPO = 'airdpod_gh_repo';
@@ -138,14 +139,20 @@ async function refreshState() {
     // Fallback sang chế độ GitHub Pages static!
     state.mode = 'pages';
     let feed = { generatedAt: null, items: [], faucets: [], sources: [] };
+    let toolsManifest = { tools: [] };
     try {
-      const r = await fetch(`./data/radar-feed.json?t=${Date.now()}`);
-      if (r.ok) feed = await r.json();
+      const [rFeed, rTools] = await Promise.all([
+        fetch(`./data/radar-feed.json?t=${Date.now()}`),
+        fetch(`./data/tools-manifest.json?t=${Date.now()}`),
+      ]);
+      if (rFeed.ok) feed = await rFeed.json();
+      if (rTools.ok) toolsManifest = await rTools.json();
     } catch {
       // ignore
     }
     state.radarFeed = feed;
     state.data = loadPagesLocalState(feed);
+    state.data.tools = toolsManifest.tools || [];
     renderAll();
   }
 }
@@ -167,10 +174,10 @@ function renderAll() {
   if (isPages) {
     $('#btnAutoDiscover').textContent = '⟳ Tải lại Feed mới nhất';
     $('#toolsModeBanner').innerHTML =
-      '☁️ <strong>Đang ở chế độ GitHub Pages:</strong> Bạn có thể duyệt Radar, quản lý kèo và tạo <strong>Đề xuất viết Tool</strong> ngay tại đây. Để chạy plugin <code>tools/*.mjs</code> cục bộ, chạy <code>npm start</code> trên máy tính.';
+      '🌐 <strong>Đang chạy trên GitHub Pages:</strong> Các tool có nhãn <strong>🌐 Chạy trên Web</strong> (như <em>Tydro Ink Checker, EVM Testnet Health, Radar DeFiLlama, Daily Briefing</em>) chạy trực tiếp ngay tại đây! Mỗi lần push tool mới vào <code>tools/*.mjs</code>, GitHub Actions tự đồng bộ lên web.';
     $('#btnReloadTools').style.display = 'none';
     $('#btnOpenNewTool').style.display = 'none';
-    $('#sseStatus').textContent = '☁️ Chế độ tĩnh (chạy npm start cục bộ để dùng Live Terminal)';
+    $('#sseStatus').textContent = '🟢 Live Terminal chạy trực tiếp trên trình duyệt';
   }
 
   renderRadar();
@@ -564,13 +571,14 @@ function renderProposals() {
 
 function renderTools() {
   const { tools, toolRuns } = state.data;
-  if (state.mode === 'pages') {
-    $('#toolsList').innerHTML = `<p class="muted">Chạy <code>npm start</code> tại máy cục bộ (<code>D:\\Projects\\Airdpod</code>) để thực thi trực tiếp các plugin trong <code>tools/*.mjs</code>.</p>`;
-    $('#runsHistory').innerHTML = '';
+  const isPages = state.mode === 'pages';
+  if (!tools || !tools.length) {
+    $('#toolsList').innerHTML = `<p class="muted">Chưa có tool nào được nạp. Hãy kiểm tra thư mục <code>tools/</code>.</p>`;
     return;
   }
   $('#toolsList').innerHTML = tools
     .map((t) => {
+      const canRunHere = !isPages || t.web !== false;
       const paramsHtml = (t.params || [])
         .map((p) => {
           const val = t.schedule?.params?.[p.key] ?? p.default ?? '';
@@ -586,34 +594,45 @@ function renderTools() {
         })
         .join('');
 
+      const runtimeBadge = isPages
+        ? (t.web ? '<span class="badge badge-ok">🌐 Chạy trên Web</span>' : '<span class="badge">💻 Chỉ Local</span>')
+        : '';
+
       return `
         <div class="tool-card" data-tool-card="${esc(t.id)}">
           <div class="row between wrap gap-8">
-            <div>
+            <div class="row gap-8 wrap">
               <strong>${esc(t.name)}</strong>
               <span class="badge badge-primary">${esc(t.category)}</span>
+              ${runtimeBadge}
               <span class="muted"><code>tools/${esc(t.file)}</code></span>
             </div>
             <div class="row gap-8">
               ${
                 t.runningRunId
                   ? `<button class="btn btn-danger btn-sm" data-stop-run="${esc(t.runningRunId)}">■ Dừng</button>`
-                  : `<button class="btn btn-primary btn-sm" data-run-tool="${esc(t.id)}">▶ Chạy ngay</button>`
+                  : canRunHere
+                    ? `<button class="btn btn-primary btn-sm" data-run-tool="${esc(t.id)}">▶ Chạy ngay</button>`
+                    : `<button class="btn btn-secondary btn-sm" disabled title="Chạy npm start trên máy để dùng tool này">Chỉ chạy Local</button>`
               }
             </div>
           </div>
           <p class="muted" style="margin-top:6px">${esc(t.description)}</p>
           ${t.loadError ? `<div class="badge badge-err" style="margin-top:6px">${esc(t.loadError)}</div>` : ''}
-          ${paramsHtml ? `<div class="tool-params">${paramsHtml}</div>` : ''}
-          <div class="sched-row">
-            <label class="row gap-8" style="cursor:pointer">
-              <input type="checkbox" data-sched-enabled ${t.schedule?.enabled ? 'checked' : ''} />
-              <span>Tự chạy mỗi</span>
-            </label>
-            <input type="number" min="5" class="input input-xs" data-sched-mins value="${esc(t.schedule?.intervalMinutes || 60)}" />
-            <span>phút</span>
-            <button class="btn btn-secondary btn-sm" data-save-sched="${esc(t.id)}">Lưu lịch</button>
-          </div>
+          ${paramsHtml && canRunHere ? `<div class="tool-params">${paramsHtml}</div>` : ''}
+          ${
+            !isPages
+              ? `<div class="sched-row">
+                  <label class="row gap-8" style="cursor:pointer">
+                    <input type="checkbox" data-sched-enabled ${t.schedule?.enabled ? 'checked' : ''} />
+                    <span>Tự chạy mỗi</span>
+                  </label>
+                  <input type="number" min="5" class="input input-xs" data-sched-mins value="${esc(t.schedule?.intervalMinutes || 60)}" />
+                  <span>phút</span>
+                  <button class="btn btn-secondary btn-sm" data-save-sched="${esc(t.id)}">Lưu lịch</button>
+                </div>`
+              : ''
+          }
         </div>
       `;
     })
@@ -1245,12 +1264,30 @@ function bindEvents() {
       switchTab('tools');
       appendTerminalLog({ level: 'info', message: `--- Chạy tool: ${runToolId} ---` });
       try {
-        const res = await api(`/api/tools/${runToolId}/run`, {
-          method: 'POST',
-          body: JSON.stringify({ params }),
-        });
-        toast(`Tool "${runToolId}": ${res.run.summary}`);
-        await refreshState();
+        if (state.mode === 'pages') {
+          const toolMeta = (state.data.tools || []).find((t) => t.id === runToolId);
+          if (!toolMeta) throw new Error('Không tìm thấy tool.');
+          const rec = await runWebTool(toolMeta, params, {
+            db: state.data,
+            saveDb: () => {
+              savePagesLocalState();
+              triggerCloudPush();
+            },
+            todayKey: todayStr,
+            computeStreak: computeLocalStreak,
+            onLog: appendTerminalLog,
+          });
+          state.data.toolRuns = [rec, ...(state.data.toolRuns || [])].slice(0, 20);
+          toast(`Tool "${runToolId}": ${rec.summary}`);
+          renderAll();
+        } else {
+          const res = await api(`/api/tools/${runToolId}/run`, {
+            method: 'POST',
+            body: JSON.stringify({ params }),
+          });
+          toast(`Tool "${runToolId}": ${res.run.summary}`);
+          await refreshState();
+        }
       } catch (err) {
         appendTerminalLog({ level: 'error', message: err.message });
         toast(`Lỗi: ${err.message}`);
@@ -1260,7 +1297,11 @@ function bindEvents() {
 
     const stopRunId = e.target.closest('[data-stop-run]')?.dataset.stopRun;
     if (stopRunId) {
-      await api(`/api/runs/${stopRunId}/stop`, { method: 'POST' });
+      if (state.mode === 'pages') {
+        stopWebRun(stopRunId);
+      } else {
+        await api(`/api/runs/${stopRunId}/stop`, { method: 'POST' });
+      }
       toast('Đã gửi lệnh dừng tool.');
       return;
     }

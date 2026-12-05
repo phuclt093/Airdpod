@@ -32,7 +32,10 @@ jobs:
       - name: Chạy unit test lõi
         run: npm test
 
-      - name: Auto dò kèo Airdrop (DeFiLlama Protocols + Raises)
+      - name: Đóng gói các Tool Plugin chạy trực tiếp trên Web
+        run: npm run build:web-tools
+
+      - name: Auto dò kèo Airdrop (DeFiLlama Protocols + Chains)
         run: npm run discover
 
       - name: Đóng gói artifact tĩnh cho GitHub Pages

@@ -8,6 +8,7 @@
     "start": "node src/server.mjs",
     "dev": "node --watch src/server.mjs",
     "discover": "node src/auto-discover.mjs",
+    "build:web-tools": "node src/sync-web-tools.mjs",
     "cli": "node src/cli.mjs",
     "new-tool": "node src/cli.mjs new",
     "test": "node --test tests/*.test.mjs"

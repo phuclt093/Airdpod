@@ -14,7 +14,7 @@ async function fetchJson(url, timeoutMs = 15000) {
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(url, {
-      headers: { accept: 'application/json', 'user-agent': 'Airdpod-Tydro/1.0' },
+      headers: { accept: 'application/json' },
       signal: controller.signal,
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
