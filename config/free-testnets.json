@@ -53,6 +53,29 @@
       "startedAt": "2025-09-01"
     },
     {
+      "id": "tn_genlayer_testnet",
+      "name": "GenLayer Testnet (Season 2)",
+      "chainId": 4221,
+      "symbol": "GEN",
+      "rpcUrl": "https://rpc.testnet-chain.genlayer.com",
+      "wethAddress": "",
+      "explorerUrl": "https://scan.testnet-chain.genlayer.com",
+      "faucetUrl": "https://testnet-faucet.genlayer.foundation",
+      "appUrl": "https://portal.genlayer.foundation",
+      "announcedDate": "2026-10-26",
+      "tgeHint": "confirmed",
+      "expectedSymbol": "GEN",
+      "cloudFarm": true,
+      "minBalance": 0.002,
+      "amountRange": [
+        0.0001,
+        0.002
+      ],
+      "verifiedAt": "2026-12-05",
+      "note": "Season 2 bắt đầu 26/10/2026 (Season 1 đã snapshot 25/10). Token $GEN đã xác nhận tên; hỗ trợ auto-farm on-chain trên GenLayer Testnet (Chain ID 4221, gas GEN 0$). Lưu ý: Season 2 còn tính điểm đóng góp thật (Intelligent Contract / bài viết tại portal.genlayer.foundation).",
+      "startedAt": "2026-10-26"
+    },
+    {
       "id": "tn_ink_sepolia",
       "name": "Ink Sepolia Testnet",
       "chainId": 763373,
@@ -241,16 +264,6 @@
       "startedAt": "2026-01-18"
     },
     {
-      "id": "w_genlayer",
-      "name": "GenLayer (Season 2)",
-      "kind": "Points / đóng góp",
-      "status": "live",
-      "verifiedAt": "2026-12-05",
-      "appUrl": "https://portal.genlayer.foundation",
-      "note": "Season 2 bắt đầu 26/10/2026 (Season 1 đã snapshot 25/10). Token GEN đã đặt tên và mở đăng ký airdrop, CEO kỳ vọng mainnet trong tháng 12/2026 nhưng chưa có ngày TGE. Season 2 tính điểm theo đóng góp thật (deploy contract có chức năng, bài viết) — làm social không thì không đủ.",
-      "startedAt": "2026-10-26"
-    },
-    {
       "id": "w_asentum",
       "name": "Asentum (L1 hậu lượng tử)",
       "kind": "Incentivized testnet – XP",
@@ -416,6 +429,21 @@
       "appUrl": "https://docs.giwa.io",
       "faucetUrl": "https://faucet.giwa.io",
       "announcementUrl": ""
+    },
+    {
+      "id": "tge_genlayer",
+      "name": "GenLayer (Season 2)",
+      "kind": "chain",
+      "llamaChain": "GenLayer",
+      "costType": "free-testnet",
+      "announcedDate": "2026-10-26",
+      "tgeHint": "confirmed",
+      "expectedSymbol": "GEN",
+      "verifiedAt": "2026-12-05",
+      "tgeNote": "Season 2 mở từ 26/10/2026, token $GEN đã xác nhận tên & mở đăng ký airdrop (chưa có ngày TGE chính thức). Farm on-chain GenLayer Testnet (Chain ID 4221) kết hợp đóng góp thật trên portal.genlayer.foundation.",
+      "appUrl": "https://portal.genlayer.foundation",
+      "faucetUrl": "https://testnet-faucet.genlayer.foundation",
+      "announcementUrl": "https://x.com/GenLayer"
     },
     {
       "id": "tge_tydro",

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-05T12:25:00.607Z",
-  "total": 10,
-  "webRunnable": 9,
+  "generatedAt": "2026-12-05T14:48:24.309Z",
+  "total": 11,
+  "webRunnable": 10,
   "tools": [
     {
       "id": "metamask-network-setup",
@@ -118,6 +118,53 @@
       ],
       "web": true,
       "updatedAt": "2026-12-05T09:39:23.999Z"
+    },
+    {
+      "id": "genlayer-testnet-farm",
+      "file": "genlayer-testnet-farm.mjs",
+      "name": "🚜 GenLayer Testnet (Season 2) — Auto Farm On-chain (MetaMask)",
+      "category": "Auto-Farm",
+      "description": "Tự thêm/chuyển MetaMask sang GenLayer Testnet (Chain ID 4221, gas GEN 0$), làm 2–4 giao dịch ngẫu nhiên: gửi GEN cho chính mình, self-ping kèm memo, deploy & gọi EVM Counter contract. Đã tích hợp sẵn vào Cloud Cron hằng ngày.",
+      "params": [
+        {
+          "key": "minActions",
+          "label": "Số giao dịch tối thiểu mỗi lần chạy",
+          "type": "number",
+          "default": 2
+        },
+        {
+          "key": "maxActions",
+          "label": "Số giao dịch tối đa mỗi lần chạy",
+          "type": "number",
+          "default": 4
+        },
+        {
+          "key": "maxDelaySec",
+          "label": "Nghỉ ngẫu nhiên tối đa giữa 2 giao dịch (giây)",
+          "type": "number",
+          "default": 20
+        },
+        {
+          "key": "allowDeploy",
+          "label": "Cho phép deploy & gọi EVM Counter contract nhỏ",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "counterAddress",
+          "label": "Địa chỉ Counter contract đã deploy trước đó (tùy chọn, để trống tự tạo)",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "waitFaucetSec",
+          "label": "Thiếu gas GEN: chờ faucet về rồi farm tiếp (giây, 0 = không chờ)",
+          "type": "number",
+          "default": 300
+        }
+      ],
+      "web": true,
+      "updatedAt": "2026-12-05T14:47:32.769Z"
     },
     {
       "id": "ink-sepolia-farm",

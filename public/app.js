@@ -5,15 +5,15 @@ import {
   saveLocalFirebaseConfig,
   clearLocalFirebaseConfig,
   createCloudSync,
-} from './cloud-sync.js?v=20261205i';
-import { runWebTool, stopWebRun, browserRpc } from './web-runner.js?v=20261205i';
+} from './cloud-sync.js?v=20261205j';
+import { runWebTool, stopWebRun, browserRpc } from './web-runner.js?v=20261205j';
 import {
   CHAIN_PRESETS,
   findChainPreset,
   createWalletConnector,
   formatShortAddress,
   switchOrAddNetwork,
-} from './wallet-connect.js?v=20261205i';
+} from './wallet-connect.js?v=20261205j';
 import {
   parseRepoSlug,
   normalizePrivateKey,
@@ -25,7 +25,7 @@ import {
   fetchRecentCloudRuns,
   getClassicTokenUrl,
   getFineGrainedTokenUrl,
-} from './cloud-setup.js?v=20261205i';
+} from './cloud-setup.js?v=20261205j';
 
 const LS_KEY = 'airdpod_pages_state_v1';
 const LS_REPO = 'airdpod_gh_repo';
@@ -349,6 +349,14 @@ const TOOL_META_HINTS = {
     faucetSteps: 'Ô Network chọn "Arc Testnet" → thẻ USDC → dán địa chỉ (đã copy sẵn) → bấm Send. Xin thêm thẻ EURC để có nhiều loại giao dịch hơn.',
     minGas: 1,
     actionLabel: '▶ Farm Arc Testnet ngay',
+    group: 'farm',
+  },
+  'genlayer-testnet-farm': {
+    presetKey: 'genlayer_testnet',
+    faucet: 'https://testnet-faucet.genlayer.foundation',
+    faucetSteps: 'Đăng nhập GitHub trên trang Faucet chính thức của GenLayer → dán địa chỉ ví (đã copy sẵn) → bấm nhận GEN. Kết hợp nộp đóng góp thật tại portal.genlayer.foundation.',
+    minGas: 0.002,
+    actionLabel: '▶ Farm GenLayer Testnet ngay',
     group: 'farm',
   },
   'ink-sepolia-farm': {

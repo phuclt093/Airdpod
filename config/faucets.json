@@ -60,6 +60,18 @@
       "steps": "Dán địa chỉ (đã copy sẵn) → bấm nhận."
     },
     {
+      "id": "genlayer-official",
+      "network": "tn_genlayer_testnet",
+      "chainId": 4221,
+      "name": "GenLayer Testnet Faucet",
+      "url": "https://testnet-faucet.genlayer.foundation",
+      "token": "GEN",
+      "amount": "GEN testnet / lần",
+      "cooldownHours": 24,
+      "captcha": true,
+      "steps": "Đăng nhập GitHub (yêu cầu tài khoản GitHub chống sybil) → dán địa chỉ ví (đã copy sẵn) → bấm nhận GEN."
+    },
+    {
       "id": "ink-official",
       "network": "tn_ink_sepolia",
       "chainId": 763373,

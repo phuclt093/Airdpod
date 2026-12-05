@@ -4,6 +4,7 @@ const KNOWN_CHAINS = {
   1: 'Ethereum',
   10: 'Optimism',
   130: 'Unichain',
+  4221: 'GenLayer Testnet',
   91342: 'GIWA Sepolia',
   5042002: 'Arc Testnet',
   1301: 'Unichain Sepolia',
@@ -27,6 +28,7 @@ export const CHAIN_PRESETS = [
   // ---- TESTNETS (FREE 0$) ----
   { key: 'arc_testnet', name: 'Arc Testnet', group: 'testnet', chainId: 5042002, symbol: 'USDC', rpcUrl: 'https://rpc.testnet.arc.io', explorerUrl: 'https://explorer.testnet.arc.io', aliases: ['arc testnet', 'arc (circle)', 'tn_arc_testnet', 'circle'] },
   { key: 'giwa_sepolia', name: 'GIWA Sepolia', group: 'testnet', chainId: 91342, symbol: 'ETH', rpcUrl: 'https://sepolia-rpc.giwa.io', explorerUrl: 'https://sepolia-explorer.giwa.io', aliases: ['giwa', 'giwa sepolia', 'tn_giwa_sepolia', 'upbit'] },
+  { key: 'genlayer_testnet', name: 'GenLayer Testnet', group: 'testnet', chainId: 4221, symbol: 'GEN', rpcUrl: 'https://rpc.testnet-chain.genlayer.com', explorerUrl: 'https://scan.testnet-chain.genlayer.com', aliases: ['genlayer testnet', 'genlayer (season 2)', 'genlayer', 'tn_genlayer_testnet'] },
   { key: 'ink_sepolia', name: 'Ink Sepolia', group: 'testnet', chainId: 763373, symbol: 'ETH', rpcUrl: 'https://rpc-gel-sepolia.inkonchain.com', explorerUrl: 'https://explorer-sepolia.inkonchain.com', aliases: ['ink sepolia', 'tn_ink_sepolia'] },
   { key: 'base_sepolia', name: 'Base Sepolia', group: 'testnet', chainId: 84532, symbol: 'ETH', rpcUrl: 'https://sepolia.base.org', explorerUrl: 'https://sepolia.basescan.org', aliases: ['base sepolia', 'tn_base_sepolia'] },
   { key: 'unichain_sepolia', name: 'Unichain Sepolia', group: 'testnet', chainId: 1301, symbol: 'ETH', rpcUrl: 'https://sepolia.unichain.org', explorerUrl: 'https://sepolia.uniscan.xyz', aliases: ['unichain sepolia', 'tn_unichain_sepolia'] },

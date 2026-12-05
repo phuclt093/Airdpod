@@ -18,6 +18,7 @@ export const FARM_STATUS_PATH = path.join(ROOT_DIR, 'public', 'data', 'farm-stat
 export const ALLOWED_TESTNET_IDS = new Set([
   5042002, // Arc Testnet
   91342, // GIWA Sepolia
+  4221, // GenLayer Testnet (Season 2)
   763373, // Ink Sepolia
   84532, // Base Sepolia
   1946, // Soneium Minato
