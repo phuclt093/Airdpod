@@ -1,8 +1,37 @@
 {
-  "generatedAt": "2026-12-05T08:40:50.548Z",
-  "total": 5,
-  "webRunnable": 4,
+  "generatedAt": "2026-12-05T09:40:30.550Z",
+  "total": 6,
+  "webRunnable": 5,
   "tools": [
+    {
+      "id": "testnet-daily-farm-web",
+      "file": "testnet-daily-farm-web.mjs",
+      "name": "🚜 Farm Testnet 1-Bấm (Qua MetaMask)",
+      "category": "Auto-Farm",
+      "description": "Tự động chuyển mạng Testnet trên MetaMask và thực hiện 2 giao dịch on-chain thật (Wrap ETH → WETH + Unwrap WETH → ETH) để tăng tx count & active days (Free 0$).",
+      "params": [
+        {
+          "key": "networkKey",
+          "label": "Mạng Testnet (ink_sepolia | base_sepolia | unichain_sepolia | op_sepolia | arb_sepolia | eth_sepolia)",
+          "type": "text",
+          "default": "ink_sepolia"
+        },
+        {
+          "key": "amountEth",
+          "label": "Số lượng ETH test mỗi lệnh (vd: 0.00005)",
+          "type": "number",
+          "default": 0.00005
+        },
+        {
+          "key": "doUnwrap",
+          "label": "Tự động Unwrap trả lại ETH về ví ngay sau khi Wrap",
+          "type": "boolean",
+          "default": true
+        }
+      ],
+      "web": true,
+      "updatedAt": "2026-12-05T09:39:23.999Z"
+    },
     {
       "id": "auto-discover-airdrops",
       "file": "auto-discover-airdrops.mjs",

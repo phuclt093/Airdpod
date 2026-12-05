@@ -1,0 +1,52 @@
+name: Cloud Auto-Farm Testnet (Daily)
+
+on:
+  schedule:
+    # Chạy tự động mỗi ngày lúc 01:00 UTC (= 08:00 sáng giờ Việt Nam) — hoàn toàn miễn phí trên GitHub Actions!
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+    inputs:
+      testnet_ids:
+        description: 'Danh sách ID mạng muốn farm (để trống = tất cả, vd: tn_ink_sepolia,tn_base_sepolia)'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Chạy thử không gửi giao dịch (1 = Dry-run, 0 = Chạy thật nếu có TESTNET_PRIVATE_KEY)'
+        required: false
+        default: '0'
+
+permissions:
+  contents: read
+
+jobs:
+  cloud-testnet-farm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Cài đặt ethers
+        run: npm ci
+
+      - name: Chạy Cloud Auto-Farm Testnet (Chỉ chạy trên Testnet đã xác minh — chặn Mainnet)
+        env:
+          TESTNET_PRIVATE_KEY: ${{ secrets.TESTNET_PRIVATE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          FARM_TESTNET_IDS: ${{ inputs.testnet_ids }}
+          FARM_DRY_RUN: ${{ inputs.dry_run }}
+        run: npm run farm:cloud
+
+      - name: Kiểm tra thêm trạng thái Publish Token (TGE)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: npm run watch:tge

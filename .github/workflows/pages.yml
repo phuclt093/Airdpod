@@ -1,10 +1,10 @@
-name: Auto Dò Kèo & Deploy GitHub Pages
+name: Auto Dò Kèo, Theo dõi TGE & Deploy GitHub Pages
 
 on:
   push:
     branches: [main]
   schedule:
-    # Tự động quét kèo mới mỗi 6 giờ (UTC) và xuất bản lại GitHub Pages — hoàn toàn miễn phí!
+    # Tự động quét kèo mới + kiểm tra Publish Token (TGE) mỗi 6 giờ — 0$ phí server!
     - cron: '0 */6 * * *'
   workflow_dispatch:
 
@@ -28,6 +28,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
+
+      - name: Cài đặt thư viện
+        run: npm ci
 
       - name: Chạy unit test lõi
         run: npm test
@@ -35,8 +39,15 @@ jobs:
       - name: Đóng gói các Tool Plugin chạy trực tiếp trên Web
         run: npm run build:web-tools
 
-      - name: Auto dò kèo Airdrop (DeFiLlama Protocols + Chains)
+      - name: Auto dò kèo Airdrop (Free Testnets + DeFiLlama)
         run: npm run discover
+
+      - name: Kiểm tra trạng thái Publish Token (TGE Watcher)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: npm run watch:tge
 
       - name: Đóng gói artifact tĩnh cho GitHub Pages
         uses: actions/upload-pages-artifact@v3

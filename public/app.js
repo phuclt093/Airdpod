@@ -5,13 +5,13 @@ import {
   saveLocalFirebaseConfig,
   clearLocalFirebaseConfig,
   createCloudSync,
-} from './cloud-sync.js?v=20261205c';
-import { runWebTool, stopWebRun } from './web-runner.js?v=20261205c';
+} from './cloud-sync.js?v=20261205d';
+import { runWebTool, stopWebRun } from './web-runner.js?v=20261205d';
 import {
   createWalletConnector,
   formatShortAddress,
   switchOrAddNetwork,
-} from './wallet-connect.js?v=20261205c';
+} from './wallet-connect.js?v=20261205d';
 
 const LS_KEY = 'airdpod_pages_state_v1';
 const LS_REPO = 'airdpod_gh_repo';
@@ -20,6 +20,8 @@ const state = {
   mode: 'local', // 'local' (Node server) | 'pages' (GitHub Pages static)
   data: null,
   radarFeed: { generatedAt: null, items: [], faucets: [], sources: [] },
+  tgeStatus: { generatedAt: null, items: [] },
+  farmStatus: null,
   activeTab: 'radar',
   cloud: { configured: false, status: 'unconfigured', user: null, message: '' },
   mm: { available: false, connected: false, address: '', chainId: 0, chainName: '' },
@@ -142,6 +144,7 @@ async function refreshState() {
   try {
     state.data = await api('/api/state');
     state.radarFeed = state.data.radarFeed || state.radarFeed;
+    state.tgeStatus = state.data.tgeStatus || state.tgeStatus;
     state.mode = 'local';
     renderAll();
   } catch {
@@ -149,17 +152,25 @@ async function refreshState() {
     state.mode = 'pages';
     let feed = { generatedAt: null, items: [], faucets: [], sources: [] };
     let toolsManifest = { tools: [] };
+    let tge = { generatedAt: null, items: [] };
+    let farm = null;
     try {
-      const [rFeed, rTools] = await Promise.all([
+      const [rFeed, rTools, rTge, rFarm] = await Promise.all([
         fetch(`./data/radar-feed.json?t=${Date.now()}`),
         fetch(`./data/tools-manifest.json?t=${Date.now()}`),
+        fetch(`./data/tge-status.json?t=${Date.now()}`),
+        fetch(`./data/farm-status.json?t=${Date.now()}`),
       ]);
       if (rFeed.ok) feed = await rFeed.json();
       if (rTools.ok) toolsManifest = await rTools.json();
+      if (rTge.ok) tge = await rTge.json();
+      if (rFarm.ok) farm = await rFarm.json();
     } catch {
       // ignore
     }
     state.radarFeed = feed;
+    state.tgeStatus = tge;
+    state.farmStatus = farm;
     state.data = loadPagesLocalState(feed);
     state.data.tools = toolsManifest.tools || [];
     renderAll();
@@ -189,13 +200,67 @@ function renderAll() {
     $('#sseStatus').textContent = '🟢 Live Terminal chạy trực tiếp trên trình duyệt';
   }
 
+  renderTgeTracker();
   renderRadar();
   renderFaucets();
   renderDaily();
   renderAirdrops();
   renderWallets();
   renderProposals();
+  renderCloudFarmStatus();
   renderTools();
+}
+
+function renderTgeTracker() {
+  const tge = state.tgeStatus || { generatedAt: null, items: [] };
+  const grid = $('#tgeGrid');
+  if (!grid) return;
+  if (tge.generatedAt) {
+    $('#tgeMeta').textContent = `Cập nhật lúc ${new Date(tge.generatedAt).toLocaleString('vi-VN')} · ${tge.publishedCount || 0} đã publish · ${tge.confirmedCount || 0} xác nhận chờ TGE`;
+  }
+  const items = tge.items || [];
+  if (!items.length) {
+    grid.innerHTML = `<p class="muted">Chưa có dữ liệu TGE — bấm <strong>⟳ Kiểm tra TGE</strong> hoặc chờ GitHub Actions cập nhật.</p>`;
+    return;
+  }
+  grid.innerHTML = items
+    .map((it) => {
+      const stCls = it.tgeState === 'published' ? 'badge-ok' : it.tgeState === 'confirmed' ? 'badge-warn' : 'badge-primary';
+      const costBadge = it.costType === 'free-testnet'
+        ? '<span class="badge badge-ok">🆓 Free Testnet</span>'
+        : '<span class="badge">💵 Mainnet</span>';
+      return `
+        <div class="radar-card">
+          <div class="row between gap-8">
+            <strong>${esc(it.name)}</strong>
+            ${costBadge}
+          </div>
+          <div><span class="badge ${stCls}">${esc(it.tgeLabel)}</span></div>
+          ${it.tvl > 0 ? `<div class="muted">TVL: $${(it.tvl / 1e6).toFixed(1)}M</div>` : ''}
+          ${it.tgeNote ? `<p class="muted">${esc(it.tgeNote)}</p>` : ''}
+          <div class="card-foot wrap">
+            <div class="links-row">
+              ${it.appUrl ? `<a href="${esc(it.appUrl)}" target="_blank" rel="noreferrer">App ↗</a>` : ''}
+              ${it.faucetUrl ? `<a href="${esc(it.faucetUrl)}" target="_blank" rel="noreferrer">Faucet ↗</a>` : ''}
+              ${it.announcementUrl ? `<a href="${esc(it.announcementUrl)}" target="_blank" rel="noreferrer">X ↗</a>` : ''}
+            </div>
+            <button class="btn btn-primary btn-sm" data-propose-tge="${esc(it.id)}">🛠️ Đề xuất Farm</button>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+function renderCloudFarmStatus() {
+  const box = $('#cloudFarmBox');
+  if (!box) return;
+  const fs = state.farmStatus;
+  if (!fs || !fs.ranAt) return;
+  $('#cloudFarmMeta').textContent = `Lần chạy Cloud gần nhất: ${new Date(fs.ranAt).toLocaleString('vi-VN')} · Chế độ: ${fs.mode} · Ví: ${fs.walletMasked} · ${fs.totalTxs} tx`;
+  box.innerHTML = (fs.results || [])
+    .map((r) => `<div style="margin-top:4px">${r.ok ? '✅' : '⚠️'} <strong>${esc(r.name)}</strong>: ${esc(r.note)}</div>`)
+    .join('');
 }
 
 // ---- TAB 1: RADAR & AUTO DISCOVER ----
@@ -210,6 +275,7 @@ function renderRadar() {
   $('#radarMeta').textContent = updatedTxt;
 
   const items = (feed.items || []).filter((it) => {
+    if (tagFilter === 'free-testnet' && it.costType !== 'free-testnet' && it.source !== 'free-testnet') return false;
     if (tagFilter === 'tier-s' && it.tier !== 'S') return false;
     if (tagFilter === 'chain' && it.source !== 'tokenless-chain') return false;
     if (tagFilter === 'boom' && !(typeof it.change7d === 'number' && it.change7d >= 20)) return false;
@@ -1194,6 +1260,25 @@ function bindEvents() {
     triggerCloudPush();
   });
 
+  $('#btnRefreshTge')?.addEventListener('click', async (e) => {
+    const btn = e.target;
+    btn.disabled = true;
+    try {
+      if (state.mode === 'pages') {
+        const r = await fetch(`./data/tge-status.json?t=${Date.now()}`);
+        if (r.ok) state.tgeStatus = await r.json();
+      } else {
+        state.tgeStatus = await api('/api/tge/check', { method: 'POST' });
+      }
+      renderTgeTracker();
+      toast('Đã cập nhật trạng thái Publish Token (TGE)!');
+    } catch (err) {
+      toast(`Lỗi kiểm tra TGE: ${err.message}`);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
   $('#btnAutoDiscover').addEventListener('click', async (e) => {
     const btn = e.target;
     btn.disabled = true;
@@ -1234,6 +1319,21 @@ function bindEvents() {
   });
 
   document.body.addEventListener('click', async (e) => {
+    const propTgeId = e.target.closest('[data-propose-tge]')?.dataset.proposeTge;
+    if (propTgeId) {
+      const it = (state.tgeStatus.items || []).find((x) => x.id === propTgeId);
+      if (it) {
+        openProposalModal({
+          projectName: it.name,
+          chain: it.name,
+          category: it.costType === 'free-testnet' ? 'Testnet Free 0$' : 'Mainnet',
+          url: it.faucetUrl || it.appUrl,
+          notes: `${it.tgeLabel}. ${it.tgeNote || ''}`.trim(),
+        });
+      }
+      return;
+    }
+
     const propRadarId = e.target.closest('[data-propose-radar]')?.dataset.proposeRadar;
     if (propRadarId) {
       const it = (state.radarFeed.items || []).find((x) => x.id === propRadarId);

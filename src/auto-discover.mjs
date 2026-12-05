@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT_DIR } from './store.mjs';
 import { FREE_FAUCETS } from './radar.mjs';
+import { loadFreeTestnetsConfig } from './token-watcher.mjs';
 
 export const FEED_PATH = path.join(ROOT_DIR, 'public', 'data', 'radar-feed.json');
 
@@ -134,6 +135,64 @@ export async function runAutoDiscovery({ writeToFile = true, maxItems = 60 } = {
 
   const seenKeys = new Set();
   const candidates = [];
+
+  // 0) Danh sách Kèo Testnet FREE 0$ (xác minh RPC sống thực tế + hỗ trợ Auto-Farm!)
+  try {
+    const freeCfg = await loadFreeTestnetsConfig();
+    for (const tn of freeCfg.testnets || []) {
+      let rpcLive = false;
+      try {
+        const res = await fetch(tn.rpcUrl, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_blockNumber', params: [] }),
+        });
+        const j = await res.json();
+        rpcLive = Boolean(j?.result);
+      } catch {
+        rpcLive = false;
+      }
+      const isConfirmed = tn.tgeHint === 'confirmed';
+      const isUnreleased = tn.tgeHint === 'unreleased';
+      const score = isConfirmed ? 92 : isUnreleased ? 86 : 72;
+      const tier = score >= 75 ? 'S' : 'A';
+      candidates.push({
+        id: `rad_${tn.id}`,
+        slug: tn.id,
+        name: tn.name,
+        category: 'Testnet Free 0$',
+        chains: [tn.name.replace(' Testnet', '')],
+        tvl: 0,
+        change7d: null,
+        raisedMillions: 0,
+        round: '',
+        ageDays: 30,
+        listedAt: '',
+        url: tn.appUrl || tn.faucetUrl,
+        faucetUrl: tn.faucetUrl || '',
+        twitter: '',
+        description: tn.note,
+        source: 'free-testnet',
+        costType: 'free-testnet',
+        tgeHint: tn.tgeHint || 'unreleased',
+        expectedSymbol: tn.expectedSymbol || '',
+        suggestedToolKind: 'testnet-rpc',
+        score,
+        tier,
+        tags: [
+          '🆓 Free 0$ Testnet',
+          '🚜 Hỗ trợ Auto-Farm',
+          isConfirmed ? `🟡 Xác nhận Token ($${tn.expectedSymbol})` : isUnreleased ? '🪙 Chưa ra Token' : '⛓️ Testnet Gas/Bridge',
+        ],
+        reasons: [
+          `Miễn phí 0$ — chạy được cả Farm 1-bấm MetaMask & Cloud Cron hằng ngày`,
+          `RPC ${rpcLive ? 'đang hoạt động tốt' : 'tạm chậm'} (Chain ID ${tn.chainId}) · WETH9 đã xác minh`,
+        ],
+      });
+    }
+  } catch {
+    // ignore missing config
+  }
 
   // 1) Các mạng L1/L2 chưa phát hành token (Base, Ink, Soneium, Abstract, ...)
   for (const ch of chains) {

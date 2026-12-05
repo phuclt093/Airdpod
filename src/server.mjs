@@ -19,6 +19,7 @@ import {
 } from './rpc.mjs';
 import { FREE_FAUCETS, fetchTokenlessProtocols } from './radar.mjs';
 import { runAutoDiscovery, readCachedFeed } from './auto-discover.mjs';
+import { runTokenPublishWatcher, TGE_STATUS_PATH } from './token-watcher.mjs';
 import {
   TOOLS_DIR,
   listTools,
@@ -130,6 +131,7 @@ export function createAppServer({ dbPath = DB_PATH, toolsDir = TOOLS_DIR } = {})
           toolProposals: db.toolProposals || [],
           faucets: FREE_FAUCETS,
           radarFeed: await readCachedFeed(),
+          tgeStatus: await fs.readFile(TGE_STATUS_PATH, 'utf8').then(JSON.parse).catch(() => ({ generatedAt: null, items: [] })),
           notifyConfigured: Boolean(
             (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) ||
               process.env.DISCORD_WEBHOOK_URL,
@@ -389,7 +391,13 @@ export function createAppServer({ dbPath = DB_PATH, toolsDir = TOOLS_DIR } = {})
 
       if (method === 'POST' && pathname === '/api/radar/discover') {
         const feed = await runAutoDiscovery({ writeToFile: true, maxItems: 60 });
-        return sendJson(res, 200, feed);
+        const tgeStatus = await runTokenPublishWatcher({ writeToFile: true, notifyOnLaunch: false });
+        return sendJson(res, 200, { ...feed, tgeStatus });
+      }
+
+      if (method === 'POST' && pathname === '/api/tge/check') {
+        const tgeStatus = await runTokenPublishWatcher({ writeToFile: true, notifyOnLaunch: false });
+        return sendJson(res, 200, tgeStatus);
       }
 
       if (method === 'GET' && pathname === '/api/radar') {

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Airdpod — Auto Dò Kèo & Cày Airdrop Free</title>
-  <link rel="stylesheet" href="./style.css?v=20261205c" />
+  <link rel="stylesheet" href="./style.css?v=20261205d" />
 </head>
 <body>
   <header class="topbar">
@@ -41,6 +41,21 @@
       <div class="card">
         <div class="card-head">
           <div>
+            <h2>🚀 Theo dõi Publish Token (TGE Tracker)</h2>
+            <p class="muted" id="tgeMeta">Tự kiểm tra 6 giờ/lần trên DeFiLlama — tự báo khi dự án chính thức phát hành Token!</p>
+          </div>
+          <div class="row gap-8">
+            <button class="btn btn-secondary btn-sm" id="btnRefreshTge">⟳ Kiểm tra TGE</button>
+          </div>
+        </div>
+        <div id="tgeGrid" class="radar-grid">
+          <p class="muted">Đang tải trạng thái TGE...</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
             <h2>Radar Kèo Airdrop Tự Động</h2>
             <p class="muted" id="radarMeta">Đang tải bảng radar...</p>
           </div>
@@ -48,6 +63,7 @@
             <input id="radarSearch" class="input input-sm" placeholder="Tìm tên dự án, chain..." />
             <select id="radarTagFilter" class="input input-sm">
               <option value="all">Tất cả tín hiệu</option>
+              <option value="free-testnet">🆓 Chỉ Free 0$ Testnet (Auto-Farm)</option>
               <option value="tier-s">⭐ Chỉ Tier S (≥75đ)</option>
               <option value="chain">⛓️ Chain L1/L2 chưa có Token</option>
               <option value="boom">📈 TVL bùng nổ (7d ≥ +20%)</option>
@@ -191,6 +207,18 @@
         <div id="proposalsList" class="proposals-list"></div>
       </div>
 
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>☁️ Cloud Auto-Farm Hằng Ngày (GitHub Actions — 0$)</h2>
+            <p class="muted" id="cloudFarmMeta">Tự động farm giao dịch Testnet lúc 08:00 sáng mỗi ngày ngay cả khi tắt máy tính</p>
+          </div>
+        </div>
+        <div id="cloudFarmBox" class="muted">
+          Để bật Auto-Farm tự động trên Cloud: vào Repo GitHub → <strong>Settings → Secrets and variables → Actions → New repository secret</strong> → thêm <code>TESTNET_PRIVATE_KEY</code> của <strong>1 ví Testnet phụ riêng (0$ tiền thật)</strong>, sau đó vào tab <strong>Actions → Cloud Auto-Farm Testnet (Daily)</strong> bấm <strong>Run workflow</strong>.
+        </div>
+      </div>
+
       <div id="localToolsSection">
         <div class="banner-info" id="toolsModeBanner">
           ⚙️ <strong>Khung viết Tool (<code>tools/*.mjs</code>):</strong> Mọi file <code>.mjs</code> trong thư mục <code>tools/</code> sẽ tự hiện ở đây và cập nhật nóng khi lưu code. Không dùng để vượt CAPTCHA/anti-bot.
@@ -332,9 +360,9 @@
         <label>Link dự án / Testnet / Docs<input name="url" class="input" placeholder="https://..." /></label>
         <label>Mục tiêu tool muốn viết
           <select name="goal" class="input">
-            <option value="Kiểm tra điểm Points / Eligibility qua API công khai">Kiểm tra điểm Points / Eligibility qua API công khai</option>
+            <option value="🚜 Auto Farm On-chain Testnet (MetaMask 1-bấm trên Web + Cloud Cron hằng ngày)">🚜 Auto Farm On-chain Testnet (MetaMask 1-bấm trên Web + Cloud Cron hằng ngày)</option>
+            <option value="Kiểm tra điểm Points / Eligibility & Theo dõi Publish Token (TGE)">Kiểm tra điểm Points / Eligibility & Theo dõi Publish Token (TGE)</option>
             <option value="Quét On-chain Testnet (số dư, tx count, hợp đồng đã tương tác)">Quét On-chain Testnet (số dư, tx count, hợp đồng đã tương tác)</option>
-            <option value="Tương tác Smart Contract Testnet tự động (ví testnet riêng)">Tương tác Smart Contract Testnet tự động (ví testnet riêng)</option>
             <option value="Theo dõi thông báo / snapshot & nhắc việc Telegram/Discord">Theo dõi thông báo / snapshot & nhắc việc Telegram/Discord</option>
           </select>
         </label>
@@ -458,7 +486,7 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="./firebase-config.js?v=20261205c"></script>
-  <script type="module" src="./app.js?v=20261205c"></script>
+  <script src="./firebase-config.js?v=20261205d"></script>
+  <script type="module" src="./app.js?v=20261205d"></script>
 </body>
 </html>

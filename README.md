@@ -71,6 +71,12 @@ Bấm nút **☁️ Đồng bộ Google** ở góc phải thanh tiêu đề đ�
 3. Tạo **Firestore Database** và dán nội dung [`firestore.rules`](firestore.rules) vào tab **Rules → Publish**.
 4. Copy `firebaseConfig` vào `public/firebase-config.js` (hoặc dán thẳng trên giao diện web) → bấm **Đăng nhập Google** để đồng bộ realtime giữa Windows, Linux và điện thoại!
 
+## Cloud Auto-Farm Testnet (Miễn phí trên GitHub Actions) & Theo dõi Publish Token (TGE)
+- **Theo dõi Publish Token (TGE):** Workflow `pages.yml` chạy `npm run watch:tge` mỗi 6 giờ để kiểm tra các dự án trong [`config/free-testnets.json`](config/free-testnets.json) (Ink, Base, Soneium, Abstract, Arc, Tydro, Etherlink…). Khi phát hiện dự án chuyển từ chưa có token sang **đã Publish Token**, hệ thống cập nhật trực tiếp lên tab Radar và gửi cảnh báo Telegram/Discord nếu bạn đã gắn secret.
+- **Cloud Auto-Farm Testnet hằng ngày (08:00 sáng VN):** Workflow [`.github/workflows/daily-farm.yml`](.github/workflows/daily-farm.yml) chạy `npm run farm:cloud` mỗi ngày:
+  - Chỉ chạy trên 6 mạng **Testnet 0$** đã xác minh (`Ink Sepolia`, `Base Sepolia`, `Unichain Sepolia`, `OP Sepolia`, `Arbitrum Sepolia`, `Ethereum Sepolia`), **chặn tuyệt đối Mainnet**.
+  - Để kích hoạt chạy thật trên Cloud: vào **GitHub Repo → Settings → Secrets and variables → Actions** → thêm secret `TESTNET_PRIVATE_KEY` của **1 ví Testnet phụ riêng (không để tiền thật)** (và tùy chọn `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` để nhận báo cáo mỗi sáng).
+
 ## Lưu ý bảo mật
 - Luôn dùng **ví phụ / ví testnet riêng**, không dùng ví chính chứa tài sản thật.
 - Không commit file `.env` hoặc `data/db.json` lên Git (đã được chặn sẵn trong `.gitignore`).

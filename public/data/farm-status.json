@@ -1,0 +1,69 @@
+{
+  "ranAt": "2026-12-05T09:40:40.973Z",
+  "mode": "dry-run",
+  "walletMasked": "Chưa gắn TESTNET_PRIVATE_KEY",
+  "totalTxs": 0,
+  "networksChecked": 6,
+  "results": [
+    {
+      "id": "tn_ink_sepolia",
+      "name": "Ink Sepolia Testnet",
+      "chainId": 763373,
+      "mode": "dry-run",
+      "ok": true,
+      "balanceEth": null,
+      "txs": [],
+      "note": "Dry-Run OK (Block #67460342) — chưa gắn TESTNET_PRIVATE_KEY trong GitHub Secrets"
+    },
+    {
+      "id": "tn_base_sepolia",
+      "name": "Base Sepolia Testnet",
+      "chainId": 84532,
+      "mode": "dry-run",
+      "ok": true,
+      "balanceEth": null,
+      "txs": [],
+      "note": "Dry-Run OK (Block #67708853) — chưa gắn TESTNET_PRIVATE_KEY trong GitHub Secrets"
+    },
+    {
+      "id": "tn_unichain_sepolia",
+      "name": "Unichain Sepolia Testnet",
+      "chainId": 1301,
+      "mode": "dry-run",
+      "ok": true,
+      "balanceEth": null,
+      "txs": [],
+      "note": "Dry-Run OK (Block #69611210) — chưa gắn TESTNET_PRIVATE_KEY trong GitHub Secrets"
+    },
+    {
+      "id": "tn_op_sepolia",
+      "name": "OP Sepolia Testnet",
+      "chainId": 11155420,
+      "mode": "dry-run",
+      "ok": true,
+      "balanceEth": null,
+      "txs": [],
+      "note": "Dry-Run OK (Block #52330550) — chưa gắn TESTNET_PRIVATE_KEY trong GitHub Secrets"
+    },
+    {
+      "id": "tn_arb_sepolia",
+      "name": "Arbitrum Sepolia Testnet",
+      "chainId": 421614,
+      "mode": "dry-run",
+      "ok": true,
+      "balanceEth": null,
+      "txs": [],
+      "note": "Dry-Run OK (Block #335186645) — chưa gắn TESTNET_PRIVATE_KEY trong GitHub Secrets"
+    },
+    {
+      "id": "tn_eth_sepolia",
+      "name": "Ethereum Sepolia Testnet",
+      "chainId": 11155111,
+      "mode": "dry-run",
+      "ok": true,
+      "balanceEth": null,
+      "txs": [],
+      "note": "Dry-Run OK (Block #12275194) — chưa gắn TESTNET_PRIVATE_KEY trong GitHub Secrets"
+    }
+  ]
+}

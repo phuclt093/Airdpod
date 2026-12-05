@@ -8,6 +8,8 @@
     "start": "node src/server.mjs",
     "dev": "node --watch src/server.mjs",
     "discover": "node src/auto-discover.mjs",
+    "watch:tge": "node src/token-watcher.mjs",
+    "farm:cloud": "node src/cloud-farm.mjs",
     "build:web-tools": "node src/sync-web-tools.mjs",
     "cli": "node src/cli.mjs",
     "new-tool": "node src/cli.mjs new",
@@ -15,5 +17,8 @@
   },
   "engines": {
     "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "ethers": "^6.17.0"
   }
 }
