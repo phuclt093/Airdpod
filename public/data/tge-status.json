@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-05T13:47:00.909Z",
+  "generatedAt": "2026-12-05T15:53:33.009Z",
   "publishedCount": 0,
-  "confirmedCount": 3,
+  "confirmedCount": 4,
   "items": [
     {
       "id": "tge_ink",
@@ -14,12 +14,12 @@
       "published": false,
       "symbol": "INK",
       "geckoId": "",
-      "tvl": 553124773.3575221,
+      "tvl": 552319590.7711943,
       "tgeNote": "Token $INK đã xác nhận (1 tỷ cung cố định theo tracker), airdrop xét Kraken Pro + hoạt động on-chain thật (Tydro, Nado). Chưa có ngày TGE.",
       "appUrl": "https://inkonchain.com/",
       "faucetUrl": "https://inkonchain.com/faucet",
       "announcementUrl": "https://x.com/inkonchain",
-      "checkedAt": "2026-12-05T13:47:00.908Z"
+      "checkedAt": "2026-12-05T15:53:33.008Z"
     },
     {
       "id": "tge_tydro",
@@ -32,12 +32,12 @@
       "published": false,
       "symbol": "INK / TYDRO",
       "geckoId": "",
-      "tvl": 501895448.90831167,
+      "tvl": 501200169.10334176,
       "tgeNote": "Lending #1 trên Ink, đang phát TydroInkPoints qua Merkl (cần vốn mainnet).",
       "appUrl": "https://tydro.com/",
       "faucetUrl": "",
       "announcementUrl": "https://x.com/tydrohq",
-      "checkedAt": "2026-12-05T13:47:00.909Z"
+      "checkedAt": "2026-12-05T15:53:33.009Z"
     },
     {
       "id": "tge_soneium",
@@ -50,12 +50,30 @@
       "published": false,
       "symbol": "SONEIUM",
       "geckoId": "",
-      "tvl": 9068961.072146114,
+      "tvl": 9062352.20291619,
       "tgeNote": "26/10/2026 công bố token $SONEIUM gắn với IP được token hoá. Chưa có ngày TGE, chưa công bố airdrop; trang 'claim SONE' là lừa đảo.",
       "appUrl": "https://soneium.org/",
       "faucetUrl": "",
       "announcementUrl": "https://x.com/soneium",
-      "checkedAt": "2026-12-05T13:47:00.909Z"
+      "checkedAt": "2026-12-05T15:53:33.009Z"
+    },
+    {
+      "id": "tge_genlayer",
+      "name": "GenLayer (Season 2)",
+      "kind": "chain",
+      "costType": "free-testnet",
+      "announcedDate": "2026-10-26",
+      "tgeState": "confirmed",
+      "tgeLabel": "🟡 Đã xác nhận có Token ($GEN) — Chờ TGE",
+      "published": false,
+      "symbol": "GEN",
+      "geckoId": "",
+      "tvl": 0,
+      "tgeNote": "Season 2 mở từ 26/10/2026, token $GEN đã xác nhận tên & mở đăng ký airdrop (chưa có ngày TGE chính thức). Farm on-chain GenLayer Testnet (Chain ID 4221) kết hợp đóng góp thật trên portal.genlayer.foundation.",
+      "appUrl": "https://portal.genlayer.foundation",
+      "faucetUrl": "https://testnet-faucet.genlayer.foundation",
+      "announcementUrl": "https://x.com/GenLayer",
+      "checkedAt": "2026-12-05T15:53:33.009Z"
     },
     {
       "id": "tge_base",
@@ -68,12 +86,12 @@
       "published": false,
       "symbol": "",
       "geckoId": "",
-      "tvl": 3545399477.186259,
+      "tvl": 3481002272.336086,
       "tgeNote": "Base chỉ mới nói 'đang cân nhắc' ra token (BaseCamp 2025). Chưa có ngày, chưa có quy tắc airdrop.",
       "appUrl": "https://base.org/",
       "faucetUrl": "https://www.alchemy.com/faucets/base-sepolia",
       "announcementUrl": "https://x.com/base",
-      "checkedAt": "2026-12-05T13:47:00.909Z"
+      "checkedAt": "2026-12-05T15:53:33.009Z"
     },
     {
       "id": "tge_arc",
@@ -86,12 +104,12 @@
       "published": false,
       "symbol": "ARC",
       "geckoId": "",
-      "tvl": 519964451.22544116,
+      "tvl": 519448662.79319465,
       "tgeNote": "Nguồn mâu thuẫn: có tin presale ARC $222M (đóng 11/5/2026) và mainnet 16/9/2026, nhưng chưa có airdrop hay tiêu chí chính thức. Chương trình điểm duy nhất là Arc House (không gắn với token).",
       "appUrl": "https://docs.arc.io",
       "faucetUrl": "https://faucet.circle.com",
       "announcementUrl": "",
-      "checkedAt": "2026-12-05T13:47:00.909Z"
+      "checkedAt": "2026-12-05T15:53:33.009Z"
     },
     {
       "id": "tge_giwa",
@@ -109,7 +127,7 @@
       "appUrl": "https://docs.giwa.io",
       "faucetUrl": "https://faucet.giwa.io",
       "announcementUrl": "",
-      "checkedAt": "2026-12-05T13:47:00.909Z"
+      "checkedAt": "2026-12-05T15:53:33.009Z"
     },
     {
       "id": "tge_abstract",
@@ -122,12 +140,12 @@
       "published": false,
       "symbol": "",
       "geckoId": "",
-      "tvl": 1755135.3455439024,
+      "tvl": 1724636.0173084,
       "tgeNote": "☠️ Chain đóng cửa 15/12/2026, Igloo đã từ chối ra token Abstract → không có airdrop. Rút hết tài sản ra trước hạn (sau 15/12 không có cách lấy lại).",
       "appUrl": "https://www.abs.xyz/",
       "faucetUrl": "",
       "announcementUrl": "https://x.com/AbstractChain",
-      "checkedAt": "2026-12-05T13:47:00.909Z"
+      "checkedAt": "2026-12-05T15:53:33.009Z"
     }
   ]
 }
