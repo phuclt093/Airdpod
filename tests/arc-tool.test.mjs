@@ -27,7 +27,7 @@ function fakeWallet({ gas = 25n * 10n ** 18n, eurc = 5_000_000n, usdc = 25_000_0
           assert.equal(params[0].nativeCurrency.decimals, 18);
           added = true; chain = params[0].chainId; return null;
         case 'eth_chainId': return chain;
-        case 'eth_getBalance': return '0x' + gas.toString(16);
+        case 'eth_getBalance': return '0x' + (typeof gas === 'function' ? gas() : gas).toString(16);
         case 'eth_getTransactionCount': return '0x7';
         case 'eth_call': {
           const [{ to, data }] = params;
@@ -46,7 +46,7 @@ function fakeWallet({ gas = 25n * 10n ** 18n, eurc = 5_000_000n, usdc = 25_000_0
 
 function ctxFor(ethereum, params = {}) {
   const logs = [];
-  const p = { minActions: 2, maxActions: 4, maxDelaySec: 3, allowDeploy: true, ...params };
+  const p = { minActions: 2, maxActions: 4, maxDelaySec: 3, allowDeploy: true, waitFaucetSec: 0, ...params };
   return {
     logs,
     ctx: {
@@ -84,9 +84,19 @@ test('Tool Arc: tự thêm mạng, làm 2–4 giao dịch hợp lệ, mọi giao
   for (const k of ['nativeSelf', 'usdcSelf', 'eurcSelf', 'approve', 'deploy']) assert.ok(kinds.has(k), `chưa thấy ${k}`);
 });
 
-test('Tool Arc: hết gas thì dừng, không gửi giao dịch và chỉ link faucet', async () => {
+test('Tool Arc: thiếu gas → chờ faucet, token về giữa chừng thì tự farm tiếp', async () => {
+  let reads = 0;
+  const w = fakeWallet({ gas: () => (++reads >= 4 ? 20n * 10n ** 18n : 0n) }); // lần đọc thứ 4 mới có tiền
+  const { ctx, logs } = ctxFor(w.ethereum, { waitFaucetSec: 300 });
+  const out = await tool.run(ctx);
+  assert.ok(w.sent.length >= 2, 'phải farm sau khi faucet về');
+  assert.ok(logs.some(([lv, m]) => lv === 'ok' && m.includes('Đã nhận USDC từ faucet')));
+  assert.match(out.summary, /xong/);
+});
+
+test('Tool Arc: hết gas và tắt chờ thì dừng, không gửi giao dịch và chỉ link faucet', async () => {
   const w = fakeWallet({ gas: 10n ** 17n });
-  const { ctx, logs } = ctxFor(w.ethereum);
+  const { ctx, logs } = ctxFor(w.ethereum, { waitFaucetSec: 0 });
   const out = await tool.run(ctx);
   assert.equal(w.sent.length, 0);
   assert.match(out.summary, /Thiếu USDC/);

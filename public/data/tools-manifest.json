@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T11:04:35.306Z",
+  "generatedAt": "2026-12-05T12:15:49.988Z",
   "total": 10,
   "webRunnable": 9,
   "tools": [
@@ -8,7 +8,7 @@
       "file": "metamask-network-setup.mjs",
       "name": "🦊 Cài nhanh mạng Testnet / Mainnet vào MetaMask",
       "category": "MetaMask",
-      "description": "Tự động thêm sẵn các mạng Testnet (0$) hoặc Mainnet L2 (Ink, Base, Soneium, Abstract, Unichain, Etherlink…) vào MetaMask chỉ bằng 1 bấm — không cần nhập RPC hay Private Key!",
+      "description": "Tự động thêm sẵn các mạng Testnet (0$) hoặc Mainnet L2 (Arc, GIWA, Ink, Base, Soneium, Unichain…) vào MetaMask chỉ bằng 1 bấm — không cần nhập RPC hay Private Key!",
       "params": [
         {
           "key": "pack",
@@ -18,7 +18,7 @@
         }
       ],
       "web": true,
-      "updatedAt": "2026-12-05T09:45:13.503Z"
+      "updatedAt": "2026-12-05T11:05:06.260Z"
     },
     {
       "id": "arc-testnet-farm",
@@ -50,10 +50,16 @@
           "label": "Cho phép thỉnh thoảng deploy contract nhỏ (~20% số lần)",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "waitFaucetSec",
+          "label": "Thiếu gas: chờ token từ faucet về rồi farm tiếp (giây, 0 = không chờ)",
+          "type": "number",
+          "default": 300
         }
       ],
       "web": true,
-      "updatedAt": "2026-12-05T11:03:49.345Z"
+      "updatedAt": "2026-12-05T12:14:49.818Z"
     },
     {
       "id": "base-sepolia-farm",

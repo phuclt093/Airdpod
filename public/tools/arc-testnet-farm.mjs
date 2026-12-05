@@ -88,6 +88,7 @@ export default {
     { key: 'maxActions', label: 'Số giao dịch tối đa mỗi lần chạy', type: 'number', default: 4 },
     { key: 'maxDelaySec', label: 'Nghỉ ngẫu nhiên tối đa giữa 2 giao dịch (giây)', type: 'number', default: 20 },
     { key: 'allowDeploy', label: 'Cho phép thỉnh thoảng deploy contract nhỏ (~20% số lần)', type: 'boolean', default: true },
+    { key: 'waitFaucetSec', label: 'Thiếu gas: chờ token từ faucet về rồi farm tiếp (giây, 0 = không chờ)', type: 'number', default: 300 },
   ],
 
   async run(ctx) {
@@ -102,22 +103,33 @@ export default {
     await switchToArc(ethereum, log);
     ok(`Đã sẵn sàng trên ${ARC.name}.`);
 
-    const [balHex, nonceHex, usdcRaw, eurcRaw] = await Promise.all([
-      ethereum.request({ method: 'eth_getBalance', params: [me, 'latest'] }),
+    const readGas = async () => Number(rpc.formatUnits(await ethereum.request({ method: 'eth_getBalance', params: [me, 'latest'] }), 18, 6));
+    let gas = await readGas();
+    if (gas < 1) {
+      const waitSec = Math.max(0, Math.min(900, Number(params.waitFaucetSec) || 0));
+      warn(`Sắp hết USDC testnet (${gas}). Xin miễn phí tại ${ARC.faucet} → Network "Arc Testnet" → thẻ USDC → dán địa chỉ ${me} → Send.`);
+      if (!waitSec) return { summary: `Thiếu USDC testnet trên Arc (${gas} USDC)` };
+      log(`Tip: bấm "💧 Xin gas 1-bấm" ở Bước 2 (copy ví + mở faucet). Tool sẽ tự chờ tối đa ${waitSec}s, token về là farm luôn.`);
+      const deadline = Date.now() + waitSec * 1000;
+      let n = 0;
+      while (gas < 1 && Date.now() < deadline) {
+        await sleep(6000);
+        gas = await readGas();
+        if (++n % 5 === 0) log(`… vẫn đang chờ faucet (${Math.round((deadline - Date.now()) / 1000)}s còn lại, số dư ${gas} USDC)`);
+      }
+      if (gas < 1) return { summary: `Thiếu USDC testnet trên Arc (${gas} USDC) — chưa thấy faucet về sau ${waitSec}s` };
+      ok(`💧 Đã nhận USDC từ faucet (số dư ${gas}) — bắt đầu farm!`);
+    }
+
+    const [nonceHex, usdcRaw, eurcRaw] = await Promise.all([
       ethereum.request({ method: 'eth_getTransactionCount', params: [me, 'latest'] }),
       tokenBalance(ethereum, ARC.usdc, me),
       tokenBalance(ethereum, ARC.eurc, me),
     ]);
-    const gas = Number(rpc.formatUnits(balHex, 18, 6));
     const eurc = Number(rpc.formatUnits(eurcRaw, 6, 4));
     const usdc20 = Number(rpc.formatUnits(usdcRaw, 6, 4));
     const txBefore = Number(BigInt(nonceHex || '0x0'));
     log(`Gas USDC: ${gas} | USDC (ERC-20): ${usdc20} | EURC: ${eurc} | Tổng tx trước khi farm: ${txBefore}`);
-
-    if (gas < 1) {
-      warn(`Sắp hết USDC testnet (${gas}). Xin miễn phí tại ${ARC.faucet} → chọn "Arc Testnet" → USDC → dán địa chỉ ví.`);
-      return { summary: `Thiếu USDC testnet trên Arc (${gas} USDC)` };
-    }
     if (eurc <= 0.05) log(`Mẹo: xin thêm EURC ở ${ARC.faucet} để tool có thêm loại giao dịch chuyển EURC.`);
 
     const actions = {

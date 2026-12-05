@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPlan, selectTestnets, makeRng, ALLOWED_TESTNET_IDS, readFarmOptions } from '../src/cloud-farm.mjs';
+import { buildPlan, selectTestnets, makeRng, ALLOWED_TESTNET_IDS, readFarmOptions, requestCircleDrip } from '../src/cloud-farm.mjs';
 import { isStale, programFreshness } from '../src/auto-discover.mjs';
 import { loadFreeTestnetsConfig } from '../src/token-watcher.mjs';
 import { SEED_AIRDROPS } from '../src/store.mjs';
@@ -79,6 +79,27 @@ test('Độ mới kèo: mới mở được cộng điểm, chạy > 1 năm bị
   assert.ok(programFreshness('2026-11-24', now).delta > programFreshness('2025-10-28', now).delta);
   const cfg = await loadFreeTestnetsConfig();
   for (const t of [...cfg.testnets, ...cfg.watchOnly]) assert.ok('startedAt' in t, `${t.id} thiếu trường startedAt`);
+});
+
+test('Circle Faucet API: gửi đúng request, báo rõ lỗi 403, không key thì bỏ qua', async () => {
+  let seen;
+  const okFetch = async (url, init) => { seen = { url, init }; return { ok: true, status: 201, json: async () => ({}) }; };
+  const r = await requestCircleDrip({ apiKey: 'TEST_KEY', address: '0xabc', blockchain: 'ARC-TESTNET', fetchImpl: okFetch });
+  assert.equal(r.ok, true);
+  assert.equal(seen.url, 'https://api.circle.com/v1/faucet/drips');
+  assert.equal(seen.init.headers.authorization, 'Bearer TEST_KEY');
+  assert.deepEqual(JSON.parse(seen.init.body), { address: '0xabc', blockchain: 'ARC-TESTNET', usdc: true, eurc: true });
+
+  const denied = await requestCircleDrip({ apiKey: 'K', address: '0xabc', blockchain: 'ARC-TESTNET',
+    fetchImpl: async () => ({ ok: false, status: 403, json: async () => ({ message: 'Forbidden' }) }) });
+  assert.equal(denied.ok, false);
+  assert.match(denied.message, /nâng cấp mainnet/);
+
+  const none = await requestCircleDrip({ apiKey: '', address: '0xabc', blockchain: 'ARC-TESTNET', fetchImpl: async () => { throw new Error('không được gọi'); } });
+  assert.equal(none.skipped, true);
+
+  const cfg = await loadFreeTestnetsConfig();
+  assert.equal(cfg.testnets.find((t) => t.id === 'tn_arc_testnet').circleFaucet, 'ARC-TESTNET');
 });
 
 test('Cảnh báo dữ liệu cũ sau 30 ngày; kèo mẫu đều có ngày kiểm tra', () => {

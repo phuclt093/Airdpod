@@ -61,6 +61,7 @@ export function readFarmOptions(env = process.env) {
     skipChance: num(env.FARM_SKIP_CHANCE, 0.12), // xác suất nghỉ 1 mạng trong ngày, cho giống người thật
     startDelayMaxMin: num(env.FARM_START_DELAY_MAX_MIN, 0), // trễ ngẫu nhiên đầu job (workflow đặt ~150 phút)
     fast: env.FARM_FAST === '1',
+    circleApiKey: String(env.CIRCLE_API_KEY || '').trim(), // tuỳ chọn: tự xin USDC/EURC cho Arc qua API chính thức
   };
 }
 
@@ -101,6 +102,32 @@ export function buildPlan(net, state = {}, opts = readFarmOptions(), rng = makeR
   return plan;
 }
 
+/**
+ * Xin token testnet qua API faucet CHÍNH THỨC của Circle (không phải vượt captcha trang web).
+ * Cần CIRCLE_API_KEY của tài khoản Circle Developer — Circle chỉ mở API này cho tài khoản đã nâng cấp mainnet.
+ * Docs: https://developers.circle.com/api-reference/wallets/programmable-wallets/request-testnet-tokens
+ */
+export async function requestCircleDrip({ apiKey, address, blockchain, usdc = true, eurc = true, fetchImpl = fetch }) {
+  if (!apiKey) return { ok: false, skipped: true, message: 'Chưa gắn CIRCLE_API_KEY' };
+  try {
+    const res = await fetchImpl('https://api.circle.com/v1/faucet/drips', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ address, blockchain, usdc, eurc }),
+    });
+    if (res.ok) return { ok: true, message: `Đã xin USDC${eurc ? ' + EURC' : ''} qua Circle Faucet API` };
+    let detail = '';
+    try { detail = (await res.json())?.message || ''; } catch { /* bỏ qua */ }
+    const why = res.status === 401 ? 'API key sai/hết hạn'
+      : res.status === 403 ? 'tài khoản Circle chưa được mở quyền faucet API (cần nâng cấp mainnet)'
+        : res.status === 429 ? 'đã xin quá giới hạn, thử lại sau'
+          : `HTTP ${res.status}`;
+    return { ok: false, status: res.status, message: `Circle Faucet API từ chối: ${why}${detail ? ` (${detail})` : ''}` };
+  } catch (err) {
+    return { ok: false, message: `Không gọi được Circle Faucet API: ${err?.message || err}` };
+  }
+}
+
 const LABELS = {
   selfSend: 'Gửi cho chính mình',
   wrap: 'Wrap → WETH',
@@ -114,12 +141,24 @@ async function farmOneNetwork(net, wallet, opts, rng, row) {
   const provider = wallet.provider;
   const me = wallet.address;
   const decimals = 18;
-  const bal = Number(ethers.formatUnits(await provider.getBalance(me), decimals));
+  let bal = Number(ethers.formatUnits(await provider.getBalance(me), decimals));
   row.balance = Number(bal.toFixed(6));
   const minBal = num(net.minBalance, 0.0004);
+  // Mạng có faucet API chính thức (Arc → Circle): tự xin khi sắp hết gas, rồi chờ token về
+  if (bal < minBal && net.circleFaucet && opts.circleApiKey) {
+    const drip = await requestCircleDrip({ apiKey: opts.circleApiKey, address: me, blockchain: net.circleFaucet });
+    row.faucet = drip.message;
+    if (drip.ok) {
+      for (let i = 0; i < 15 && bal < minBal; i++) {
+        await sleep(opts.fast ? 50 : 6000);
+        bal = Number(ethers.formatUnits(await provider.getBalance(me), decimals));
+      }
+      row.balance = Number(bal.toFixed(6));
+    }
+  }
   if (bal < minBal) {
     row.ok = true; row.lowBalance = true;
-    row.note = `Sắp hết gas (${row.balance} ${net.symbol}, cần ≥ ${minBal}) — xin faucet: ${net.faucetUrl}`;
+    row.note = `Sắp hết gas (${row.balance} ${net.symbol}, cần ≥ ${minBal}) — xin faucet: ${net.faucetUrl}${row.faucet ? ` | ${row.faucet}` : ''}`;
     return;
   }
 
@@ -174,7 +213,7 @@ async function farmOneNetwork(net, wallet, opts, rng, row) {
   }
   const done = row.txs.filter((t) => t.ok).length;
   row.ok = done === plan.length;
-  row.note = row.ok ? `Xong ${done} giao dịch: ${plan.map((k) => LABELS[k]).join(', ')}` : `Dừng sau ${done}/${plan.length} giao dịch (lỗi: ${row.txs.at(-1)?.error || '?'})`;
+  row.note = row.ok ? `${row.faucet ? `💧 ${row.faucet}. ` : ''}Xong ${done} giao dịch: ${plan.map((k) => LABELS[k]).join(', ')}` : `Dừng sau ${done}/${plan.length} giao dịch (lỗi: ${row.txs.at(-1)?.error || '?'})`;
 }
 
 export async function runCloudTestnetFarm({

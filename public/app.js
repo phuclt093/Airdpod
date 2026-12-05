@@ -268,6 +268,14 @@ function renderTgeTracker() {
 
 // ---- TAB 5: TOOL STUDIO 4 BƯỚC & PROPOSALS ----
 const TOOL_META_HINTS = {
+  'arc-testnet-farm': {
+    presetKey: 'arc_testnet',
+    faucet: 'https://faucet.circle.com',
+    faucetSteps: 'Ô Network chọn "Arc Testnet" → thẻ USDC → dán địa chỉ (đã copy sẵn) → bấm Send. Xin thêm thẻ EURC để có nhiều loại giao dịch hơn.',
+    minGas: 1,
+    actionLabel: '▶ Farm Arc Testnet ngay',
+    group: 'farm',
+  },
   'ink-sepolia-farm': {
     presetKey: 'ink_sepolia',
     faucet: 'https://inkonchain.com/faucet',
@@ -357,6 +365,36 @@ async function refreshActiveToolStats() {
   });
   state.toolStatsCache[tool.id] = { loading: false, addr, preset, ...st };
   renderActiveToolWorkspace(tool);
+}
+
+// Sau khi mở faucet: tự kiểm tra số dư mỗi 8 giây (tối đa 5 phút) cho tới khi token về
+async function watchFaucetArrival(tool) {
+  const hint = getToolHint(tool);
+  const preset = CHAIN_PRESETS.find((c) => c.key === hint.presetKey);
+  const addr = activeWalletForTools();
+  if (!preset || !addr) return;
+  const net = { id: preset.key, name: preset.name, symbol: preset.symbol, rpcUrl: preset.rpcUrl, explorerUrl: preset.explorerUrl };
+  const before = Number((await browserRpc.fetchEvmWalletStats(addr, net)).balance || 0);
+  const token = Symbol('watch');
+  state.faucetWatch = { toolId: tool.id, token };
+  renderActiveToolWorkspace(tool);
+  const deadline = Date.now() + 5 * 60_000;
+  while (Date.now() < deadline && state.faucetWatch?.token === token) {
+    await new Promise((r) => setTimeout(r, 8000));
+    const st = await browserRpc.fetchEvmWalletStats(addr, net);
+    if (st.ok && Number(st.balance) > before) {
+      state.faucetWatch = null;
+      state.toolStatsCache[tool.id] = { loading: false, addr, preset, ...st };
+      if (state.activeToolId === tool.id) renderActiveToolWorkspace(tool);
+      toast(`💧 Đã nhận ${(Number(st.balance) - before).toFixed(4)} ${preset.symbol}! Bấm "Chạy ngay" để farm.`);
+      return;
+    }
+  }
+  if (state.faucetWatch?.token === token) {
+    state.faucetWatch = null;
+    if (state.activeToolId === tool.id) renderActiveToolWorkspace(tool);
+    toast('Chưa thấy token về sau 5 phút — kiểm tra lại faucet rồi bấm ↻ Làm mới số liệu.');
+  }
 }
 
 function renderProposals() {
@@ -522,7 +560,11 @@ function renderActiveToolWorkspace(t) {
       <button type="button" class="btn ${onRightChain ? 'btn-secondary' : 'btn-primary'} btn-sm" data-add-preset-net="${esc(preset.key)}">
         ${onRightChain ? `✅ Đang ở ${esc(preset.name)}` : `🦊 Thêm / Chuyển sang ${esc(preset.name)}`}
       </button>
-      ${hint.faucet ? `<a class="btn btn-secondary btn-sm" href="${esc(hint.faucet)}" target="_blank" rel="noreferrer">💧 Mở Faucet miễn phí ↗</a>` : ''}
+      ${hint.faucet
+        ? (addr
+          ? `<button type="button" class="btn btn-primary btn-sm" data-faucet-assist="1" title="Copy địa chỉ ví, mở faucet ở tab mới, rồi tự theo dõi tới khi token về">💧 Xin gas 1-bấm (copy ví + mở Faucet)</button>`
+          : `<a class="btn btn-secondary btn-sm" href="${esc(hint.faucet)}" target="_blank" rel="noreferrer">💧 Mở Faucet miễn phí ↗</a>`)
+        : ''}
       <button type="button" class="btn btn-secondary btn-sm" data-step2-refresh="1">↻ Làm mới số liệu</button>
       ${expAddr ? `<a class="btn btn-secondary btn-sm" href="${esc(expAddr)}" target="_blank" rel="noreferrer">Xem ví trên Explorer ↗</a>` : ''}
     `;
@@ -535,16 +577,19 @@ function renderActiveToolWorkspace(t) {
       $('#step2Stats').innerHTML = '';
       $('#step2Msg').innerHTML = `<div class="muted">Đang đọc số liệu on-chain từ ${esc(preset.name)}…</div>`;
     } else if (cached && cached.ok && cached.addr === addr) {
-      const hasGas = Number(cached.balance) >= 0.0002;
+      const hasGas = Number(cached.balance) >= (hint.minGas ?? 0.0002);
       $('#stepCard2').classList.toggle('done', hasGas);
       $('#step2Stats').innerHTML = `
         <div class="step-stat"><b>${esc(cached.balance)} ${esc(cached.symbol)}</b><span>Số dư trên ${esc(preset.name)}</span></div>
         <div class="step-stat"><b>${cached.txCount}</b><span>Giao dịch đã gửi (tx)</span></div>
         <div class="step-stat"><b>${cached.latencyMs}ms</b><span>Độ trễ RPC</span></div>
       `;
-      $('#step2Msg').innerHTML = !hasGas && hint.faucet
-        ? `<div class="warn-box">⚠️ Số dư thấp — bấm <strong>💧 Mở Faucet miễn phí ↗</strong> dán địa chỉ ví ở Bước 1 để nhận ${esc(preset.symbol)} test, xong bấm <strong>↻ Làm mới số liệu</strong>.</div>`
-        : '';
+      const watching = state.faucetWatch && state.faucetWatch.toolId === t.id;
+      $('#step2Msg').innerHTML = watching
+        ? `<div class="warn-box">⏳ Đang chờ ${esc(preset.symbol)} từ faucet về ví… (tự kiểm tra mỗi 8 giây, tối đa 5 phút). Làm xong trên tab faucet là được, không cần quay lại bấm gì.${hint.faucetSteps ? `<br/>👉 ${esc(hint.faucetSteps)}` : ''}</div>`
+        : !hasGas && hint.faucet
+          ? `<div class="warn-box">⚠️ Số dư thấp — bấm <strong>💧 Xin gas 1-bấm</strong>: địa chỉ ví được copy sẵn, faucet mở ở tab mới, bạn chỉ cần dán + giải captcha, web tự nhận biết khi token về.${hint.faucetSteps ? `<br/>👉 ${esc(hint.faucetSteps)}` : ''}</div>`
+          : '';
     } else if (cached && !cached.ok && cached.addr === addr) {
       $('#stepCard2').classList.remove('done');
       $('#step2Stats').innerHTML = '';
@@ -1804,6 +1849,18 @@ function bindEvents() {
       } catch (err) {
         toast(err?.message || 'Không thể kết nối MetaMask.');
       }
+      return;
+    }
+
+    if (e.target.closest('[data-faucet-assist]')) {
+      const tool = (state.data.tools || []).find((x) => x.id === state.activeToolId);
+      const hint = getToolHint(tool);
+      const addr = activeWalletForTools();
+      if (!tool || !hint.faucet || !addr) return;
+      // Mở tab ngay trong cú bấm (tránh bị chặn popup), sau đó mới copy & theo dõi
+      window.open(hint.faucet, '_blank', 'noopener');
+      try { await navigator.clipboard.writeText(addr); toast('Đã copy địa chỉ ví — dán vào faucet là xong!'); } catch { toast(`Địa chỉ ví: ${addr}`); }
+      watchFaucetArrival(tool).catch(() => {});
       return;
     }
 
