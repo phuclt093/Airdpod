@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildPlan, selectTestnets, makeRng, ALLOWED_TESTNET_IDS, readFarmOptions, requestCircleDrip } from '../src/cloud-farm.mjs';
 import { isStale, programFreshness } from '../src/auto-discover.mjs';
+import { parseFaucetKeys, loadFaucetRegistry, autoClaimForChain, faucetsForChain } from '../src/faucets.mjs';
 import { loadFreeTestnetsConfig } from '../src/token-watcher.mjs';
 import { SEED_AIRDROPS } from '../src/store.mjs';
 
@@ -98,8 +99,41 @@ test('Circle Faucet API: gửi đúng request, báo rõ lỗi 403, không key th
   const none = await requestCircleDrip({ apiKey: '', address: '0xabc', blockchain: 'ARC-TESTNET', fetchImpl: async () => { throw new Error('không được gọi'); } });
   assert.equal(none.skipped, true);
 
+});
+
+test('Danh mục faucet: 1 secret FAUCET_KEYS cho mọi kèo, tự xin qua RPC/API, mọi faucet hợp lệ', async () => {
+  // Đọc key: JSON, dạng a=b, và tương thích CIRCLE_API_KEY cũ
+  assert.deepEqual(parseFaucetKeys({ FAUCET_KEYS: '{"Circle":"K1"}' }), { circle: 'K1' });
+  assert.deepEqual(parseFaucetKeys({ FAUCET_KEYS: 'circle=K2, alchemy=K3' }), { circle: 'K2', alchemy: 'K3' });
+  assert.deepEqual(parseFaucetKeys({ CIRCLE_API_KEY: 'OLD' }), { circle: 'OLD' });
+
+  const reg = await loadFaucetRegistry();
+  const ids = new Set();
+  for (const f of reg.faucets) {
+    assert.ok(!ids.has(f.id), `trùng id ${f.id}`); ids.add(f.id);
+    assert.ok(/^https:\/\//.test(f.url) && f.name && 'chainId' in f && f.cooldownHours > 0, `faucet ${f.id} thiếu thông tin`);
+    if (f.auto?.type === 'circle-api') assert.ok(reg.providers[f.auto.provider], `${f.id} dùng provider chưa khai báo`);
+    if (f.auto?.type === 'rpc-method') assert.ok(f.auto.rpcUrl && f.auto.method && f.captcha === false);
+  }
+  // Mọi mạng Cloud Farm chạy đều có ít nhất 1 faucet trong danh mục
   const cfg = await loadFreeTestnetsConfig();
-  assert.equal(cfg.testnets.find((t) => t.id === 'tn_arc_testnet').circleFaucet, 'ARC-TESTNET');
+  for (const t of selectTestnets(cfg.testnets)) assert.ok(faucetsForChain(reg, t.chainId).length > 0, `${t.id} chưa có faucet trong danh mục`);
+
+  // Tempo: tự xin qua RPC công khai, không cần key
+  let body;
+  const rpcFetch = async (url, init) => { body = JSON.parse(init.body); return { json: async () => ({ result: ['0xhash'] }) }; };
+  const tempo = await autoClaimForChain({ registry: reg, chainId: 42431, address: '0xME', keys: {}, fetchImpl: rpcFetch });
+  assert.equal(tempo.ok, true);
+  assert.deepEqual({ method: body.method, params: body.params }, { method: 'tempo_fundAddress', params: ['0xME'] });
+
+  // Arc: không có key → báo rõ, không gọi mạng; có key → gọi Circle API
+  const noKey = await autoClaimForChain({ registry: reg, chainId: 5042002, address: '0xME', keys: {}, fetchImpl: async () => { throw new Error('không được gọi'); } });
+  assert.equal(noKey.ok, false);
+  assert.match(noKey.message, /FAUCET_KEYS/);
+  let url;
+  const arc = await autoClaimForChain({ registry: reg, chainId: 5042002, address: '0xME', keys: { circle: 'K' }, fetchImpl: async (u) => { url = u; return { ok: true, status: 201 }; } });
+  assert.equal(arc.ok, true);
+  assert.equal(url, 'https://api.circle.com/v1/faucet/drips');
 });
 
 test('Cảnh báo dữ liệu cũ sau 30 ngày; kèo mẫu đều có ngày kiểm tra', () => {

@@ -8,6 +8,9 @@ import { ethers } from 'ethers';
 import { ROOT_DIR, loadEnvFile } from './store.mjs';
 import { loadFreeTestnetsConfig } from './token-watcher.mjs';
 import { sendNotification } from './notify.mjs';
+import { loadFaucetRegistry, parseFaucetKeys, autoClaimForChain, faucetsForChain } from './faucets.mjs';
+
+export { requestCircleDrip } from './faucets.mjs';
 
 export const FARM_STATUS_PATH = path.join(ROOT_DIR, 'public', 'data', 'farm-status.json');
 
@@ -61,7 +64,8 @@ export function readFarmOptions(env = process.env) {
     skipChance: num(env.FARM_SKIP_CHANCE, 0.12), // xác suất nghỉ 1 mạng trong ngày, cho giống người thật
     startDelayMaxMin: num(env.FARM_START_DELAY_MAX_MIN, 0), // trễ ngẫu nhiên đầu job (workflow đặt ~150 phút)
     fast: env.FARM_FAST === '1',
-    circleApiKey: String(env.CIRCLE_API_KEY || '').trim(), // tuỳ chọn: tự xin USDC/EURC cho Arc qua API chính thức
+    // Key provider faucet: 1 secret JSON FAUCET_KEYS='{"circle":"..."}' dùng cho mọi kèo (vẫn đọc CIRCLE_API_KEY cũ)
+    faucetKeys: parseFaucetKeys(env),
   };
 }
 
@@ -102,32 +106,6 @@ export function buildPlan(net, state = {}, opts = readFarmOptions(), rng = makeR
   return plan;
 }
 
-/**
- * Xin token testnet qua API faucet CHÍNH THỨC của Circle (không phải vượt captcha trang web).
- * Cần CIRCLE_API_KEY của tài khoản Circle Developer — Circle chỉ mở API này cho tài khoản đã nâng cấp mainnet.
- * Docs: https://developers.circle.com/api-reference/wallets/programmable-wallets/request-testnet-tokens
- */
-export async function requestCircleDrip({ apiKey, address, blockchain, usdc = true, eurc = true, fetchImpl = fetch }) {
-  if (!apiKey) return { ok: false, skipped: true, message: 'Chưa gắn CIRCLE_API_KEY' };
-  try {
-    const res = await fetchImpl('https://api.circle.com/v1/faucet/drips', {
-      method: 'POST',
-      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({ address, blockchain, usdc, eurc }),
-    });
-    if (res.ok) return { ok: true, message: `Đã xin USDC${eurc ? ' + EURC' : ''} qua Circle Faucet API` };
-    let detail = '';
-    try { detail = (await res.json())?.message || ''; } catch { /* bỏ qua */ }
-    const why = res.status === 401 ? 'API key sai/hết hạn'
-      : res.status === 403 ? 'tài khoản Circle chưa được mở quyền faucet API (cần nâng cấp mainnet)'
-        : res.status === 429 ? 'đã xin quá giới hạn, thử lại sau'
-          : `HTTP ${res.status}`;
-    return { ok: false, status: res.status, message: `Circle Faucet API từ chối: ${why}${detail ? ` (${detail})` : ''}` };
-  } catch (err) {
-    return { ok: false, message: `Không gọi được Circle Faucet API: ${err?.message || err}` };
-  }
-}
-
 const LABELS = {
   selfSend: 'Gửi cho chính mình',
   wrap: 'Wrap → WETH',
@@ -144,9 +122,9 @@ async function farmOneNetwork(net, wallet, opts, rng, row) {
   let bal = Number(ethers.formatUnits(await provider.getBalance(me), decimals));
   row.balance = Number(bal.toFixed(6));
   const minBal = num(net.minBalance, 0.0004);
-  // Mạng có faucet API chính thức (Arc → Circle): tự xin khi sắp hết gas, rồi chờ token về
-  if (bal < minBal && net.circleFaucet && opts.circleApiKey) {
-    const drip = await requestCircleDrip({ apiKey: opts.circleApiKey, address: me, blockchain: net.circleFaucet });
+  // Sắp hết gas → thử mọi faucet tự động của mạng này trong config/faucets.json (RPC công khai / API provider)
+  if (bal < minBal && opts.faucetRegistry) {
+    const drip = await autoClaimForChain({ registry: opts.faucetRegistry, chainId: net.chainId, address: me, keys: opts.faucetKeys || {} });
     row.faucet = drip.message;
     if (drip.ok) {
       for (let i = 0; i < 15 && bal < minBal; i++) {
@@ -158,7 +136,9 @@ async function farmOneNetwork(net, wallet, opts, rng, row) {
   }
   if (bal < minBal) {
     row.ok = true; row.lowBalance = true;
-    row.note = `Sắp hết gas (${row.balance} ${net.symbol}, cần ≥ ${minBal}) — xin faucet: ${net.faucetUrl}${row.faucet ? ` | ${row.faucet}` : ''}`;
+    const manual = faucetsForChain(opts.faucetRegistry, net.chainId).map((f) => f.url);
+    row.faucetUrls = manual.length ? manual : [net.faucetUrl].filter(Boolean);
+    row.note = `Sắp hết gas (${row.balance} ${net.symbol}, cần ≥ ${minBal}) — xin faucet: ${row.faucetUrls.join(' , ')}${row.faucet ? ` | ${row.faucet}` : ''}`;
     return;
   }
 
@@ -225,6 +205,9 @@ export async function runCloudTestnetFarm({
   rng = makeRng(),
 } = {}) {
   const cfg = await loadFreeTestnetsConfig();
+  if (!opts.faucetRegistry) {
+    try { opts = { ...opts, faucetRegistry: await loadFaucetRegistry() }; } catch { /* chưa có danh mục faucet */ }
+  }
   const testnets = rng.shuffle(selectTestnets(cfg.testnets || [], targetIds));
   const cleanKey = String(privateKey || '').trim();
   const isDry = dryRun || !cleanKey;
@@ -268,7 +251,7 @@ export async function runCloudTestnetFarm({
     walletMasked: walletAddress ? maskAddress(walletAddress) : 'Chưa gắn TESTNET_PRIVATE_KEY',
     totalTxs,
     networksChecked: results.length,
-    lowBalance: results.filter((r) => r.lowBalance).map((r) => ({ name: r.name, faucetUrl: (testnets.find((t) => t.id === r.id) || {}).faucetUrl })),
+    lowBalance: results.filter((r) => r.lowBalance).map((r) => ({ name: r.name, faucetUrl: r.faucetUrls?.[0] || (testnets.find((t) => t.id === r.id) || {}).faucetUrl })),
     results,
   };
 

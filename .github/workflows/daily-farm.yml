@@ -38,7 +38,9 @@ jobs:
       - name: Chạy Cloud Auto-Farm Testnet (Chỉ chạy trên Testnet đã xác minh — chặn Mainnet)
         env:
           TESTNET_PRIVATE_KEY: ${{ secrets.TESTNET_PRIVATE_KEY }}
-          # Tuỳ chọn: API key Circle Developer → tự xin USDC/EURC cho Arc khi sắp hết gas (API faucet chính thức)
+          # Tuỳ chọn, đặt 1 LẦN cho mọi kèo: key các provider faucet dạng JSON, vd {"circle":"..."}
+          # Danh mục faucet ở config/faucets.json — thêm kèo mới không cần thêm secret mới
+          FAUCET_KEYS: ${{ secrets.FAUCET_KEYS }}
           CIRCLE_API_KEY: ${{ secrets.CIRCLE_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

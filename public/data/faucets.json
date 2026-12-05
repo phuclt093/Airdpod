@@ -1,0 +1,135 @@
+{
+  "_huong_dan": "DANH MỤC FAUCET DÙNG CHUNG — thêm kèo mới chỉ cần thêm 1 mục vào 'faucets', KHÔNG phải sửa code hay thêm secret mới. Web (Faucet Hub + Tool Studio bước 2) và Cloud Farm đều đọc file này. chainId = mạng nhận token (null nếu không phải EVM). auto (tuỳ chọn) = cách tự xin qua kênh CHÍNH THỨC: 'rpc-method' (RPC công khai, không cần key) hoặc 'circle-api' (cần key của provider). Key nằm chung trong 1 secret duy nhất FAUCET_KEYS dạng JSON, ví dụ {\"circle\":\"...\"} — 1 key provider dùng được cho mọi mạng của provider đó. Không bao giờ thêm faucet phải vượt captcha.",
+  "providers": {
+    "circle": {
+      "name": "Circle Developer",
+      "signupUrl": "https://console.circle.com",
+      "docsUrl": "https://developers.circle.com/api-reference/wallets/programmable-wallets/request-testnet-tokens",
+      "note": "1 API key dùng cho mọi testnet Circle hỗ trợ (Arc, Sepolia, Base Sepolia...). Circle chỉ mở faucet API cho tài khoản đã nâng cấp mainnet."
+    }
+  },
+  "faucets": [
+    {
+      "id": "circle-arc",
+      "network": "tn_arc_testnet",
+      "chainId": 5042002,
+      "name": "Circle Faucet — Arc Testnet",
+      "url": "https://faucet.circle.com",
+      "token": "USDC + EURC",
+      "amount": "~10–20 USDC / lần",
+      "cooldownHours": 2,
+      "captcha": true,
+      "steps": "Ô Network chọn \"Arc Testnet\" → thẻ USDC → dán địa chỉ (đã copy sẵn) → Send. Đổi sang thẻ EURC xin thêm.",
+      "auto": { "type": "circle-api", "provider": "circle", "blockchain": "ARC-TESTNET", "usdc": true, "eurc": true }
+    },
+    {
+      "id": "tempo-rpc",
+      "network": "w_tempo",
+      "chainId": 42431,
+      "name": "Tempo Moderato — faucet RPC",
+      "url": "https://docs.tempo.xyz/docs/quickstart/faucet",
+      "token": "pathUSD, AlphaUSD, BetaUSD, ThetaUSD",
+      "amount": "theo cấu hình mạng",
+      "cooldownHours": 24,
+      "captcha": false,
+      "steps": "Không cần làm gì: bấm \"⚡ Nhận tự động\" (web gọi RPC tempo_fundAddress chính thức của Tempo).",
+      "auto": { "type": "rpc-method", "rpcUrl": "https://rpc.moderato.tempo.xyz", "method": "tempo_fundAddress", "params": ["{address}"] }
+    },
+    {
+      "id": "giwa-official",
+      "network": "tn_giwa_sepolia",
+      "chainId": 91342,
+      "name": "GIWA Faucet",
+      "url": "https://faucet.giwa.io",
+      "token": "ETH",
+      "amount": "0.005 ETH / lần",
+      "cooldownHours": 24,
+      "captcha": true,
+      "steps": "Dán địa chỉ (đã copy sẵn) → bấm nhận."
+    },
+    {
+      "id": "giwa-nodit",
+      "network": "tn_giwa_sepolia",
+      "chainId": 91342,
+      "name": "Nodit Faucet — GIWA Sepolia",
+      "url": "https://faucet.lambda256.io/giwa-sepolia",
+      "token": "ETH",
+      "amount": "0.01 ETH / lần",
+      "cooldownHours": 24,
+      "captcha": true,
+      "steps": "Dán địa chỉ (đã copy sẵn) → bấm nhận."
+    },
+    {
+      "id": "ink-official",
+      "network": "tn_ink_sepolia",
+      "chainId": 763373,
+      "name": "Ink Faucet",
+      "url": "https://inkonchain.com/faucet",
+      "token": "ETH",
+      "amount": "tuỳ ngày",
+      "cooldownHours": 24,
+      "captcha": true,
+      "steps": "Kết nối ví hoặc dán địa chỉ → nhận ETH Ink Sepolia."
+    },
+    {
+      "id": "superchain-op",
+      "network": "tn_ink_sepolia",
+      "chainId": 763373,
+      "name": "Superchain Faucet (Optimism)",
+      "url": "https://console.optimism.io/faucet",
+      "token": "ETH (Ink / Base / OP / Unichain Sepolia...)",
+      "amount": "tuỳ mức xác minh",
+      "cooldownHours": 24,
+      "captcha": true,
+      "steps": "Chọn mạng cần xin → dán địa chỉ → nhận. 1 trang xin được cho nhiều L2 Superchain."
+    },
+    {
+      "id": "alchemy-base",
+      "network": "tn_base_sepolia",
+      "chainId": 84532,
+      "name": "Alchemy Faucet — Base Sepolia",
+      "url": "https://www.alchemy.com/faucets/base-sepolia",
+      "token": "ETH",
+      "amount": "~0.1 ETH / ngày",
+      "cooldownHours": 24,
+      "captcha": true,
+      "steps": "Đăng nhập Alchemy → dán địa chỉ → nhận (có thể yêu cầu ví có chút ETH mainnet)."
+    },
+    {
+      "id": "google-sepolia",
+      "network": "tn_eth_sepolia",
+      "chainId": 11155111,
+      "name": "Google Cloud Web3 Faucet — Sepolia",
+      "url": "https://cloud.google.com/application/web3/faucet/ethereum/sepolia",
+      "token": "ETH",
+      "amount": "0.05 ETH / ngày",
+      "cooldownHours": 24,
+      "captcha": true,
+      "steps": "Đăng nhập Google → dán địa chỉ → nhận. Dùng ETH Sepolia để bridge sang GIWA."
+    },
+    {
+      "id": "flop-faucet",
+      "network": "w_flop",
+      "chainId": null,
+      "name": "FLOP Testnet Faucet",
+      "url": "https://faucet.flop.network",
+      "token": "FLOP test",
+      "amount": "10 FLOP / ví / 24h",
+      "cooldownHours": 24,
+      "captcha": false,
+      "steps": "Mở faucet.flop.network/chain kiểm tra đúng genesis testnet trước → dán địa chỉ ví SubWallet (không phải ví EVM)."
+    },
+    {
+      "id": "dac-faucet",
+      "network": "w_dac",
+      "chainId": null,
+      "name": "DAC Testnet Faucet",
+      "url": "https://faucet.dachain.tech",
+      "token": "DACC",
+      "amount": "1 DACC / 8 giờ",
+      "cooldownHours": 8,
+      "captcha": true,
+      "steps": "Dán địa chỉ → nhận DACC → đốt lấy điểm QE."
+    }
+  ]
+}

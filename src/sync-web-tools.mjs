@@ -58,6 +58,14 @@ export async function syncWebTools({ toolsDir = TOOLS_DIR, outDir = PUBLIC_TOOLS
     tools: manifestItems,
   };
   await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2), 'utf8');
+
+  // Danh mục faucet dùng chung (không chứa key) → web đọc để dựng Faucet Hub & nút xin gas ở Tool Studio
+  try {
+    const reg = await fs.readFile(path.join(ROOT_DIR, 'config', 'faucets.json'), 'utf8');
+    await fs.writeFile(path.join(path.dirname(manifestPath), 'faucets.json'), reg, 'utf8');
+  } catch {
+    // chưa có config/faucets.json
+  }
   return manifest;
 }
 

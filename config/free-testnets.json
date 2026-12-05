@@ -27,8 +27,7 @@
       ],
       "verifiedAt": "2026-12-05",
       "note": "L1 của Circle, gas trả bằng USDC (faucet.circle.com, không cần tài khoản). Chưa có airdrop/points chính thức cho testnet; thông tin về token ARC đang mâu thuẫn giữa các nguồn. Trang nào bảo 'ví testnet của bạn đủ điều kiện' là lừa đảo.",
-      "startedAt": "2025-10-28",
-      "circleFaucet": "ARC-TESTNET"
+      "startedAt": "2025-10-28"
     },
     {
       "id": "tn_giwa_sepolia",

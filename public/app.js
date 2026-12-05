@@ -138,8 +138,46 @@ function computeLocalStreak(completions) {
   return streak;
 }
 
+// ---- DANH MỤC FAUCET DÙNG CHUNG (config/faucets.json → public/data/faucets.json) ----
+const LS_FAUCET_CLAIMS = 'airdpod_faucet_claims_v1';
+async function loadFaucetRegistry() {
+  try {
+    const r = await fetch(`./data/faucets.json?t=${Date.now()}`);
+    if (r.ok) state.faucetRegistry = await r.json();
+  } catch {
+    // giữ danh mục cũ
+  }
+}
+const faucetList = () => state.faucetRegistry?.faucets || [];
+const faucetsForChainId = (chainId) => faucetList().filter((f) => f.chainId !== null && Number(f.chainId) === Number(chainId));
+function faucetClaims() {
+  try { return JSON.parse(localStorage.getItem(LS_FAUCET_CLAIMS) || '{}'); } catch { return {}; }
+}
+function markFaucetClaimed(id) {
+  const all = faucetClaims();
+  all[id] = new Date().toISOString();
+  localStorage.setItem(LS_FAUCET_CLAIMS, JSON.stringify(all));
+}
+/** Còn bao lâu nữa mới xin lại được (ms, 0 = xin được ngay) — tính theo lần bấm gần nhất trên máy này */
+function faucetCooldownLeft(f) {
+  const last = Date.parse(faucetClaims()[f.id] || '');
+  if (!Number.isFinite(last)) return 0;
+  return Math.max(0, last + (Number(f.cooldownHours) || 24) * 3600_000 - Date.now());
+}
+const fmtLeft = (ms) => { const m = Math.ceil(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)}g${String(m % 60).padStart(2, '0')}p` : `${m}p`; };
+
+function faucetButton(f, { small = true, short = false } = {}) {
+  const left = faucetCooldownLeft(f);
+  const cls = `btn ${left ? 'btn-secondary' : 'btn-primary'}${small ? ' btn-sm' : ''}`;
+  const label = f.auto?.type === 'rpc-method'
+    ? (short ? '⚡ Nhận tự động' : `⚡ ${f.name}: nhận tự động`)
+    : (short ? '💧 Xin 1-bấm' : `💧 ${f.name}`);
+  return `<button type="button" class="${cls}" data-faucet-assist="${esc(f.id)}" title="${esc(f.steps || '')}">${esc(label)}${left ? ` · ⏳ ${fmtLeft(left)}` : ''}</button>`;
+}
+
 // ---- BOOT / REFRESH ----
 async function refreshState() {
+  if (!state.faucetRegistry) await loadFaucetRegistry();
   if (state.mode === 'pages') {
     state.data.streak = computeLocalStreak(state.data.completions || {});
     renderAll();
@@ -368,31 +406,31 @@ async function refreshActiveToolStats() {
 }
 
 // Sau khi mở faucet: tự kiểm tra số dư mỗi 8 giây (tối đa 5 phút) cho tới khi token về
-async function watchFaucetArrival(tool) {
-  const hint = getToolHint(tool);
-  const preset = CHAIN_PRESETS.find((c) => c.key === hint.presetKey);
+async function watchFaucetArrival({ chainId, toolId }) {
+  const preset = CHAIN_PRESETS.find((c) => Number(c.chainId) === Number(chainId));
   const addr = activeWalletForTools();
   if (!preset || !addr) return;
+  const tool = (state.data.tools || []).find((x) => x.id === toolId) || { id: toolId };
   const net = { id: preset.key, name: preset.name, symbol: preset.symbol, rpcUrl: preset.rpcUrl, explorerUrl: preset.explorerUrl };
   const before = Number((await browserRpc.fetchEvmWalletStats(addr, net)).balance || 0);
   const token = Symbol('watch');
   state.faucetWatch = { toolId: tool.id, token };
-  renderActiveToolWorkspace(tool);
+  if (state.activeToolId === tool.id && tool.name) renderActiveToolWorkspace(tool);
   const deadline = Date.now() + 5 * 60_000;
   while (Date.now() < deadline && state.faucetWatch?.token === token) {
     await new Promise((r) => setTimeout(r, 8000));
     const st = await browserRpc.fetchEvmWalletStats(addr, net);
     if (st.ok && Number(st.balance) > before) {
       state.faucetWatch = null;
-      state.toolStatsCache[tool.id] = { loading: false, addr, preset, ...st };
-      if (state.activeToolId === tool.id) renderActiveToolWorkspace(tool);
+      if (tool.name) state.toolStatsCache[tool.id] = { loading: false, addr, preset, ...st };
+      if (state.activeToolId === tool.id && tool.name) renderActiveToolWorkspace(tool);
       toast(`💧 Đã nhận ${(Number(st.balance) - before).toFixed(4)} ${preset.symbol}! Bấm "Chạy ngay" để farm.`);
       return;
     }
   }
   if (state.faucetWatch?.token === token) {
     state.faucetWatch = null;
-    if (state.activeToolId === tool.id) renderActiveToolWorkspace(tool);
+    if (state.activeToolId === tool.id && tool.name) renderActiveToolWorkspace(tool);
     toast('Chưa thấy token về sau 5 phút — kiểm tra lại faucet rồi bấm ↻ Làm mới số liệu.');
   }
 }
@@ -556,14 +594,19 @@ function renderActiveToolWorkspace(t) {
     $('#stepCard2').classList.remove('hidden');
     const expAddr = addr && preset.explorerUrl ? `${preset.explorerUrl.replace(/\/+$/, '')}/address/${addr}` : '';
     const onRightChain = state.mm.connected && Number(state.mm.chainId) === Number(preset.chainId);
+    // Faucet lấy từ danh mục chung theo chainId (thêm kèo mới chỉ cần sửa config/faucets.json)
+    const chainFaucets = faucetsForChainId(preset.chainId).length
+      ? faucetsForChainId(preset.chainId)
+      : hint.faucet ? [{ id: `legacy-${t.id}`, name: 'Faucet', url: hint.faucet, steps: hint.faucetSteps || '', cooldownHours: 24 }] : [];
+    const faucetSteps = chainFaucets.map((f) => (f.steps ? `<br/>👉 <b>${esc(f.name)}</b>: ${esc(f.steps)}` : '')).join('');
     $('#step2Actions').innerHTML = `
       <button type="button" class="btn ${onRightChain ? 'btn-secondary' : 'btn-primary'} btn-sm" data-add-preset-net="${esc(preset.key)}">
         ${onRightChain ? `✅ Đang ở ${esc(preset.name)}` : `🦊 Thêm / Chuyển sang ${esc(preset.name)}`}
       </button>
-      ${hint.faucet
+      ${chainFaucets.length
         ? (addr
-          ? `<button type="button" class="btn btn-primary btn-sm" data-faucet-assist="1" title="Copy địa chỉ ví, mở faucet ở tab mới, rồi tự theo dõi tới khi token về">💧 Xin gas 1-bấm (copy ví + mở Faucet)</button>`
-          : `<a class="btn btn-secondary btn-sm" href="${esc(hint.faucet)}" target="_blank" rel="noreferrer">💧 Mở Faucet miễn phí ↗</a>`)
+          ? chainFaucets.map((f) => faucetButton(f)).join('')
+          : chainFaucets.map((f) => `<a class="btn btn-secondary btn-sm" href="${esc(f.url)}" target="_blank" rel="noreferrer">💧 ${esc(f.name)} ↗</a>`).join(''))
         : ''}
       <button type="button" class="btn btn-secondary btn-sm" data-step2-refresh="1">↻ Làm mới số liệu</button>
       ${expAddr ? `<a class="btn btn-secondary btn-sm" href="${esc(expAddr)}" target="_blank" rel="noreferrer">Xem ví trên Explorer ↗</a>` : ''}
@@ -586,9 +629,9 @@ function renderActiveToolWorkspace(t) {
       `;
       const watching = state.faucetWatch && state.faucetWatch.toolId === t.id;
       $('#step2Msg').innerHTML = watching
-        ? `<div class="warn-box">⏳ Đang chờ ${esc(preset.symbol)} từ faucet về ví… (tự kiểm tra mỗi 8 giây, tối đa 5 phút). Làm xong trên tab faucet là được, không cần quay lại bấm gì.${hint.faucetSteps ? `<br/>👉 ${esc(hint.faucetSteps)}` : ''}</div>`
-        : !hasGas && hint.faucet
-          ? `<div class="warn-box">⚠️ Số dư thấp — bấm <strong>💧 Xin gas 1-bấm</strong>: địa chỉ ví được copy sẵn, faucet mở ở tab mới, bạn chỉ cần dán + giải captcha, web tự nhận biết khi token về.${hint.faucetSteps ? `<br/>👉 ${esc(hint.faucetSteps)}` : ''}</div>`
+        ? `<div class="warn-box">⏳ Đang chờ ${esc(preset.symbol)} từ faucet về ví… (tự kiểm tra mỗi 8 giây, tối đa 5 phút). Làm xong trên tab faucet là được, không cần quay lại bấm gì.${faucetSteps}</div>`
+        : !hasGas && chainFaucets.length
+          ? `<div class="warn-box">⚠️ Số dư thấp — bấm nút <strong>💧 faucet</strong> ở trên: địa chỉ ví được copy sẵn, faucet mở ở tab mới, bạn chỉ cần dán + giải captcha, web tự nhận biết khi token về.${faucetSteps}</div>`
           : '';
     } else if (cached && !cached.ok && cached.addr === addr) {
       $('#stepCard2').classList.remove('done');
@@ -774,6 +817,45 @@ function renderRadar() {
 }
 
 function renderFaucets() {
+  const reg = faucetList();
+  if (reg.length) {
+    const addr = activeWalletForTools();
+    const netName = (f) =>
+      (state.radarFeed?.items || []).find((i) => i.id === `rad_${f.network}`)?.name
+      || CHAIN_PRESETS.find((c) => Number(c.chainId) === Number(f.chainId))?.name
+      || f.network;
+    const sorted = reg.slice().sort((a, b) => faucetCooldownLeft(a) - faucetCooldownLeft(b) || netName(a).localeCompare(netName(b)));
+    const ready = reg.filter((f) => !faucetCooldownLeft(f)).length;
+    $('#faucetsGrid').innerHTML = `
+      <div class="muted" style="grid-column:1/-1">
+        ${addr ? `Ví nhận: <code>${esc(addr)}</code> · ` : '⚠️ Kết nối MetaMask để nút faucet tự copy địa chỉ & tự theo dõi tiền về · '}
+        <b>${ready}/${reg.length}</b> faucet đang xin được. Đếm ngược tính từ lần bấm gần nhất trên máy này.
+      </div>
+      ${sorted.map((f) => {
+        const left = faucetCooldownLeft(f);
+        return `
+        <div class="radar-card">
+          <div class="row between gap-8">
+            <strong>${esc(f.name)}</strong>
+            <span class="badge ${left ? '' : 'badge-ok'}">${left ? `⏳ Xin lại sau ${fmtLeft(left)}` : '✅ Xin được'}</span>
+          </div>
+          <div class="row gap-8 wrap">
+            <span class="badge badge-primary">${esc(netName(f))}</span>
+            ${f.amount ? `<span class="badge">${esc(f.amount)}</span>` : ''}
+            <span class="badge">⏱ ${esc(String(f.cooldownHours))}h/lần</span>
+            ${f.auto?.type === 'rpc-method' ? '<span class="badge badge-ok">⚡ Tự động, không captcha</span>'
+              : f.auto ? '<span class="badge badge-warn">🤖 Cloud tự xin (cần key)</span>'
+                : f.captcha ? '<span class="badge">🧩 Có captcha – xin tay</span>' : ''}
+          </div>
+          ${f.steps ? `<p class="muted">${esc(f.steps)}</p>` : ''}
+          <div class="card-foot wrap">
+            <a href="${esc(f.url)}" target="_blank" rel="noreferrer">Mở trang ↗</a>
+            ${faucetButton(f, { short: true })}
+          </div>
+        </div>`;
+      }).join('')}`;
+    return;
+  }
   const faucets = state.data.faucets || state.radarFeed?.faucets || [];
   $('#faucetsGrid').innerHTML = faucets
     .map(
@@ -1852,15 +1934,41 @@ function bindEvents() {
       return;
     }
 
-    if (e.target.closest('[data-faucet-assist]')) {
+    const faucetId = e.target.closest('[data-faucet-assist]')?.dataset.faucetAssist;
+    if (faucetId) {
       const tool = (state.data.tools || []).find((x) => x.id === state.activeToolId);
-      const hint = getToolHint(tool);
+      const legacyHint = getToolHint(tool);
+      const f = faucetList().find((x) => x.id === faucetId)
+        || (legacyHint.faucet ? { id: faucetId, name: 'Faucet', url: legacyHint.faucet, chainId: CHAIN_PRESETS.find((c) => c.key === legacyHint.presetKey)?.chainId ?? null } : null);
+      if (!f) return;
       const addr = activeWalletForTools();
-      if (!tool || !hint.faucet || !addr) return;
-      // Mở tab ngay trong cú bấm (tránh bị chặn popup), sau đó mới copy & theo dõi
-      window.open(hint.faucet, '_blank', 'noopener');
-      try { await navigator.clipboard.writeText(addr); toast('Đã copy địa chỉ ví — dán vào faucet là xong!'); } catch { toast(`Địa chỉ ví: ${addr}`); }
-      watchFaucetArrival(tool).catch(() => {});
+      if (f.auto?.type === 'rpc-method') {
+        // Faucet có RPC công khai (vd Tempo): gọi thẳng, không cần mở trang hay giải captcha
+        if (!addr) { toast('Kết nối ví MetaMask trước đã.'); return; }
+        try {
+          const res = await fetch(f.auto.rpcUrl, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: f.auto.method, params: (f.auto.params || ['{address}']).map((p) => (p === '{address}' ? addr : p)) }),
+          });
+          const j = await res.json();
+          if (j.error) throw new Error(j.error.message || `RPC ${j.error.code}`);
+          markFaucetClaimed(f.id);
+          toast(`⚡ ${f.name}: đã gửi yêu cầu nhận ${f.token || 'token'} về ví!`);
+        } catch (err) {
+          toast(`${f.name} lỗi: ${err?.message || err}`);
+        }
+        renderAll();
+        return;
+      }
+      // Faucet web (có captcha): mở tab NGAY trong cú bấm (tránh bị chặn popup), copy địa chỉ, rồi tự theo dõi số dư
+      window.open(f.url, '_blank', 'noopener');
+      markFaucetClaimed(f.id);
+      if (addr) {
+        try { await navigator.clipboard.writeText(addr); toast(`Đã copy địa chỉ ví — dán vào ${f.name} là xong!`); } catch { toast(`Địa chỉ ví: ${addr}`); }
+        if (f.chainId) watchFaucetArrival({ chainId: f.chainId, toolId: tool?.id || '' }).catch(() => {});
+      }
+      renderAll();
       return;
     }
 
