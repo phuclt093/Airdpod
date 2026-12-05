@@ -1,69 +1,88 @@
 {
-  "ranAt": "2026-12-05T09:40:40.973Z",
-  "mode": "dry-run",
-  "walletMasked": "Chưa gắn TESTNET_PRIVATE_KEY",
+  "ranAt": "2026-12-05T13:47:00.192Z",
+  "mode": "live",
+  "walletMasked": "0x4204…F608",
   "totalTxs": 0,
-  "networksChecked": 6,
-  "results": [
+  "networksChecked": 4,
+  "lowBalance": [
     {
-      "id": "tn_ink_sepolia",
-      "name": "Ink Sepolia Testnet",
-      "chainId": 763373,
-      "mode": "dry-run",
-      "ok": true,
-      "balanceEth": null,
-      "txs": [],
-      "note": "Dry-Run OK (Block #67460342) — chưa gắn TESTNET_PRIVATE_KEY trong GitHub Secrets"
+      "name": "Base Sepolia Testnet",
+      "faucetUrl": "https://www.alchemy.com/faucets/base-sepolia"
     },
+    {
+      "name": "Arc Testnet (Circle)",
+      "faucetUrl": "https://faucet.circle.com"
+    },
+    {
+      "name": "Ink Sepolia Testnet",
+      "faucetUrl": "https://inkonchain.com/faucet"
+    }
+  ],
+  "results": [
     {
       "id": "tn_base_sepolia",
       "name": "Base Sepolia Testnet",
       "chainId": 84532,
-      "mode": "dry-run",
+      "mode": "live",
       "ok": true,
-      "balanceEth": null,
+      "balance": 0,
+      "symbol": "ETH",
+      "plan": [],
       "txs": [],
-      "note": "Dry-Run OK (Block #67708853) — chưa gắn TESTNET_PRIVATE_KEY trong GitHub Secrets"
+      "note": "Sắp hết gas (0 ETH, cần ≥ 0.0004) — xin faucet: https://www.alchemy.com/faucets/base-sepolia | Mạng này không có faucet tự động",
+      "faucet": "Mạng này không có faucet tự động",
+      "lowBalance": true,
+      "faucetUrls": [
+        "https://www.alchemy.com/faucets/base-sepolia"
+      ]
     },
     {
-      "id": "tn_unichain_sepolia",
-      "name": "Unichain Sepolia Testnet",
-      "chainId": 1301,
-      "mode": "dry-run",
+      "id": "tn_arc_testnet",
+      "name": "Arc Testnet (Circle)",
+      "chainId": 5042002,
+      "mode": "live",
       "ok": true,
-      "balanceEth": null,
+      "balance": 0,
+      "symbol": "USDC",
+      "plan": [],
       "txs": [],
-      "note": "Dry-Run OK (Block #69611210) — chưa gắn TESTNET_PRIVATE_KEY trong GitHub Secrets"
+      "note": "Sắp hết gas (0 USDC, cần ≥ 1) — xin faucet: https://faucet.circle.com | Chưa có key Circle trong FAUCET_KEYS",
+      "faucet": "Chưa có key Circle trong FAUCET_KEYS",
+      "lowBalance": true,
+      "faucetUrls": [
+        "https://faucet.circle.com"
+      ]
     },
     {
-      "id": "tn_op_sepolia",
-      "name": "OP Sepolia Testnet",
-      "chainId": 11155420,
-      "mode": "dry-run",
+      "id": "tn_giwa_sepolia",
+      "name": "GIWA Sepolia (Upbit)",
+      "chainId": 91342,
+      "mode": "live",
       "ok": true,
-      "balanceEth": null,
+      "balance": null,
+      "symbol": "ETH",
+      "plan": [],
       "txs": [],
-      "note": "Dry-Run OK (Block #52330550) — chưa gắn TESTNET_PRIVATE_KEY trong GitHub Secrets"
+      "note": "Hôm nay nghỉ mạng này (ngẫu nhiên, cho giống người thật)",
+      "skipped": true
     },
     {
-      "id": "tn_arb_sepolia",
-      "name": "Arbitrum Sepolia Testnet",
-      "chainId": 421614,
-      "mode": "dry-run",
+      "id": "tn_ink_sepolia",
+      "name": "Ink Sepolia Testnet",
+      "chainId": 763373,
+      "mode": "live",
       "ok": true,
-      "balanceEth": null,
+      "balance": 0,
+      "symbol": "ETH",
+      "plan": [],
       "txs": [],
-      "note": "Dry-Run OK (Block #335186645) — chưa gắn TESTNET_PRIVATE_KEY trong GitHub Secrets"
-    },
-    {
-      "id": "tn_eth_sepolia",
-      "name": "Ethereum Sepolia Testnet",
-      "chainId": 11155111,
-      "mode": "dry-run",
-      "ok": true,
-      "balanceEth": null,
-      "txs": [],
-      "note": "Dry-Run OK (Block #12275194) — chưa gắn TESTNET_PRIVATE_KEY trong GitHub Secrets"
+      "note": "Sắp hết gas (0 ETH, cần ≥ 0.0004) — xin faucet: https://inkonchain.com/faucet , https://console.optimism.io/faucet | Mạng này không có faucet tự động",
+      "faucet": "Mạng này không có faucet tự động",
+      "lowBalance": true,
+      "faucetUrls": [
+        "https://inkonchain.com/faucet",
+        "https://console.optimism.io/faucet"
+      ]
     }
   ]
 }
