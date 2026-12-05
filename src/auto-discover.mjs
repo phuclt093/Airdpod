@@ -49,6 +49,23 @@ export function isStale(verifiedAt, nowMs = Date.now(), days = 30) {
   return nowMs - t > days * 86400 * 1000;
 }
 
+/**
+ * Độ mới của kèo theo ngày chương trình/testnet bắt đầu (startedAt).
+ * Kèo vừa mở được cộng điểm, kèo đã chạy > 1 năm bị trừ mạnh (người vào trước đã farm quá lâu).
+ */
+export function programFreshness(startedAt, nowMs = Date.now()) {
+  const t = Date.parse(startedAt || '');
+  if (!Number.isFinite(t)) return { ageDays: null, delta: -10, tag: '❔ Chưa rõ ngày mở', bucket: 'unknown' };
+  const ageDays = Math.max(0, Math.floor((nowMs - t) / 86400000));
+  if (ageDays <= 30) return { ageDays, delta: 12, tag: `🆕 Mới mở ${ageDays} ngày`, bucket: 'new' };
+  if (ageDays <= 90) return { ageDays, delta: 6, tag: `🌱 Còn sớm (${ageDays} ngày)`, bucket: 'early' };
+  if (ageDays <= 180) return { ageDays, delta: 0, tag: `⏳ Đã chạy ${Math.round(ageDays / 30)} tháng`, bucket: 'mid' };
+  if (ageDays <= 365) return { ageDays, delta: -15, tag: `🐢 Đã chạy ${Math.round(ageDays / 30)} tháng`, bucket: 'old' };
+  return { ageDays, delta: -25, tag: `🧓 Đã chạy ${(ageDays / 365).toFixed(1)} năm`, bucket: 'old' };
+}
+
+const tierOf = (s) => (s >= 75 ? 'S' : s >= 60 ? 'A' : 'B');
+
 function freshnessTag(verifiedAt, nowMs) {
   return isStale(verifiedAt, nowMs)
     ? `⚠️ Dữ liệu cũ (kiểm tra ${verifiedAt || 'chưa rõ'}) — xác minh lại`
@@ -153,7 +170,7 @@ export async function runAutoDiscovery({ writeToFile = true, maxItems = 60 } = {
   try {
     const freeCfg = await loadFreeTestnetsConfig();
     for (const tn of freeCfg.testnets || []) {
-      if (tn.tgeHint === 'published') continue; // Đã ra token rồi -> không đưa vào Radar săn airdrop!
+      if (tn.tgeHint === 'published' || tn.tgeHint === 'dead') continue; // Đã ra token / chain đã chết -> không đưa vào Radar
       let rpcLive = false;
       try {
         const res = await fetch(tn.rpcUrl, {
@@ -169,9 +186,11 @@ export async function runAutoDiscovery({ writeToFile = true, maxItems = 60 } = {
       const isConfirmed = tn.tgeHint === 'confirmed';
       const stale = isStale(tn.verifiedAt, nowMs);
       // Testnet bị tắt cloudFarm = giá trị farm thấp (airdrop xét mainnet) → hạ hạng
-      let score = tn.cloudFarm === false ? 62 : isConfirmed ? 90 : 86;
+      const fresh = programFreshness(tn.startedAt, nowMs);
+      let score = (tn.cloudFarm === false ? 62 : isConfirmed ? 84 : 80) + fresh.delta;
       if (stale) score -= 15;
-      const tier = score >= 75 ? 'S' : score >= 60 ? 'A' : 'B';
+      score = Math.max(10, Math.min(99, score));
+      const tier = tierOf(score);
       candidates.push({
         id: `rad_${tn.id}`,
         slug: tn.id,
@@ -182,9 +201,11 @@ export async function runAutoDiscovery({ writeToFile = true, maxItems = 60 } = {
         change7d: null,
         raisedMillions: 0,
         round: '',
-        ageDays: 30,
-        announcedDate: tn.announcedDate || '',
-        listedAt: tn.announcedDate || '',
+        ageDays: fresh.ageDays ?? 999,
+        startedAt: tn.startedAt || '',
+        freshness: fresh.bucket,
+        announcedDate: tn.startedAt || tn.announcedDate || '',
+        listedAt: tn.startedAt || tn.announcedDate || '',
         url: tn.appUrl || tn.faucetUrl,
         faucetUrl: tn.faucetUrl || '',
         twitter: '',
@@ -199,6 +220,7 @@ export async function runAutoDiscovery({ writeToFile = true, maxItems = 60 } = {
         verifiedAt: tn.verifiedAt || '',
         stale,
         tags: [
+          fresh.tag,
           '🆓 Free 0$ Testnet',
           tn.cloudFarm === false ? '💤 Giá trị farm thấp' : '🚜 Hỗ trợ Auto-Farm',
           isConfirmed ? `🟡 Xác nhận Token ($${tn.expectedSymbol})` : '🪙 Chưa ra Token',
@@ -217,8 +239,10 @@ export async function runAutoDiscovery({ writeToFile = true, maxItems = 60 } = {
     for (const w of freeCfg.watchOnly || []) {
       const stale = isStale(w.verifiedAt, nowMs);
       const unverified = w.status === 'unverified';
-      let score = unverified ? 55 : 88;
+      const fresh = programFreshness(w.startedAt, nowMs);
+      let score = (unverified ? 58 : 82) + fresh.delta;
       if (stale) score -= 15;
+      score = Math.max(10, Math.min(99, score));
       candidates.push({
         id: `rad_${w.id}`,
         slug: w.id,
@@ -229,9 +253,11 @@ export async function runAutoDiscovery({ writeToFile = true, maxItems = 60 } = {
         change7d: null,
         raisedMillions: 0,
         round: '',
-        ageDays: 0,
-        announcedDate: w.verifiedAt || '',
-        listedAt: w.verifiedAt || '',
+        ageDays: fresh.ageDays ?? 999,
+        startedAt: w.startedAt || '',
+        freshness: fresh.bucket,
+        announcedDate: w.startedAt || '',
+        listedAt: w.startedAt || '',
         url: w.appUrl || w.docsUrl || '',
         faucetUrl: w.faucetUrl || '',
         twitter: '',
@@ -242,8 +268,9 @@ export async function runAutoDiscovery({ writeToFile = true, maxItems = 60 } = {
         stale,
         suggestedToolKind: 'checker',
         score,
-        tier: score >= 75 ? 'S' : score >= 60 ? 'A' : 'B',
+        tier: tierOf(score),
         tags: [
+          fresh.tag,
           unverified ? '❓ Chưa xác minh nguồn chính thức' : '🔥 Đang chạy',
           '✋ Làm tay (chưa có tool)',
           freshnessTag(w.verifiedAt, nowMs),
@@ -326,12 +353,15 @@ export async function runAutoDiscovery({ writeToFile = true, maxItems = 60 } = {
 
   candidates.sort((a, b) => b.score - a.score || b.tvl - a.tvl);
 
+  // Kèo tuyển chọn (testnet free + kèo đang chạy) luôn hiện đủ; giới hạn maxItems chỉ áp cho kèo quét tự động từ DeFiLlama
+  const curated = candidates.filter((c) => c.source === 'free-testnet' || c.source === 'watch');
+  const scanned = candidates.filter((c) => c.source !== 'free-testnet' && c.source !== 'watch');
   const feed = {
     generatedAt: new Date(nowMs).toISOString(),
     totalCandidates: candidates.length,
     sources: sourcesStatus,
     faucets: FREE_FAUCETS,
-    items: candidates.slice(0, maxItems),
+    items: [...curated, ...scanned.slice(0, Math.max(0, maxItems - curated.length))].sort((a, b) => b.score - a.score || b.tvl - a.tvl),
   };
 
   if (writeToFile) {

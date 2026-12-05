@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-05T09:53:36.082Z",
-  "total": 9,
-  "webRunnable": 8,
+  "generatedAt": "2026-12-05T11:04:35.306Z",
+  "total": 10,
+  "webRunnable": 9,
   "tools": [
     {
       "id": "metamask-network-setup",
@@ -19,6 +19,41 @@
       ],
       "web": true,
       "updatedAt": "2026-12-05T09:45:13.503Z"
+    },
+    {
+      "id": "arc-testnet-farm",
+      "file": "arc-testnet-farm.mjs",
+      "name": "🚜 Arc Testnet (Circle) — Auto Farm On-chain (MetaMask)",
+      "category": "Auto-Farm",
+      "description": "Tự thêm/chuyển MetaMask sang Arc Testnet (gas bằng USDC, Free 0$), rồi làm 2–4 giao dịch ngẫu nhiên: gửi USDC cho chính mình, chuyển USDC/EURC, approve, thỉnh thoảng deploy contract nhỏ. Cloud Cron hằng ngày đã có sẵn trong workflow Cloud Auto-Farm.",
+      "params": [
+        {
+          "key": "minActions",
+          "label": "Số giao dịch tối thiểu mỗi lần chạy",
+          "type": "number",
+          "default": 2
+        },
+        {
+          "key": "maxActions",
+          "label": "Số giao dịch tối đa mỗi lần chạy",
+          "type": "number",
+          "default": 4
+        },
+        {
+          "key": "maxDelaySec",
+          "label": "Nghỉ ngẫu nhiên tối đa giữa 2 giao dịch (giây)",
+          "type": "number",
+          "default": 20
+        },
+        {
+          "key": "allowDeploy",
+          "label": "Cho phép thỉnh thoảng deploy contract nhỏ (~20% số lần)",
+          "type": "boolean",
+          "default": true
+        }
+      ],
+      "web": true,
+      "updatedAt": "2026-12-05T11:03:49.345Z"
     },
     {
       "id": "base-sepolia-farm",

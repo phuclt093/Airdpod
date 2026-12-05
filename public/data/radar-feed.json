@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-05T09:53:36.847Z",
-  "totalCandidates": 461,
+  "generatedAt": "2026-12-05T11:45:44.573Z",
+  "totalCandidates": 470,
   "sources": [
     {
       "name": "DeFiLlama Protocols (Tokenless dApps)",
@@ -53,147 +53,111 @@
   ],
   "items": [
     {
-      "id": "rad_tn_ink_sepolia",
-      "slug": "tn_ink_sepolia",
-      "name": "Ink Sepolia Testnet",
-      "category": "Testnet Free 0$",
-      "chains": [
-        "Ink Sepolia"
-      ],
+      "id": "rad_w_flop",
+      "slug": "w_flop",
+      "name": "FLOP Network (Flop Labs)",
+      "category": "Testnet AI/GPU (không phải EVM)",
+      "chains": [],
       "tvl": 0,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 30,
-      "announcedDate": "2024-10-24",
-      "listedAt": "2024-10-24",
-      "url": "https://inkonchain.com/",
-      "faucetUrl": "https://inkonchain.com/faucet",
+      "ageDays": 11,
+      "startedAt": "2026-11-24",
+      "freshness": "new",
+      "announcedDate": "2026-11-24",
+      "listedAt": "2026-11-24",
+      "url": "https://flop.finance/testnet/",
+      "faucetUrl": "https://faucet.flop.network",
       "twitter": "",
-      "description": "Mạng Testnet của Ink (Kraken L2 — Ink Foundation đã xác nhận phát hành token $INK). Miễn phí 0$, hỗ trợ Auto Farm Wrap/Unwrap WETH hằng ngày.",
-      "source": "free-testnet",
-      "costType": "free-testnet",
-      "tgeHint": "confirmed",
-      "expectedSymbol": "INK",
-      "suggestedToolKind": "testnet-rpc",
-      "score": 92,
+      "description": "Testnet MỞ 24/11/2026 (tối đa ~90 ngày, mainnet Q1/2027), voucher bắt đầu tính từ 30/11 — làm trước đó KHÔNG được tính. 20% tổng cung dự kiến cho testnet. Cần DID + ví SubWallet; faucet 10 FLOP test/ví/24h, tách pool ví mới/ví hoạt động, CẤM tự mine cho chính mình; dùng endpoint inference miễn phí thì KHÔNG được điểm. Kiểm tra faucet.flop.network/chain trả về genesis testnet trước khi xin.",
+      "source": "watch",
+      "costType": "free",
+      "verifiedAt": "2026-12-05",
+      "stale": false,
+      "suggestedToolKind": "checker",
+      "score": 94,
       "tier": "S",
       "tags": [
-        "🆓 Free 0$ Testnet",
-        "🚜 Hỗ trợ Auto-Farm",
-        "🟡 Xác nhận Token ($INK)"
+        "🆕 Mới mở 11 ngày",
+        "🔥 Đang chạy",
+        "✋ Làm tay (chưa có tool)",
+        "✔️ Đã kiểm tra 2026-12-05"
       ],
       "reasons": [
-        "Miễn phí 0$ — chạy được cả Farm 1-bấm MetaMask & Cloud Cron hằng ngày",
-        "RPC đang hoạt động tốt (Chain ID 763373) · WETH9 đã xác minh"
+        "Đã đối chiếu docs/nguồn chính thức"
       ]
     },
     {
-      "id": "rad_tn_base_sepolia",
-      "slug": "tn_base_sepolia",
-      "name": "Base Sepolia Testnet",
-      "category": "Testnet Free 0$",
-      "chains": [
-        "Base Sepolia"
-      ],
+      "id": "rad_w_genlayer",
+      "slug": "w_genlayer",
+      "name": "GenLayer (Season 2)",
+      "category": "Points / đóng góp",
+      "chains": [],
       "tvl": 0,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 30,
-      "announcedDate": "2023-08-09",
-      "listedAt": "2023-08-09",
-      "url": "https://base.org/",
-      "faucetUrl": "https://www.alchemy.com/faucets/base-sepolia",
+      "ageDays": 40,
+      "startedAt": "2026-10-26",
+      "freshness": "early",
+      "announcedDate": "2026-10-26",
+      "listedAt": "2026-10-26",
+      "url": "https://portal.genlayer.foundation",
+      "faucetUrl": "",
       "twitter": "",
-      "description": "Testnet của Base (L2 TVL lớn nhất chưa ra token). Hợp luyện tx count & tương tác on-chain free 0$.",
-      "source": "free-testnet",
-      "costType": "free-testnet",
-      "tgeHint": "unreleased",
-      "expectedSymbol": "",
-      "suggestedToolKind": "testnet-rpc",
-      "score": 86,
+      "description": "Season 2 bắt đầu 26/10/2026 (Season 1 đã snapshot 25/10). Token GEN đã đặt tên và mở đăng ký airdrop, CEO kỳ vọng mainnet trong tháng 12/2026 nhưng chưa có ngày TGE. Season 2 tính điểm theo đóng góp thật (deploy contract có chức năng, bài viết) — làm social không thì không đủ.",
+      "source": "watch",
+      "costType": "free",
+      "verifiedAt": "2026-12-05",
+      "stale": false,
+      "suggestedToolKind": "checker",
+      "score": 88,
       "tier": "S",
       "tags": [
-        "🆓 Free 0$ Testnet",
-        "🚜 Hỗ trợ Auto-Farm",
-        "🪙 Chưa ra Token"
+        "🌱 Còn sớm (40 ngày)",
+        "🔥 Đang chạy",
+        "✋ Làm tay (chưa có tool)",
+        "✔️ Đã kiểm tra 2026-12-05"
       ],
       "reasons": [
-        "Miễn phí 0$ — chạy được cả Farm 1-bấm MetaMask & Cloud Cron hằng ngày",
-        "RPC đang hoạt động tốt (Chain ID 84532) · WETH9 đã xác minh"
+        "Đã đối chiếu docs/nguồn chính thức"
       ]
     },
     {
-      "id": "rad_tn_soneium_minato",
-      "slug": "tn_soneium_minato",
-      "name": "Soneium Minato Testnet",
-      "category": "Testnet Free 0$",
-      "chains": [
-        "Soneium Minato"
-      ],
+      "id": "rad_w_asentum",
+      "slug": "w_asentum",
+      "name": "Asentum (L1 hậu lượng tử)",
+      "category": "Incentivized testnet – XP",
+      "chains": [],
       "tvl": 0,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 30,
-      "announcedDate": "2024-08-28",
-      "listedAt": "2024-08-28",
-      "url": "https://soneium.org/",
-      "faucetUrl": "https://console.optimism.io/faucet",
+      "ageDays": 79,
+      "startedAt": "2026-09-17",
+      "freshness": "early",
+      "announcedDate": "2026-09-17",
+      "listedAt": "2026-09-17",
+      "url": "https://airdrop.asentum.com",
+      "faucetUrl": "",
       "twitter": "",
-      "description": "Testnet của Soneium (L2 OP Stack do Sony hậu thuẫn — chưa có token gốc). Miễn phí 0$.",
-      "source": "free-testnet",
-      "costType": "free-testnet",
-      "tgeHint": "unreleased",
-      "expectedSymbol": "",
-      "suggestedToolKind": "testnet-rpc",
-      "score": 86,
+      "description": "Season 1 mở từ 17/9/2026, dành 60 triệu ASE (6% tổng cung) cho testnet. XP theo 6 nhóm: giao dịch (trần 50 XP/ngày), swap (trần 150 XP/ngày), thêm thanh khoản, chạy validator (XP cao nhất), báo lỗi, giới thiệu. Còn mở ít nhất tới 16/11, chưa công bố ngày kết thúc và tỉ lệ đổi XP→ASE.",
+      "source": "watch",
+      "costType": "free",
+      "verifiedAt": "2026-12-05",
+      "stale": false,
+      "suggestedToolKind": "checker",
+      "score": 88,
       "tier": "S",
       "tags": [
-        "🆓 Free 0$ Testnet",
-        "🚜 Hỗ trợ Auto-Farm",
-        "🪙 Chưa ra Token"
+        "🌱 Còn sớm (79 ngày)",
+        "🔥 Đang chạy",
+        "✋ Làm tay (chưa có tool)",
+        "✔️ Đã kiểm tra 2026-12-05"
       ],
       "reasons": [
-        "Miễn phí 0$ — chạy được cả Farm 1-bấm MetaMask & Cloud Cron hằng ngày",
-        "RPC đang hoạt động tốt (Chain ID 1946) · WETH9 đã xác minh"
-      ]
-    },
-    {
-      "id": "rad_tn_abstract_sepolia",
-      "slug": "tn_abstract_sepolia",
-      "name": "Abstract Sepolia Testnet",
-      "category": "Testnet Free 0$",
-      "chains": [
-        "Abstract Sepolia"
-      ],
-      "tvl": 0,
-      "change7d": null,
-      "raisedMillions": 0,
-      "round": "",
-      "ageDays": 30,
-      "announcedDate": "2024-07-01",
-      "listedAt": "2024-07-01",
-      "url": "https://www.abs.xyz/",
-      "faucetUrl": "https://faucet.triangleplatform.com/abstract/testnet",
-      "twitter": "",
-      "description": "Testnet của Abstract Chain (Consumer L2 hệ Igloo/Pudgy Penguins — chưa phát hành token).",
-      "source": "free-testnet",
-      "costType": "free-testnet",
-      "tgeHint": "unreleased",
-      "expectedSymbol": "",
-      "suggestedToolKind": "testnet-rpc",
-      "score": 86,
-      "tier": "S",
-      "tags": [
-        "🆓 Free 0$ Testnet",
-        "🚜 Hỗ trợ Auto-Farm",
-        "🪙 Chưa ra Token"
-      ],
-      "reasons": [
-        "Miễn phí 0$ — chạy được cả Farm 1-bấm MetaMask & Cloud Cron hằng ngày",
-        "RPC đang hoạt động tốt (Chain ID 11124) · WETH9 đã xác minh"
+        "Đã đối chiếu docs/nguồn chính thức"
       ]
     },
     {
@@ -204,8 +168,8 @@
       "chains": [
         "Ink"
       ],
-      "tvl": 503110003.8577462,
-      "change7d": 25.9,
+      "tvl": 502146061.6907954,
+      "change7d": 25.7,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 415,
@@ -223,8 +187,8 @@
         "📈 TVL bùng nổ"
       ],
       "reasons": [
-        "TVL rất lớn ($503.1M)",
-        "TVL 7 ngày tăng mạnh +25.9%",
+        "TVL rất lớn ($502.1M)",
+        "TVL 7 ngày tăng mạnh +25.7%",
         "Nằm trên hệ nóng: Ink"
       ]
     },
@@ -240,8 +204,8 @@
         "Pharos",
         "Monad"
       ],
-      "tvl": 104985590.03070061,
-      "change7d": 24.5,
+      "tvl": 104794308.17882344,
+      "change7d": 24.2,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 443,
@@ -259,8 +223,8 @@
         "📈 TVL bùng nổ"
       ],
       "reasons": [
-        "TVL rất lớn ($105.0M)",
-        "TVL 7 ngày tăng mạnh +24.5%",
+        "TVL rất lớn ($104.8M)",
+        "TVL 7 ngày tăng mạnh +24.2%",
         "Nằm trên hệ nóng: Sui, Base"
       ]
     },
@@ -272,7 +236,7 @@
       "chains": [
         "Base"
       ],
-      "tvl": 3651027588.220218,
+      "tvl": 3586946032.926753,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
@@ -290,7 +254,7 @@
       ],
       "reasons": [
         "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
-        "TVL rất lớn ($3651.0M)"
+        "TVL rất lớn ($3586.9M)"
       ]
     },
     {
@@ -301,7 +265,7 @@
       "chains": [
         "Robinhood Chain"
       ],
-      "tvl": 927247470.8628246,
+      "tvl": 926789331.9757541,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
@@ -319,7 +283,7 @@
       ],
       "reasons": [
         "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
-        "TVL rất lớn ($927.2M)"
+        "TVL rất lớn ($926.8M)"
       ]
     },
     {
@@ -330,7 +294,7 @@
       "chains": [
         "Ink"
       ],
-      "tvl": 555663947.3300005,
+      "tvl": 554573597.6509373,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
@@ -348,7 +312,7 @@
       ],
       "reasons": [
         "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
-        "TVL rất lớn ($555.7M)"
+        "TVL rất lớn ($554.6M)"
       ]
     },
     {
@@ -359,7 +323,7 @@
       "chains": [
         "Arc"
       ],
-      "tvl": 535899080.02548856,
+      "tvl": 531046443.6491936,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
@@ -377,7 +341,7 @@
       ],
       "reasons": [
         "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
-        "TVL rất lớn ($535.9M)"
+        "TVL rất lớn ($531.0M)"
       ]
     },
     {
@@ -388,7 +352,7 @@
       "chains": [
         "Anubis"
       ],
-      "tvl": 419885610.9592892,
+      "tvl": 420034928.8706143,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
@@ -406,39 +370,7 @@
       ],
       "reasons": [
         "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
-        "TVL rất lớn ($419.9M)"
-      ]
-    },
-    {
-      "id": "rad_forward-industries-sol",
-      "slug": "forward-industries-sol",
-      "name": "Forward Industries SOL",
-      "category": "Liquid Staking",
-      "chains": [
-        "Solana"
-      ],
-      "tvl": 238947789.9623831,
-      "change7d": -15.8,
-      "raisedMillions": 0,
-      "round": "",
-      "ageDays": 65,
-      "announcedDate": "2026-09-30",
-      "listedAt": "2026-09-30",
-      "url": "https://www.forwardindustries.com/",
-      "twitter": "https://x.com/FWDind",
-      "description": "Staked SOL on Forward Industries, receive fwdSOL tokens.",
-      "source": "protocol",
-      "suggestedToolKind": "checker",
-      "score": 81,
-      "tier": "S",
-      "tags": [
-        "🪙 dApp chưa có Token",
-        "🆕 Dự án mới"
-      ],
-      "reasons": [
-        "TVL rất lớn ($238.9M)",
-        "Mới xuất hiện (65 ngày trước)",
-        "Nằm trên hệ nóng: Solana"
+        "TVL rất lớn ($420.0M)"
       ]
     },
     {
@@ -451,8 +383,8 @@
         "Optimism",
         "Soneium"
       ],
-      "tvl": 1712167.1576722814,
-      "change7d": 23.7,
+      "tvl": 1714127.2829687584,
+      "change7d": 24,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 86,
@@ -471,7 +403,7 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL 7 ngày tăng mạnh +23.7%",
+        "TVL 7 ngày tăng mạnh +24%",
         "Mới xuất hiện (86 ngày trước)",
         "Nằm trên hệ nóng: Base, Soneium"
       ]
@@ -488,8 +420,8 @@
         "Arbitrum",
         "Optimism"
       ],
-      "tvl": 1138895.5728670082,
-      "change7d": 29.6,
+      "tvl": 1142019.4604245198,
+      "change7d": 29.9,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 30,
@@ -508,7 +440,7 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL 7 ngày tăng mạnh +29.6%",
+        "TVL 7 ngày tăng mạnh +29.9%",
         "Mới xuất hiện (30 ngày trước)",
         "Nằm trên hệ nóng: Base"
       ]
@@ -521,7 +453,7 @@
       "chains": [
         "Tempo"
       ],
-      "tvl": 62688785.41121446,
+      "tvl": 62642021.74629667,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
@@ -539,7 +471,7 @@
       ],
       "reasons": [
         "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
-        "TVL cao ($62.7M)"
+        "TVL cao ($62.6M)"
       ]
     },
     {
@@ -550,8 +482,8 @@
       "chains": [
         "Ethereum"
       ],
-      "tvl": 36286256.21000983,
-      "change7d": 18.8,
+      "tvl": 36186352.27972523,
+      "change7d": 18.6,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 46,
@@ -569,8 +501,8 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL cao ($36.3M)",
-        "TVL 7 ngày tăng +18.8%",
+        "TVL cao ($36.2M)",
+        "TVL 7 ngày tăng +18.6%",
         "Mới xuất hiện (46 ngày trước)"
       ]
     },
@@ -582,8 +514,8 @@
       "chains": [
         "Avalanche"
       ],
-      "tvl": 23834602.903729506,
-      "change7d": 14.2,
+      "tvl": 23836013.257838275,
+      "change7d": 14,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 66,
@@ -602,8 +534,40 @@
       ],
       "reasons": [
         "TVL cao ($23.8M)",
-        "TVL 7 ngày tăng +14.2%",
+        "TVL 7 ngày tăng +14%",
         "Mới xuất hiện (66 ngày trước)"
+      ]
+    },
+    {
+      "id": "rad_forward-industries-sol",
+      "slug": "forward-industries-sol",
+      "name": "Forward Industries SOL",
+      "category": "Liquid Staking",
+      "chains": [
+        "Solana"
+      ],
+      "tvl": 54646623.37573184,
+      "change7d": -80.5,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 65,
+      "announcedDate": "2026-09-30",
+      "listedAt": "2026-09-30",
+      "url": "https://www.forwardindustries.com/",
+      "twitter": "https://x.com/FWDind",
+      "description": "Staked SOL on Forward Industries, receive fwdSOL tokens.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 75,
+      "tier": "S",
+      "tags": [
+        "🪙 dApp chưa có Token",
+        "🆕 Dự án mới"
+      ],
+      "reasons": [
+        "TVL cao ($54.6M)",
+        "Mới xuất hiện (65 ngày trước)",
+        "Nằm trên hệ nóng: Solana"
       ]
     },
     {
@@ -618,8 +582,8 @@
         "Base",
         "Elysium Kinetiq"
       ],
-      "tvl": 30366885.799353484,
-      "change7d": -12.4,
+      "tvl": 30135051.299834855,
+      "change7d": -13.7,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 53,
@@ -637,7 +601,7 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL cao ($30.4M)",
+        "TVL cao ($30.1M)",
         "Mới xuất hiện (53 ngày trước)",
         "Nằm trên hệ nóng: Base"
       ]
@@ -650,8 +614,8 @@
       "chains": [
         "Solana"
       ],
-      "tvl": 20671868.89090591,
-      "change7d": -7.6,
+      "tvl": 20524969.33474014,
+      "change7d": -8.2,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 53,
@@ -669,7 +633,7 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL cao ($20.7M)",
+        "TVL cao ($20.5M)",
         "Mới xuất hiện (53 ngày trước)",
         "Nằm trên hệ nóng: Solana"
       ]
@@ -683,8 +647,8 @@
         "Ethereum",
         "Optimism"
       ],
-      "tvl": 419820559.8065883,
-      "change7d": -10.7,
+      "tvl": 416389002.58021694,
+      "change7d": -11.3,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 65,
@@ -702,7 +666,7 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL rất lớn ($419.8M)",
+        "TVL rất lớn ($416.4M)",
         "Mới xuất hiện (65 ngày trước)"
       ]
     },
@@ -714,7 +678,7 @@
       "chains": [
         "Bittensor"
       ],
-      "tvl": 249036710.07851478,
+      "tvl": 248279626.740379,
       "change7d": -21.2,
       "raisedMillions": 0,
       "round": "",
@@ -733,7 +697,7 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL rất lớn ($249.0M)",
+        "TVL rất lớn ($248.3M)",
         "Mới xuất hiện (77 ngày trước)"
       ]
     },
@@ -745,7 +709,7 @@
       "chains": [
         "Ethereum"
       ],
-      "tvl": 130683929.98508921,
+      "tvl": 130684528.5783,
       "change7d": -5.7,
       "raisedMillions": 0,
       "round": "",
@@ -776,7 +740,7 @@
       "chains": [
         "Monad"
       ],
-      "tvl": 106677253.2933444,
+      "tvl": 106688561.4946859,
       "change7d": 0.1,
       "raisedMillions": 0,
       "round": "",
@@ -800,6 +764,78 @@
       ]
     },
     {
+      "id": "rad_w_dac",
+      "slug": "w_dac",
+      "name": "DAC Quantum Chain (điểm QE)",
+      "category": "Testnet L1 – points",
+      "chains": [],
+      "tvl": 0,
+      "change7d": null,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 999,
+      "startedAt": "",
+      "freshness": "unknown",
+      "announcedDate": "",
+      "listedAt": "",
+      "url": "https://dacblockchain.gitbook.io/docs/development/obtaining-testnet-dacc-faucet",
+      "faucetUrl": "https://faucet.dachain.tech",
+      "twitter": "",
+      "description": "Faucet chính thức (theo docs) cấp DACC test, khoảng 1 DACC/8 giờ; đốt DACC để nhận điểm QE (1 DACC = 1.000 QE theo các guide). Chưa xác nhận airdrop, tỉ lệ QE→token hay ngày snapshot — kèo cược nhẹ, làm nhanh mỗi ngày.",
+      "source": "watch",
+      "costType": "free",
+      "verifiedAt": "2026-12-05",
+      "stale": false,
+      "suggestedToolKind": "checker",
+      "score": 72,
+      "tier": "A",
+      "tags": [
+        "❔ Chưa rõ ngày mở",
+        "🔥 Đang chạy",
+        "✋ Làm tay (chưa có tool)",
+        "✔️ Đã kiểm tra 2026-12-05"
+      ],
+      "reasons": [
+        "Đã đối chiếu docs/nguồn chính thức"
+      ]
+    },
+    {
+      "id": "rad_w_depined",
+      "slug": "w_depined",
+      "name": "DePINed (extension chia sẻ băng thông)",
+      "category": "DePIN – extension",
+      "chains": [],
+      "tvl": 0,
+      "change7d": null,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 999,
+      "startedAt": "",
+      "freshness": "unknown",
+      "announcedDate": "",
+      "listedAt": "",
+      "url": "https://chromewebstore.google.com/detail/depined-v2/pjlappmodaidbdjhmhifbnnmmkkicjoc",
+      "faucetUrl": "",
+      "twitter": "",
+      "description": "Extension Chrome cập nhật bản 3.0.10 ngày 23/11/2026: treo trình duyệt chia sẻ băng thông để nhận Points → $DePIN. Có thể cần mã mời. Cài đúng link Chrome Web Store, nên dùng 1 profile Chrome riêng không có ví chính.",
+      "source": "watch",
+      "costType": "free",
+      "verifiedAt": "2026-12-05",
+      "stale": false,
+      "suggestedToolKind": "checker",
+      "score": 72,
+      "tier": "A",
+      "tags": [
+        "❔ Chưa rõ ngày mở",
+        "🔥 Đang chạy",
+        "✋ Làm tay (chưa có tool)",
+        "✔️ Đã kiểm tra 2026-12-05"
+      ],
+      "reasons": [
+        "Đã đối chiếu docs/nguồn chính thức"
+      ]
+    },
+    {
       "id": "rad_nuva",
       "slug": "nuva",
       "name": "NUVA",
@@ -808,7 +844,7 @@
         "Provenance",
         "Ethereum"
       ],
-      "tvl": 15362711.650512584,
+      "tvl": 15363100.559629377,
       "change7d": 20.3,
       "raisedMillions": 0,
       "round": "",
@@ -840,8 +876,8 @@
       "chains": [
         "BOT Chain"
       ],
-      "tvl": 3620590.101375007,
-      "change7d": 33.2,
+      "tvl": 3618861.2201221106,
+      "change7d": 32.6,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 102,
@@ -860,7 +896,7 @@
       ],
       "reasons": [
         "TVL tốt ($3.6M)",
-        "TVL 7 ngày tăng mạnh +33.2%",
+        "TVL 7 ngày tăng mạnh +32.6%",
         "Dự án còn sớm (102 ngày)"
       ]
     },
@@ -872,8 +908,8 @@
       "chains": [
         "Algorand"
       ],
-      "tvl": 78261374.4024157,
-      "change7d": 26.8,
+      "tvl": 75577781.36132312,
+      "change7d": 23.1,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 679,
@@ -891,8 +927,8 @@
         "📈 TVL bùng nổ"
       ],
       "reasons": [
-        "TVL cao ($78.3M)",
-        "TVL 7 ngày tăng mạnh +26.8%"
+        "TVL cao ($75.6M)",
+        "TVL 7 ngày tăng mạnh +23.1%"
       ]
     },
     {
@@ -904,8 +940,8 @@
         "Hyperliquid L1",
         "Ethereum"
       ],
-      "tvl": 35510757.88521227,
-      "change7d": 31.7,
+      "tvl": 35117148.235477835,
+      "change7d": 29.2,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 512,
@@ -923,8 +959,8 @@
         "📈 TVL bùng nổ"
       ],
       "reasons": [
-        "TVL cao ($35.5M)",
-        "TVL 7 ngày tăng mạnh +31.7%"
+        "TVL cao ($35.1M)",
+        "TVL 7 ngày tăng mạnh +29.2%"
       ]
     },
     {
@@ -935,8 +971,8 @@
       "chains": [
         "Ethereum"
       ],
-      "tvl": 32283781.897454105,
-      "change7d": 51.1,
+      "tvl": 32302317.186710723,
+      "change7d": 51.2,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 311,
@@ -955,7 +991,7 @@
       ],
       "reasons": [
         "TVL cao ($32.3M)",
-        "TVL 7 ngày tăng mạnh +51.1%"
+        "TVL 7 ngày tăng mạnh +51.2%"
       ]
     },
     {
@@ -966,7 +1002,7 @@
       "chains": [
         "Unichain"
       ],
-      "tvl": 17144162.115895808,
+      "tvl": 17035169.68715774,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
@@ -984,7 +1020,7 @@
       ],
       "reasons": [
         "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
-        "TVL tốt ($17.1M)"
+        "TVL tốt ($17.0M)"
       ]
     },
     {
@@ -995,7 +1031,7 @@
       "chains": [
         "Etherlink"
       ],
-      "tvl": 14658207.564098706,
+      "tvl": 14646872.78062293,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
@@ -1013,7 +1049,7 @@
       ],
       "reasons": [
         "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
-        "TVL tốt ($14.7M)"
+        "TVL tốt ($14.6M)"
       ]
     },
     {
@@ -1024,7 +1060,7 @@
       "chains": [
         "Strato Chain"
       ],
-      "tvl": 12809140.800300274,
+      "tvl": 12807971.789553342,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
@@ -1053,7 +1089,7 @@
       "chains": [
         "Soneium"
       ],
-      "tvl": 9081736.880470729,
+      "tvl": 9087078.34571201,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
@@ -1082,7 +1118,7 @@
       "chains": [
         "Solana"
       ],
-      "tvl": 7208710.898381246,
+      "tvl": 7204533.406799356,
       "change7d": 8.2,
       "raisedMillions": 0,
       "round": "",
@@ -1114,8 +1150,8 @@
       "chains": [
         "Xphere"
       ],
-      "tvl": 3306758.517352589,
-      "change7d": 7.2,
+      "tvl": 3273782.100627389,
+      "change7d": 8,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 64,
@@ -1134,7 +1170,7 @@
       ],
       "reasons": [
         "TVL tốt ($3.3M)",
-        "TVL 7 ngày tăng +7.2%",
+        "TVL 7 ngày tăng +8%",
         "Mới xuất hiện (64 ngày trước)"
       ]
     },
@@ -1146,8 +1182,8 @@
       "chains": [
         "Stellar"
       ],
-      "tvl": 1479337.5161885389,
-      "change7d": 2517944,
+      "tvl": 1479424.3882801053,
+      "change7d": 2589047,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 30,
@@ -1166,7 +1202,7 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL 7 ngày tăng mạnh +2517944%",
+        "TVL 7 ngày tăng mạnh +2589047%",
         "Mới xuất hiện (30 ngày trước)"
       ]
     },
@@ -1178,8 +1214,8 @@
       "chains": [
         "Anubis"
       ],
-      "tvl": 1193042.893658736,
-      "change7d": 35.1,
+      "tvl": 1191621.8157555256,
+      "change7d": 35,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 28,
@@ -1198,7 +1234,7 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL 7 ngày tăng mạnh +35.1%",
+        "TVL 7 ngày tăng mạnh +35%",
         "Mới xuất hiện (28 ngày trước)"
       ]
     },
@@ -1210,7 +1246,7 @@
       "chains": [
         "Solana"
       ],
-      "tvl": 25101312.744478825,
+      "tvl": 25089681.316677272,
       "change7d": 6.9,
       "raisedMillions": 0,
       "round": "",
@@ -1241,8 +1277,8 @@
       "chains": [
         "Solana"
       ],
-      "tvl": 18218868.423383754,
-      "change7d": -19.1,
+      "tvl": 17684345.36681068,
+      "change7d": -21.5,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 65,
@@ -1260,7 +1296,7 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL tốt ($18.2M)",
+        "TVL tốt ($17.7M)",
         "Mới xuất hiện (65 ngày trước)",
         "Nằm trên hệ nóng: Solana"
       ]
@@ -1273,8 +1309,8 @@
       "chains": [
         "Solana"
       ],
-      "tvl": 14643577.674408365,
-      "change7d": -19,
+      "tvl": 14172452.79684587,
+      "change7d": -21.5,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 78,
@@ -1292,7 +1328,7 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL tốt ($14.6M)",
+        "TVL tốt ($14.2M)",
         "Mới xuất hiện (78 ngày trước)",
         "Nằm trên hệ nóng: Solana"
       ]
@@ -1305,8 +1341,8 @@
       "chains": [
         "Solana"
       ],
-      "tvl": 10497183.274214996,
-      "change7d": -19,
+      "tvl": 10168892.607242089,
+      "change7d": -21.4,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 77,
@@ -1324,7 +1360,7 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL tốt ($10.5M)",
+        "TVL tốt ($10.2M)",
         "Mới xuất hiện (77 ngày trước)",
         "Nằm trên hệ nóng: Solana"
       ]
@@ -1338,8 +1374,8 @@
         "Ethereum",
         "Solana"
       ],
-      "tvl": 6558773.492731597,
-      "change7d": 1.8,
+      "tvl": 6558480.295385733,
+      "change7d": 1.6,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 38,
@@ -1370,8 +1406,8 @@
       "chains": [
         "Solana"
       ],
-      "tvl": 5196288.518469558,
-      "change7d": -1.8,
+      "tvl": 5191071.353509779,
+      "change7d": -1.9,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 65,
@@ -1402,7 +1438,7 @@
       "chains": [
         "Soneium"
       ],
-      "tvl": 4292430.972582,
+      "tvl": 4292463.606931,
       "change7d": 0.1,
       "raisedMillions": 0,
       "round": "",
@@ -1434,7 +1470,7 @@
       "chains": [
         "Provenance"
       ],
-      "tvl": 137768623.27784163,
+      "tvl": 137802925.95128676,
       "change7d": 14,
       "raisedMillions": 0,
       "round": "",
@@ -1464,7 +1500,7 @@
       "chains": [
         "Ethereum"
       ],
-      "tvl": 77662019.61232851,
+      "tvl": 77655040.60147107,
       "change7d": 0,
       "raisedMillions": 0,
       "round": "",
@@ -1495,8 +1531,8 @@
       "chains": [
         "Solana"
       ],
-      "tvl": 63761332.22258767,
-      "change7d": -19.1,
+      "tvl": 61709930.26400172,
+      "change7d": -21.4,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 99,
@@ -1513,7 +1549,7 @@
         "🪙 dApp chưa có Token"
       ],
       "reasons": [
-        "TVL cao ($63.8M)",
+        "TVL cao ($61.7M)",
         "Dự án còn sớm (99 ngày)",
         "Nằm trên hệ nóng: Solana"
       ]
@@ -1530,7 +1566,7 @@
         "Bitcoin",
         "Berachain"
       ],
-      "tvl": 52193909.65612038,
+      "tvl": 52195643.61837377,
       "change7d": 0.4,
       "raisedMillions": 0,
       "round": "",
@@ -1563,7 +1599,7 @@
         "Ethereum",
         "Aleo"
       ],
-      "tvl": 29764158.277267657,
+      "tvl": 29763826.464002654,
       "change7d": 3.5,
       "raisedMillions": 0,
       "round": "",
@@ -1595,8 +1631,8 @@
         "Monad",
         "Ethereum"
       ],
-      "tvl": 27164412.246906914,
-      "change7d": -2,
+      "tvl": 27181319.862524815,
+      "change7d": -1.9,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 93,
@@ -1619,365 +1655,393 @@
       ]
     },
     {
-      "id": "rad_gamma-research",
-      "slug": "gamma-research",
-      "name": "Gamma Research",
-      "category": "Risk Curators",
-      "chains": [
-        "Monad"
-      ],
-      "tvl": 23921657.50514967,
-      "change7d": -2.7,
+      "id": "rad_w_tempo",
+      "slug": "w_tempo",
+      "name": "Tempo Moderato (Stripe)",
+      "category": "Testnet EVM, gas bằng stablecoin",
+      "chains": [],
+      "tvl": 0,
+      "change7d": null,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 93,
-      "announcedDate": "2026-09-03",
-      "listedAt": "2026-09-03",
-      "url": "https://gammaresearch.xyz/",
-      "twitter": "https://x.com/Gamma_Research_",
-      "description": "Gamma Research provides institutional risk management and strategy curation for on-chain vaults.",
-      "source": "protocol",
-      "suggestedToolKind": "checker",
-      "score": 68,
-      "tier": "A",
-      "tags": [
-        "🪙 dApp chưa có Token"
-      ],
-      "reasons": [
-        "TVL cao ($23.9M)",
-        "Dự án còn sớm (93 ngày)",
-        "Nằm trên hệ nóng: Monad"
-      ]
-    },
-    {
-      "id": "rad_y10k-capital",
-      "slug": "y10k-capital",
-      "name": "Y10K Capital",
-      "category": "Risk Curators",
-      "chains": [
-        "Ethereum",
-        "Monad",
-        "Sei"
-      ],
-      "tvl": 20361202.808917813,
-      "change7d": -23.3,
-      "raisedMillions": 0,
-      "round": "",
-      "ageDays": 142,
-      "announcedDate": "2026-07-15",
-      "listedAt": "2026-07-15",
-      "url": "https://www.y10k.capital/",
-      "twitter": "https://x.com/y10kcapital",
-      "description": "Actively managed onchain vehicle by Yield Network and RockawayX team focused on private onchain liquidity deals.",
-      "source": "protocol",
-      "suggestedToolKind": "checker",
-      "score": 68,
-      "tier": "A",
-      "tags": [
-        "🪙 dApp chưa có Token"
-      ],
-      "reasons": [
-        "TVL cao ($20.4M)",
-        "Dự án còn sớm (142 ngày)",
-        "Nằm trên hệ nóng: Monad"
-      ]
-    },
-    {
-      "id": "rad_bisonfi",
-      "slug": "bisonfi",
-      "name": "BisonFi",
-      "category": "Dexs",
-      "chains": [
-        "Solana"
-      ],
-      "tvl": 20068710.256889574,
-      "change7d": -2.5,
-      "raisedMillions": 0,
-      "round": "",
-      "ageDays": 100,
-      "announcedDate": "2026-08-26",
-      "listedAt": "2026-08-26",
-      "url": "https://defillama.com/protocol/bisonfi",
+      "ageDays": 321,
+      "startedAt": "2026-01-18",
+      "freshness": "old",
+      "announcedDate": "2026-01-18",
+      "listedAt": "2026-01-18",
+      "url": "https://tempo.xyz",
+      "faucetUrl": "",
       "twitter": "",
-      "description": "Prop AMM on Solana.",
-      "source": "protocol",
-      "suggestedToolKind": "checker",
-      "score": 68,
-      "tier": "A",
-      "tags": [
-        "🪙 dApp chưa có Token"
-      ],
-      "reasons": [
-        "TVL cao ($20.1M)",
-        "Dự án còn sớm (100 ngày)",
-        "Nằm trên hệ nóng: Solana"
-      ]
-    },
-    {
-      "id": "rad_sentora-curator",
-      "slug": "sentora-curator",
-      "name": "Sentora Curator",
-      "category": "Risk Curators",
-      "chains": [
-        "Ethereum",
-        "Ink",
-        "Solana",
-        "Tempo"
-      ],
-      "tvl": 2484440888.5758753,
-      "change7d": -8.3,
-      "raisedMillions": 0,
-      "round": "",
-      "ageDays": 428,
-      "announcedDate": "2025-10-03",
-      "listedAt": "2025-10-03",
-      "url": "https://sentora.com/",
-      "twitter": "https://x.com/SentoraHQ",
-      "description": "Sentora provides the institutional-grade foundation for powering the next generation of DeFi solutions. Sentora's vault platform unlocks access to DeFi through sophisticated strategies, robust risk ma",
-      "source": "protocol",
+      "description": "Public testnet từ 9/12/2025, Moderato từ 18/1/2026 (đã gần 1 năm). Chain ID 42431, không có native token (phí trả bằng stablecoin). Faucet là RPC method tempo_fundAddress (cấp pathUSD/AlphaUSD/BetaUSD/ThetaUSD). Chưa có token hay airdrop xác nhận — kèo cược sớm vào Stripe. Chưa đưa vào Cloud Farm vì giao dịch dùng phí stablecoin cần kiểm thử riêng.",
+      "source": "watch",
+      "costType": "free",
+      "verifiedAt": "2026-12-05",
+      "stale": false,
       "suggestedToolKind": "checker",
       "score": 67,
       "tier": "A",
       "tags": [
-        "🪙 dApp chưa có Token"
+        "🐢 Đã chạy 11 tháng",
+        "🔥 Đang chạy",
+        "✋ Làm tay (chưa có tool)",
+        "✔️ Đã kiểm tra 2026-12-05"
       ],
       "reasons": [
-        "TVL rất lớn ($2484.4M)",
-        "Nằm trên hệ nóng: Ink, Solana"
+        "Đã đối chiếu docs/nguồn chính thức"
       ]
     },
     {
-      "id": "rad_steakhouse-financial",
-      "slug": "steakhouse-financial",
-      "name": "Steakhouse Financial",
-      "category": "Risk Curators",
+      "id": "rad_tn_ink_sepolia",
+      "slug": "tn_ink_sepolia",
+      "name": "Ink Sepolia Testnet",
+      "category": "Testnet Free 0$",
       "chains": [
-        "Base",
-        "Ethereum",
-        "Robinhood Chain",
-        "Arbitrum",
-        "Solana"
+        "Ink Sepolia"
       ],
-      "tvl": 2167463982.4622507,
-      "change7d": -12.5,
+      "tvl": 0,
+      "change7d": null,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 563,
-      "announcedDate": "2025-05-20",
-      "listedAt": "2025-05-20",
-      "url": "https://www.steakhouse.financial/",
-      "twitter": "https://x.com/SteakhouseFi",
-      "description": "We build transparent, efficient, and accessible financial primitives to power the next generation of capital markets on public blockchains",
-      "source": "protocol",
-      "suggestedToolKind": "checker",
-      "score": 67,
-      "tier": "A",
+      "ageDays": 772,
+      "startedAt": "2024-10-24",
+      "freshness": "old",
+      "announcedDate": "2024-10-24",
+      "listedAt": "2024-10-24",
+      "url": "https://inkonchain.com/",
+      "faucetUrl": "https://inkonchain.com/faucet",
+      "twitter": "",
+      "description": "Token $INK đã xác nhận nhưng TGE chưa có ngày (dự đoán T7–T9/2026 đã trôi qua). Airdrop nghiêng về hoạt động MAINNET (Kraken Pro, Tydro, Nado) — farm testnet chỉ là phụ, giá trị thấp.",
+      "source": "free-testnet",
+      "costType": "free-testnet",
+      "tgeHint": "confirmed",
+      "expectedSymbol": "INK",
+      "suggestedToolKind": "testnet-rpc",
+      "score": 59,
+      "tier": "B",
+      "verifiedAt": "2026-12-05",
+      "stale": false,
       "tags": [
-        "🪙 dApp chưa có Token"
+        "🧓 Đã chạy 2.1 năm",
+        "🆓 Free 0$ Testnet",
+        "🚜 Hỗ trợ Auto-Farm",
+        "🟡 Xác nhận Token ($INK)",
+        "✔️ Đã kiểm tra 2026-12-05"
       ],
       "reasons": [
-        "TVL rất lớn ($2167.5M)",
-        "Nằm trên hệ nóng: Base, Solana"
+        "Miễn phí 0$ — chạy được cả Farm 1-bấm MetaMask & Cloud Cron hằng ngày",
+        "RPC đang hoạt động tốt (Chain ID 763373)"
       ]
     },
     {
-      "id": "rad_ccip",
-      "slug": "ccip",
-      "name": "CCIP",
-      "category": "Bridge",
-      "chains": [
-        "Ethereum",
-        "Solana",
-        "Avalanche",
-        "Hyperliquid L1",
-        "Base"
-      ],
-      "tvl": 1515325161.4367647,
-      "change7d": -8.3,
+      "id": "rad_w_elyon",
+      "slug": "w_elyon",
+      "name": "Elyon Quest (Elyon Chain)",
+      "category": "Testnet quest – PTS",
+      "chains": [],
+      "tvl": 0,
+      "change7d": null,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 185,
-      "announcedDate": "2026-06-02",
-      "listedAt": "2026-06-02",
-      "url": "https://chain.link/cross-chain",
-      "twitter": "https://x.com/chainlink",
-      "description": "Chainlink CCIP is a cross-chain interoperability protocol that lets apps and assets move tokens and messages across blockchains through Chainlink’s own secure messaging and transfer layer",
-      "source": "protocol",
+      "ageDays": 117,
+      "startedAt": "2026-08-10",
+      "freshness": "mid",
+      "announcedDate": "2026-08-10",
+      "listedAt": "2026-08-10",
+      "url": "https://airdrop.elyon.network",
+      "faucetUrl": "",
+      "twitter": "",
+      "description": "Testnet quest tính điểm PTS trên bảng xếp hạng, token ELN dự kiến TGE Q4/2026. Tới 16/11 chưa công bố tỉ lệ PTS→ELN hay ngày snapshot. Link airdrop.elyon.network lấy từ trang tổng hợp — đối chiếu với X chính thức trước khi kết nối ví.",
+      "source": "watch",
+      "costType": "free",
+      "verifiedAt": "2026-12-05",
+      "stale": false,
       "suggestedToolKind": "checker",
-      "score": 67,
-      "tier": "A",
+      "score": 58,
+      "tier": "B",
       "tags": [
-        "🪙 dApp chưa có Token"
+        "⏳ Đã chạy 4 tháng",
+        "❓ Chưa xác minh nguồn chính thức",
+        "✋ Làm tay (chưa có tool)",
+        "✔️ Đã kiểm tra 2026-12-05"
       ],
       "reasons": [
-        "TVL rất lớn ($1515.3M)",
-        "Nằm trên hệ nóng: Solana, Base"
+        "Chỉ thấy trên trang tổng hợp — đừng kết nối ví"
       ]
     },
     {
-      "id": "rad_gauntlet",
-      "slug": "gauntlet",
-      "name": "Gauntlet",
-      "category": "Risk Curators",
+      "id": "rad_tn_arc_testnet",
+      "slug": "tn_arc_testnet",
+      "name": "Arc Testnet (Circle)",
+      "category": "Testnet Free 0$",
       "chains": [
-        "Base",
-        "Binance",
-        "Ethereum",
-        "Arbitrum",
-        "Arc"
+        "Arc (Circle)"
       ],
-      "tvl": 1290446593.238427,
-      "change7d": -18.1,
+      "tvl": 0,
+      "change7d": null,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 564,
-      "announcedDate": "2025-05-20",
-      "listedAt": "2025-05-20",
-      "url": "https://www.gauntlet.xyz",
-      "twitter": "https://x.com/gauntlet_xyz",
-      "description": "Our vaults provide risk-adjusted DeFi yields for institutional capital at scale. These strategies are optimized by our automated risk platform— designed by the most vigilant, quantitative minds in cry",
-      "source": "protocol",
-      "suggestedToolKind": "checker",
-      "score": 67,
-      "tier": "A",
+      "ageDays": 403,
+      "startedAt": "2025-10-28",
+      "freshness": "old",
+      "announcedDate": "2025-10-28",
+      "listedAt": "2025-10-28",
+      "url": "https://docs.arc.io/integrate/connect-to-arc",
+      "faucetUrl": "https://faucet.circle.com",
+      "twitter": "",
+      "description": "L1 của Circle, gas trả bằng USDC (faucet.circle.com, không cần tài khoản). Chưa có airdrop/points chính thức cho testnet; thông tin về token ARC đang mâu thuẫn giữa các nguồn. Trang nào bảo 'ví testnet của bạn đủ điều kiện' là lừa đảo.",
+      "source": "free-testnet",
+      "costType": "free-testnet",
+      "tgeHint": "unreleased",
+      "expectedSymbol": "",
+      "suggestedToolKind": "testnet-rpc",
+      "score": 55,
+      "tier": "B",
+      "verifiedAt": "2026-12-05",
+      "stale": false,
       "tags": [
-        "🪙 dApp chưa có Token"
+        "🧓 Đã chạy 1.1 năm",
+        "🆓 Free 0$ Testnet",
+        "🚜 Hỗ trợ Auto-Farm",
+        "🪙 Chưa ra Token",
+        "✔️ Đã kiểm tra 2026-12-05"
       ],
       "reasons": [
-        "TVL rất lớn ($1290.4M)",
-        "Nằm trên hệ nóng: Base"
+        "Miễn phí 0$ — chạy được cả Farm 1-bấm MetaMask & Cloud Cron hằng ngày",
+        "RPC đang hoạt động tốt (Chain ID 5042002)"
       ]
     },
     {
-      "id": "rad_veda",
-      "slug": "veda",
-      "name": "Veda",
-      "category": "Onchain Capital Allocator",
+      "id": "rad_tn_giwa_sepolia",
+      "slug": "tn_giwa_sepolia",
+      "name": "GIWA Sepolia (Upbit)",
+      "category": "Testnet Free 0$",
       "chains": [
-        "Ink",
-        "Ethereum",
-        "Optimism",
-        "Monad",
-        "Plasma"
+        "GIWA Sepolia (Upbit)"
       ],
-      "tvl": 1216011668.392219,
-      "change7d": -16.2,
+      "tvl": 0,
+      "change7d": null,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 652,
-      "announcedDate": "2025-02-20",
-      "listedAt": "2025-02-20",
-      "url": "https://veda.tech",
-      "twitter": "https://x.com/veda_labs",
-      "description": "Veda is the leading DeFi vault platform, enabling crypto applications, asset issuers, and protocols to build consumer-grade cross chain yield products. Veda's technology is powering many of DeFi's lar",
-      "source": "protocol",
-      "suggestedToolKind": "checker",
-      "score": 67,
-      "tier": "A",
+      "ageDays": 460,
+      "startedAt": "2025-09-01",
+      "freshness": "old",
+      "announcedDate": "2025-09-01",
+      "listedAt": "2025-09-01",
+      "url": "https://docs.giwa.io",
+      "faucetUrl": "https://faucet.giwa.io",
+      "twitter": "",
+      "description": "L2 OP Stack của Upbit (Dunamu), vẫn đang testnet, chưa có token. Upbit đã cảnh báo các trang giả mạo 'mainnet/token GIWA'. Faucet chỉ cho 0.005 ETH/24h (thêm Nodit faucet 0.01 ETH/24h).",
+      "source": "free-testnet",
+      "costType": "free-testnet",
+      "tgeHint": "unreleased",
+      "expectedSymbol": "",
+      "suggestedToolKind": "testnet-rpc",
+      "score": 55,
+      "tier": "B",
+      "verifiedAt": "2026-12-05",
+      "stale": false,
       "tags": [
-        "🪙 dApp chưa có Token"
+        "🧓 Đã chạy 1.3 năm",
+        "🆓 Free 0$ Testnet",
+        "🚜 Hỗ trợ Auto-Farm",
+        "🪙 Chưa ra Token",
+        "✔️ Đã kiểm tra 2026-12-05"
       ],
       "reasons": [
-        "TVL rất lớn ($1216.0M)",
-        "Nằm trên hệ nóng: Ink, Monad"
+        "Miễn phí 0$ — chạy được cả Farm 1-bấm MetaMask & Cloud Cron hằng ngày",
+        "RPC đang hoạt động tốt (Chain ID 91342)"
       ]
     },
     {
-      "id": "rad_unit",
-      "slug": "unit",
-      "name": "Unit",
-      "category": "Bridge",
+      "id": "rad_tn_base_sepolia",
+      "slug": "tn_base_sepolia",
+      "name": "Base Sepolia Testnet",
+      "category": "Testnet Free 0$",
       "chains": [
-        "Bitcoin",
-        "Zcash",
-        "Ethereum",
-        "Solana",
-        "Plasma"
+        "Base Sepolia"
       ],
-      "tvl": 800358887.8366617,
-      "change7d": -6.5,
+      "tvl": 0,
+      "change7d": null,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 658,
-      "announcedDate": "2025-02-14",
-      "listedAt": "2025-02-14",
-      "url": "https://hyperunit.xyz/deposit",
-      "twitter": "https://x.com/unitxyz",
-      "description": "Unit is the asset tokenization layer on Hyperliquid, enabling seamless deposits and withdrawals.",
-      "source": "protocol",
-      "suggestedToolKind": "checker",
-      "score": 67,
-      "tier": "A",
+      "ageDays": 1214,
+      "startedAt": "2023-08-09",
+      "freshness": "old",
+      "announcedDate": "2023-08-09",
+      "listedAt": "2023-08-09",
+      "url": "https://base.org/",
+      "faucetUrl": "https://www.alchemy.com/faucets/base-sepolia",
+      "twitter": "",
+      "description": "Base mới chỉ 'đang cân nhắc' ra token (BaseCamp 2025), chưa có ngày. Nếu có, gần như chắc chắn xét hoạt động mainnet — testnet chủ yếu để luyện tay và làm mạng gas cho các dApp testnet khác.",
+      "source": "free-testnet",
+      "costType": "free-testnet",
+      "tgeHint": "unreleased",
+      "expectedSymbol": "",
+      "suggestedToolKind": "testnet-rpc",
+      "score": 55,
+      "tier": "B",
+      "verifiedAt": "2026-12-05",
+      "stale": false,
       "tags": [
-        "🪙 dApp chưa có Token"
+        "🧓 Đã chạy 3.3 năm",
+        "🆓 Free 0$ Testnet",
+        "🚜 Hỗ trợ Auto-Farm",
+        "🪙 Chưa ra Token",
+        "✔️ Đã kiểm tra 2026-12-05"
       ],
       "reasons": [
-        "TVL rất lớn ($800.4M)",
-        "Nằm trên hệ nóng: Solana"
+        "Miễn phí 0$ — chạy được cả Farm 1-bấm MetaMask & Cloud Cron hằng ngày",
+        "RPC đang hoạt động tốt (Chain ID 84532)"
       ]
     },
     {
-      "id": "rad_binance-staked-sol",
-      "slug": "binance-staked-sol",
-      "name": "Binance Staked SOL",
-      "category": "Liquid Staking",
-      "chains": [
-        "Solana"
-      ],
-      "tvl": 530439711.94878274,
-      "change7d": -27.5,
+      "id": "rad_w_sekai",
+      "slug": "w_sekai",
+      "name": "Sekai Finance (HyperEVM testnet)",
+      "category": "Testnet DeFi",
+      "chains": [],
+      "tvl": 0,
+      "change7d": null,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 814,
-      "announcedDate": "2024-09-12",
-      "listedAt": "2024-09-12",
-      "url": "https://www.binance.com/en/solana-staking",
-      "twitter": "https://x.com/binance",
-      "description": "Stake SOL and get BNSOL as the tokenized representation on your staked SOL",
-      "source": "protocol",
+      "ageDays": 999,
+      "startedAt": "",
+      "freshness": "unknown",
+      "announcedDate": "",
+      "listedAt": "",
+      "url": "https://x.com/Sekai_fi",
+      "faucetUrl": "",
+      "twitter": "",
+      "description": "LST trên Hyperliquid, testnet chạy trên HyperEVM (chain 998, faucet HYPE test của Alchemy/Chainstack). Chưa xác nhận points/token, chưa có link app chính thức được xác minh — chỉ theo dõi X.",
+      "source": "watch",
+      "costType": "free",
+      "verifiedAt": "2026-12-05",
+      "stale": false,
       "suggestedToolKind": "checker",
-      "score": 67,
-      "tier": "A",
+      "score": 48,
+      "tier": "B",
       "tags": [
-        "🪙 dApp chưa có Token"
+        "❔ Chưa rõ ngày mở",
+        "❓ Chưa xác minh nguồn chính thức",
+        "✋ Làm tay (chưa có tool)",
+        "✔️ Đã kiểm tra 2026-12-05"
       ],
       "reasons": [
-        "TVL rất lớn ($530.4M)",
-        "Nằm trên hệ nóng: Solana"
+        "Chỉ thấy trên trang tổng hợp — đừng kết nối ví"
       ]
     },
     {
-      "id": "rad_upshift",
-      "slug": "upshift",
-      "name": "Upshift",
-      "category": "Onchain Capital Allocator",
-      "chains": [
-        "Ethereum",
-        "Stellar",
-        "Flare",
-        "Monad",
-        "Hyperliquid L1"
-      ],
-      "tvl": 525163553.9621861,
-      "change7d": 1.6,
+      "id": "rad_w_ghostdrive",
+      "slug": "w_ghostdrive",
+      "name": "Ghostdrive (testnet trên Base Sepolia)",
+      "category": "Incentivized testnet",
+      "chains": [],
+      "tvl": 0,
+      "change7d": null,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 730,
-      "announcedDate": "2024-12-04",
-      "listedAt": "2024-12-04",
-      "url": "https://app.upshift.finance",
-      "twitter": "https://x.com/upshift_fi",
-      "description": "Upshift opens access to transparent yields backed by secure risk controls. Supply, stake and access cross-chain yields.",
-      "source": "protocol",
+      "ageDays": 999,
+      "startedAt": "",
+      "freshness": "unknown",
+      "announcedDate": "",
+      "listedAt": "",
+      "url": "",
+      "faucetUrl": "",
+      "twitter": "",
+      "description": "Chỉ thấy trên trang tổng hợp (airdropalert): points cho $DRIVE, faucet 369 tDRIVE/ngày trên Base Sepolia, mainnet dự kiến 6/3/2027. CHƯA xác minh được nguồn chính thức — đừng kết nối ví cho tới khi tìm được website/X chính chủ.",
+      "source": "watch",
+      "costType": "free",
+      "verifiedAt": "2026-12-05",
+      "stale": false,
       "suggestedToolKind": "checker",
-      "score": 67,
-      "tier": "A",
+      "score": 48,
+      "tier": "B",
       "tags": [
-        "🪙 dApp chưa có Token"
+        "❔ Chưa rõ ngày mở",
+        "❓ Chưa xác minh nguồn chính thức",
+        "✋ Làm tay (chưa có tool)",
+        "✔️ Đã kiểm tra 2026-12-05"
       ],
       "reasons": [
-        "TVL rất lớn ($525.2M)",
-        "Nằm trên hệ nóng: Monad"
+        "Chỉ thấy trên trang tổng hợp — đừng kết nối ví"
+      ]
+    },
+    {
+      "id": "rad_w_canopy",
+      "slug": "w_canopy",
+      "name": "Canopy Network ($CNPY)",
+      "category": "Testnet appchain – points",
+      "chains": [],
+      "tvl": 0,
+      "change7d": null,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 296,
+      "startedAt": "2026-02-12",
+      "freshness": "old",
+      "announcedDate": "2026-02-12",
+      "listedAt": "2026-02-12",
+      "url": "",
+      "faucetUrl": "",
+      "twitter": "",
+      "description": "Testnet từ 12/2/2026, nhiều trang tổng hợp nói 50% tổng cung cho cộng đồng và có cổng nộp điểm (28/8/2026). Ví EVM, faucet trong portal testnet. CHƯA tìm được domain chính thức qua nguồn độc lập và CMC đã có trang CNPY — kiểm tra X chính thức xem đã TGE chưa trước khi làm.",
+      "source": "watch",
+      "costType": "free",
+      "verifiedAt": "2026-12-05",
+      "stale": false,
+      "suggestedToolKind": "checker",
+      "score": 43,
+      "tier": "B",
+      "tags": [
+        "🐢 Đã chạy 10 tháng",
+        "❓ Chưa xác minh nguồn chính thức",
+        "✋ Làm tay (chưa có tool)",
+        "✔️ Đã kiểm tra 2026-12-05"
+      ],
+      "reasons": [
+        "Chỉ thấy trên trang tổng hợp — đừng kết nối ví"
+      ]
+    },
+    {
+      "id": "rad_tn_soneium_minato",
+      "slug": "tn_soneium_minato",
+      "name": "Soneium Minato Testnet",
+      "category": "Testnet Free 0$",
+      "chains": [
+        "Soneium Minato"
+      ],
+      "tvl": 0,
+      "change7d": null,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 829,
+      "startedAt": "2024-08-28",
+      "freshness": "old",
+      "announcedDate": "2024-08-28",
+      "listedAt": "2024-08-28",
+      "url": "https://soneium.org/",
+      "faucetUrl": "https://console.optimism.io/faucet",
+      "twitter": "",
+      "description": "Soneium công bố token $SONEIUM ngày 26/10/2026 (chưa có ngày TGE, chưa công bố airdrop). Mainnet đã chạy lâu nên testnet Minato gần như không có giá trị farm — tắt Cloud Farm mặc định.",
+      "source": "free-testnet",
+      "costType": "free-testnet",
+      "tgeHint": "confirmed",
+      "expectedSymbol": "SONEIUM",
+      "suggestedToolKind": "testnet-rpc",
+      "score": 37,
+      "tier": "B",
+      "verifiedAt": "2026-12-05",
+      "stale": false,
+      "tags": [
+        "🧓 Đã chạy 2.3 năm",
+        "🆓 Free 0$ Testnet",
+        "💤 Giá trị farm thấp",
+        "🟡 Xác nhận Token ($SONEIUM)",
+        "✔️ Đã kiểm tra 2026-12-05"
+      ],
+      "reasons": [
+        "Airdrop (nếu có) xét hoạt động mainnet — testnet chỉ để luyện tay",
+        "RPC đang hoạt động tốt (Chain ID 1946)"
       ]
     }
   ]

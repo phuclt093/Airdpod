@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildPlan, selectTestnets, makeRng, ALLOWED_TESTNET_IDS, readFarmOptions } from '../src/cloud-farm.mjs';
-import { isStale } from '../src/auto-discover.mjs';
+import { isStale, programFreshness } from '../src/auto-discover.mjs';
 import { loadFreeTestnetsConfig } from '../src/token-watcher.mjs';
 import { SEED_AIRDROPS } from '../src/store.mjs';
 
@@ -68,6 +68,17 @@ test('Config kèo: chainId hợp lệ, có ngày kiểm tra, mạng farm có fau
   }
   for (const w of [...(cfg.watchOnly || []), ...(cfg.tgeWatchlist || [])]) assert.ok(w.verifiedAt, `${w.id} thiếu verifiedAt`);
   assert.ok(selectTestnets(cfg.testnets).length >= 2);
+});
+
+test('Độ mới kèo: mới mở được cộng điểm, chạy > 1 năm bị trừ mạnh, config đủ startedAt', async () => {
+  const now = Date.parse('2026-12-05T00:00:00Z');
+  assert.equal(programFreshness('2026-11-24', now).bucket, 'new');
+  assert.equal(programFreshness('2026-09-17', now).bucket, 'early');
+  assert.equal(programFreshness('2023-08-09', now).bucket, 'old');
+  assert.equal(programFreshness('', now).bucket, 'unknown');
+  assert.ok(programFreshness('2026-11-24', now).delta > programFreshness('2025-10-28', now).delta);
+  const cfg = await loadFreeTestnetsConfig();
+  for (const t of [...cfg.testnets, ...cfg.watchOnly]) assert.ok('startedAt' in t, `${t.id} thiếu trường startedAt`);
 });
 
 test('Cảnh báo dữ liệu cũ sau 30 ngày; kèo mẫu đều có ngày kiểm tra', () => {

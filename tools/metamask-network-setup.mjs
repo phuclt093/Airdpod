@@ -2,11 +2,12 @@
 
 const PRESETS = [
   // Testnets (0$)
+  { key: 'arc_testnet', group: 'testnet', name: 'Arc Testnet', chainId: 5042002, symbol: 'USDC', rpcUrl: 'https://rpc.testnet.arc.io', explorerUrl: 'https://explorer.testnet.arc.io' },
+  { key: 'giwa_sepolia', group: 'testnet', name: 'GIWA Sepolia', chainId: 91342, symbol: 'ETH', rpcUrl: 'https://sepolia-rpc.giwa.io', explorerUrl: 'https://sepolia-explorer.giwa.io' },
   { key: 'ink_sepolia', group: 'testnet', name: 'Ink Sepolia Testnet', chainId: 763373, symbol: 'ETH', rpcUrl: 'https://rpc-gel-sepolia.inkonchain.com', explorerUrl: 'https://explorer-sepolia.inkonchain.com' },
   { key: 'base_sepolia', group: 'testnet', name: 'Base Sepolia Testnet', chainId: 84532, symbol: 'ETH', rpcUrl: 'https://sepolia.base.org', explorerUrl: 'https://sepolia.basescan.org' },
   { key: 'unichain_sepolia', group: 'testnet', name: 'Unichain Sepolia Testnet', chainId: 1301, symbol: 'ETH', rpcUrl: 'https://sepolia.unichain.org', explorerUrl: 'https://sepolia.uniscan.xyz' },
   { key: 'soneium_minato', group: 'testnet', name: 'Soneium Minato Testnet', chainId: 1946, symbol: 'ETH', rpcUrl: 'https://rpc.minato.soneium.org', explorerUrl: 'https://soneium-minato.blockscout.com' },
-  { key: 'abstract_sepolia', group: 'testnet', name: 'Abstract Sepolia Testnet', chainId: 11124, symbol: 'ETH', rpcUrl: 'https://api.testnet.abs.xyz', explorerUrl: 'https://sepolia.abscan.org' },
   { key: 'op_sepolia', group: 'testnet', name: 'OP Sepolia Testnet', chainId: 11155420, symbol: 'ETH', rpcUrl: 'https://sepolia.optimism.io', explorerUrl: 'https://sepolia-optimism.etherscan.io' },
   { key: 'arb_sepolia', group: 'testnet', name: 'Arbitrum Sepolia Testnet', chainId: 421614, symbol: 'ETH', rpcUrl: 'https://sepolia-rollup.arbitrum.io/rpc', explorerUrl: 'https://sepolia.arbiscan.io' },
   { key: 'eth_sepolia', group: 'testnet', name: 'Ethereum Sepolia Testnet', chainId: 11155111, symbol: 'ETH', rpcUrl: 'https://ethereum-sepolia-rpc.publicnode.com', explorerUrl: 'https://sepolia.etherscan.io' },
@@ -14,7 +15,7 @@ const PRESETS = [
   { key: 'ink', group: 'mainnet', name: 'Ink Mainnet', chainId: 57073, symbol: 'ETH', rpcUrl: 'https://rpc-gel.inkonchain.com', explorerUrl: 'https://explorer.inkonchain.com' },
   { key: 'base', group: 'mainnet', name: 'Base Mainnet', chainId: 8453, symbol: 'ETH', rpcUrl: 'https://mainnet.base.org', explorerUrl: 'https://basescan.org' },
   { key: 'soneium', group: 'mainnet', name: 'Soneium Mainnet', chainId: 1868, symbol: 'ETH', rpcUrl: 'https://rpc.soneium.org', explorerUrl: 'https://soneium.blockscout.com' },
-  { key: 'abstract', group: 'mainnet', name: 'Abstract Mainnet', chainId: 2741, symbol: 'ETH', rpcUrl: 'https://api.mainnet.abs.xyz', explorerUrl: 'https://abscan.org' },
+  { key: 'abstract', group: 'mainnet', name: 'Abstract (đóng 15/12/2026 – chỉ để rút tiền)', chainId: 2741, symbol: 'ETH', rpcUrl: 'https://api.mainnet.abs.xyz', explorerUrl: 'https://abscan.org' },
   { key: 'unichain', group: 'mainnet', name: 'Unichain Mainnet', chainId: 130, symbol: 'ETH', rpcUrl: 'https://mainnet.unichain.org', explorerUrl: 'https://uniscan.xyz' },
   { key: 'etherlink', group: 'mainnet', name: 'Etherlink Mainnet', chainId: 42793, symbol: 'XTZ', rpcUrl: 'https://node.mainnet.etherlink.com', explorerUrl: 'https://explorer.etherlink.com' },
 ];
@@ -24,7 +25,7 @@ export default {
   name: '🦊 Cài nhanh mạng Testnet / Mainnet vào MetaMask',
   category: 'MetaMask',
   description:
-    'Tự động thêm sẵn các mạng Testnet (0$) hoặc Mainnet L2 (Ink, Base, Soneium, Abstract, Unichain, Etherlink…) vào MetaMask chỉ bằng 1 bấm — không cần nhập RPC hay Private Key!',
+    'Tự động thêm sẵn các mạng Testnet (0$) hoặc Mainnet L2 (Arc, GIWA, Ink, Base, Soneium, Unichain…) vào MetaMask chỉ bằng 1 bấm — không cần nhập RPC hay Private Key!',
   params: [
     {
       key: 'pack',

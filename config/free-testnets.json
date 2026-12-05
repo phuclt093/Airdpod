@@ -1,5 +1,5 @@
 {
-  "_huong_dan": "verifiedAt = ngày kiểm tra lại thông tin gần nhất (Radar gắn cờ ⚠️ khi quá 30 ngày). cloudFarm = có cho Cloud Auto-Farm chạy mặc định hay không. minBalance/amountRange tính theo đồng gas của mạng. erc20 = token ERC-20 dùng cho hành động chuyển/approve. Mọi thông số mạng lấy từ docs chính thức.",
+  "_huong_dan": "verifiedAt = ngày kiểm tra lại thông tin gần nhất (Radar gắn cờ ⚠️ khi quá 30 ngày). cloudFarm = có cho Cloud Auto-Farm chạy mặc định hay không. minBalance/amountRange tính theo đồng gas của mạng. erc20 = token ERC-20 dùng cho hành động chuyển/approve. Mọi thông số mạng lấy từ docs chính thức. startedAt = ngày chương trình/testnet bắt đầu (Radar dùng để đánh giá kèo mới hay cũ; để trống = chưa rõ).",
   "testnets": [
     {
       "id": "tn_arc_testnet",
@@ -8,7 +8,11 @@
       "symbol": "USDC",
       "rpcUrl": "https://rpc.testnet.arc.io",
       "wethAddress": "",
-      "erc20": { "symbol": "USDC", "address": "0x3600000000000000000000000000000000000000", "decimals": 6 },
+      "erc20": {
+        "symbol": "USDC",
+        "address": "0x3600000000000000000000000000000000000000",
+        "decimals": 6
+      },
       "explorerUrl": "https://explorer.testnet.arc.io",
       "faucetUrl": "https://faucet.circle.com",
       "appUrl": "https://docs.arc.io/integrate/connect-to-arc",
@@ -17,9 +21,13 @@
       "expectedSymbol": "",
       "cloudFarm": true,
       "minBalance": 1,
-      "amountRange": [0.001, 0.02],
+      "amountRange": [
+        0.001,
+        0.02
+      ],
       "verifiedAt": "2026-12-05",
-      "note": "L1 của Circle, gas trả bằng USDC (faucet.circle.com, không cần tài khoản). Chưa có airdrop/points chính thức cho testnet; thông tin về token ARC đang mâu thuẫn giữa các nguồn. Trang nào bảo 'ví testnet của bạn đủ điều kiện' là lừa đảo."
+      "note": "L1 của Circle, gas trả bằng USDC (faucet.circle.com, không cần tài khoản). Chưa có airdrop/points chính thức cho testnet; thông tin về token ARC đang mâu thuẫn giữa các nguồn. Trang nào bảo 'ví testnet của bạn đủ điều kiện' là lừa đảo.",
+      "startedAt": "2025-10-28"
     },
     {
       "id": "tn_giwa_sepolia",
@@ -36,9 +44,13 @@
       "expectedSymbol": "",
       "cloudFarm": true,
       "minBalance": 0.0005,
-      "amountRange": [0.00001, 0.00006],
+      "amountRange": [
+        0.00001,
+        0.00006
+      ],
       "verifiedAt": "2026-12-05",
-      "note": "L2 OP Stack của Upbit (Dunamu), vẫn đang testnet, chưa có token. Upbit đã cảnh báo các trang giả mạo 'mainnet/token GIWA'. Faucet chỉ cho 0.005 ETH/24h (thêm Nodit faucet 0.01 ETH/24h)."
+      "note": "L2 OP Stack của Upbit (Dunamu), vẫn đang testnet, chưa có token. Upbit đã cảnh báo các trang giả mạo 'mainnet/token GIWA'. Faucet chỉ cho 0.005 ETH/24h (thêm Nodit faucet 0.01 ETH/24h).",
+      "startedAt": "2025-09-01"
     },
     {
       "id": "tn_ink_sepolia",
@@ -55,9 +67,13 @@
       "expectedSymbol": "INK",
       "cloudFarm": true,
       "minBalance": 0.0004,
-      "amountRange": [0.00002, 0.00008],
+      "amountRange": [
+        0.00002,
+        0.00008
+      ],
       "verifiedAt": "2026-12-05",
-      "note": "Token $INK đã xác nhận nhưng TGE chưa có ngày (dự đoán T7–T9/2026 đã trôi qua). Airdrop nghiêng về hoạt động MAINNET (Kraken Pro, Tydro, Nado) — farm testnet chỉ là phụ, giá trị thấp."
+      "note": "Token $INK đã xác nhận nhưng TGE chưa có ngày (dự đoán T7–T9/2026 đã trôi qua). Airdrop nghiêng về hoạt động MAINNET (Kraken Pro, Tydro, Nado) — farm testnet chỉ là phụ, giá trị thấp.",
+      "startedAt": "2024-10-24"
     },
     {
       "id": "tn_base_sepolia",
@@ -74,9 +90,13 @@
       "expectedSymbol": "",
       "cloudFarm": true,
       "minBalance": 0.0004,
-      "amountRange": [0.00002, 0.00008],
+      "amountRange": [
+        0.00002,
+        0.00008
+      ],
       "verifiedAt": "2026-12-05",
-      "note": "Base mới chỉ 'đang cân nhắc' ra token (BaseCamp 2025), chưa có ngày. Nếu có, gần như chắc chắn xét hoạt động mainnet — testnet chủ yếu để luyện tay và làm mạng gas cho các dApp testnet khác."
+      "note": "Base mới chỉ 'đang cân nhắc' ra token (BaseCamp 2025), chưa có ngày. Nếu có, gần như chắc chắn xét hoạt động mainnet — testnet chủ yếu để luyện tay và làm mạng gas cho các dApp testnet khác.",
+      "startedAt": "2023-08-09"
     },
     {
       "id": "tn_soneium_minato",
@@ -93,9 +113,13 @@
       "expectedSymbol": "SONEIUM",
       "cloudFarm": false,
       "minBalance": 0.0004,
-      "amountRange": [0.00002, 0.00008],
+      "amountRange": [
+        0.00002,
+        0.00008
+      ],
       "verifiedAt": "2026-12-05",
-      "note": "Soneium công bố token $SONEIUM ngày 26/10/2026 (chưa có ngày TGE, chưa công bố airdrop). Mainnet đã chạy lâu nên testnet Minato gần như không có giá trị farm — tắt Cloud Farm mặc định."
+      "note": "Soneium công bố token $SONEIUM ngày 26/10/2026 (chưa có ngày TGE, chưa công bố airdrop). Mainnet đã chạy lâu nên testnet Minato gần như không có giá trị farm — tắt Cloud Farm mặc định.",
+      "startedAt": "2024-08-28"
     },
     {
       "id": "tn_abstract_sepolia",
@@ -108,13 +132,17 @@
       "faucetUrl": "https://faucet.triangleplatform.com/abstract/testnet",
       "appUrl": "https://www.abs.xyz/",
       "announcedDate": "2024-07-01",
-      "tgeHint": "unreleased",
+      "tgeHint": "dead",
       "expectedSymbol": "",
       "cloudFarm": false,
       "minBalance": 0.0004,
-      "amountRange": [0.00002, 0.00008],
+      "amountRange": [
+        0.00002,
+        0.00008
+      ],
       "verifiedAt": "2026-12-05",
-      "note": "Abstract tính XP/huy hiệu trên MAINNET (Abstract Portal), testnet không được tính — tắt Cloud Farm mặc định."
+      "note": "☠️ ABSTRACT ĐÓNG CỬA CHAIN NGÀY 15/12/2026 (công bố 6/10, Igloo quyết định KHÔNG ra token Abstract). Không farm nữa. Còn tài sản trên Abstract mainnet thì bridge ra trước 15/12 qua Migration Hub / native-bridge.abs.xyz (chờ ~3 giờ).",
+      "startedAt": "2024-07-01"
     },
     {
       "id": "tn_op_sepolia",
@@ -131,9 +159,13 @@
       "expectedSymbol": "OP",
       "cloudFarm": false,
       "minBalance": 0.0004,
-      "amountRange": [0.00002, 0.00008],
+      "amountRange": [
+        0.00002,
+        0.00008
+      ],
       "verifiedAt": "2026-12-05",
-      "note": "Token $OP đã phát hành — chỉ giữ làm mạng gas/cầu nối testnet."
+      "note": "Token $OP đã phát hành — chỉ giữ làm mạng gas/cầu nối testnet.",
+      "startedAt": "2022-05-31"
     },
     {
       "id": "tn_arb_sepolia",
@@ -150,9 +182,13 @@
       "expectedSymbol": "ARB",
       "cloudFarm": false,
       "minBalance": 0.0004,
-      "amountRange": [0.00002, 0.00008],
+      "amountRange": [
+        0.00002,
+        0.00008
+      ],
       "verifiedAt": "2026-12-05",
-      "note": "Token $ARB đã phát hành — chỉ giữ làm mạng test kỹ thuật."
+      "note": "Token $ARB đã phát hành — chỉ giữ làm mạng test kỹ thuật.",
+      "startedAt": "2023-03-23"
     },
     {
       "id": "tn_eth_sepolia",
@@ -169,9 +205,13 @@
       "expectedSymbol": "ETH",
       "cloudFarm": false,
       "minBalance": 0.0004,
-      "amountRange": [0.00002, 0.00008],
+      "amountRange": [
+        0.00002,
+        0.00008
+      ],
       "verifiedAt": "2026-12-05",
-      "note": "Mạng testnet gốc để xin ETH test rồi bridge sang L2 testnet (ví dụ GIWA)."
+      "note": "Mạng testnet gốc để xin ETH test rồi bridge sang L2 testnet (ví dụ GIWA).",
+      "startedAt": "2022-10-01"
     }
   ],
   "watchOnly": [
@@ -181,10 +221,11 @@
       "kind": "Testnet AI/GPU (không phải EVM)",
       "status": "live",
       "verifiedAt": "2026-12-05",
-      "appUrl": "https://flop.finance/official/",
+      "appUrl": "https://flop.finance/testnet/",
       "docsUrl": "https://docs.flop.network/docs/testnet-and-timeline",
       "faucetUrl": "https://faucet.flop.network",
-      "note": "Testnet ĐANG CHẠY: đóng góp (miner/agent) nhận voucher tính vào Genesis airdrop. Cần DID + ví SubWallet; faucet 10 FLOP test/ví/24h, cập nhật 2/12 tách pool ví mới/ví hoạt động và CẤM tự mine cho chính mình. Dùng endpoint inference miễn phí thì KHÔNG được tính điểm. Kiểm tra faucet.flop.network/chain phải trả về genesis testnet trước khi xin."
+      "note": "Testnet MỞ 24/11/2026 (tối đa ~90 ngày, mainnet Q1/2027), voucher bắt đầu tính từ 30/11 — làm trước đó KHÔNG được tính. 20% tổng cung dự kiến cho testnet. Cần DID + ví SubWallet; faucet 10 FLOP test/ví/24h, tách pool ví mới/ví hoạt động, CẤM tự mine cho chính mình; dùng endpoint inference miễn phí thì KHÔNG được điểm. Kiểm tra faucet.flop.network/chain trả về genesis testnet trước khi xin.",
+      "startedAt": "2026-11-24"
     },
     {
       "id": "w_tempo",
@@ -196,7 +237,8 @@
       "rpcUrl": "https://rpc.moderato.tempo.xyz",
       "appUrl": "https://tempo.xyz",
       "docsUrl": "https://docs.tempo.xyz/docs/quickstart/faucet",
-      "note": "Chain ID 42431, không có native token (phí trả bằng stablecoin). Faucet là RPC method tempo_fundAddress (cấp pathUSD/AlphaUSD/BetaUSD/ThetaUSD). Chưa có token hay airdrop xác nhận — kèo cược sớm vào Stripe. Chưa đưa vào Cloud Farm vì giao dịch dùng phí stablecoin cần kiểm thử riêng."
+      "note": "Public testnet từ 9/12/2025, Moderato từ 18/1/2026 (đã gần 1 năm). Chain ID 42431, không có native token (phí trả bằng stablecoin). Faucet là RPC method tempo_fundAddress (cấp pathUSD/AlphaUSD/BetaUSD/ThetaUSD). Chưa có token hay airdrop xác nhận — kèo cược sớm vào Stripe. Chưa đưa vào Cloud Farm vì giao dịch dùng phí stablecoin cần kiểm thử riêng.",
+      "startedAt": "2026-01-18"
     },
     {
       "id": "w_genlayer",
@@ -205,7 +247,73 @@
       "status": "live",
       "verifiedAt": "2026-12-05",
       "appUrl": "https://portal.genlayer.foundation",
-      "note": "Token GEN đã đặt tên và mở đăng ký airdrop, CEO kỳ vọng mainnet trong tháng 12/2026 nhưng chưa có ngày TGE. Season 2 tính điểm theo đóng góp thật (deploy contract có chức năng, bài viết) — làm social không thì không đủ."
+      "note": "Season 2 bắt đầu 26/10/2026 (Season 1 đã snapshot 25/10). Token GEN đã đặt tên và mở đăng ký airdrop, CEO kỳ vọng mainnet trong tháng 12/2026 nhưng chưa có ngày TGE. Season 2 tính điểm theo đóng góp thật (deploy contract có chức năng, bài viết) — làm social không thì không đủ.",
+      "startedAt": "2026-10-26"
+    },
+    {
+      "id": "w_asentum",
+      "name": "Asentum (L1 hậu lượng tử)",
+      "kind": "Incentivized testnet – XP",
+      "status": "live",
+      "verifiedAt": "2026-12-05",
+      "appUrl": "https://airdrop.asentum.com",
+      "docsUrl": "https://asentum.com",
+      "note": "Season 1 mở từ 17/9/2026, dành 60 triệu ASE (6% tổng cung) cho testnet. XP theo 6 nhóm: giao dịch (trần 50 XP/ngày), swap (trần 150 XP/ngày), thêm thanh khoản, chạy validator (XP cao nhất), báo lỗi, giới thiệu. Còn mở ít nhất tới 16/11, chưa công bố ngày kết thúc và tỉ lệ đổi XP→ASE.",
+      "startedAt": "2026-09-17"
+    },
+    {
+      "id": "w_elyon",
+      "name": "Elyon Quest (Elyon Chain)",
+      "kind": "Testnet quest – PTS",
+      "status": "unverified",
+      "verifiedAt": "2026-12-05",
+      "startedAt": "2026-08-10",
+      "appUrl": "https://airdrop.elyon.network",
+      "note": "Testnet quest tính điểm PTS trên bảng xếp hạng, token ELN dự kiến TGE Q4/2026. Tới 16/11 chưa công bố tỉ lệ PTS→ELN hay ngày snapshot. Link airdrop.elyon.network lấy từ trang tổng hợp — đối chiếu với X chính thức trước khi kết nối ví."
+    },
+    {
+      "id": "w_canopy",
+      "name": "Canopy Network ($CNPY)",
+      "kind": "Testnet appchain – points",
+      "status": "unverified",
+      "verifiedAt": "2026-12-05",
+      "appUrl": "",
+      "note": "Testnet từ 12/2/2026, nhiều trang tổng hợp nói 50% tổng cung cho cộng đồng và có cổng nộp điểm (28/8/2026). Ví EVM, faucet trong portal testnet. CHƯA tìm được domain chính thức qua nguồn độc lập và CMC đã có trang CNPY — kiểm tra X chính thức xem đã TGE chưa trước khi làm.",
+      "startedAt": "2026-02-12"
+    },
+    {
+      "id": "w_dac",
+      "name": "DAC Quantum Chain (điểm QE)",
+      "kind": "Testnet L1 – points",
+      "status": "live",
+      "verifiedAt": "2026-12-05",
+      "appUrl": "https://dacblockchain.gitbook.io/docs/development/obtaining-testnet-dacc-faucet",
+      "docsUrl": "https://dacblockchain.gitbook.io/docs",
+      "faucetUrl": "https://faucet.dachain.tech",
+      "note": "Faucet chính thức (theo docs) cấp DACC test, khoảng 1 DACC/8 giờ; đốt DACC để nhận điểm QE (1 DACC = 1.000 QE theo các guide). Chưa xác nhận airdrop, tỉ lệ QE→token hay ngày snapshot — kèo cược nhẹ, làm nhanh mỗi ngày.",
+      "startedAt": ""
+    },
+    {
+      "id": "w_depined",
+      "name": "DePINed (extension chia sẻ băng thông)",
+      "kind": "DePIN – extension",
+      "status": "live",
+      "verifiedAt": "2026-12-05",
+      "appUrl": "https://chromewebstore.google.com/detail/depined-v2/pjlappmodaidbdjhmhifbnnmmkkicjoc",
+      "note": "Extension Chrome cập nhật bản 3.0.10 ngày 23/11/2026: treo trình duyệt chia sẻ băng thông để nhận Points → $DePIN. Có thể cần mã mời. Cài đúng link Chrome Web Store, nên dùng 1 profile Chrome riêng không có ví chính.",
+      "startedAt": ""
+    },
+    {
+      "id": "w_sekai",
+      "name": "Sekai Finance (HyperEVM testnet)",
+      "kind": "Testnet DeFi",
+      "status": "unverified",
+      "verifiedAt": "2026-12-05",
+      "chainId": 998,
+      "rpcUrl": "https://rpc.hyperliquid-testnet.xyz/evm",
+      "appUrl": "https://x.com/Sekai_fi",
+      "note": "LST trên Hyperliquid, testnet chạy trên HyperEVM (chain 998, faucet HYPE test của Alchemy/Chainstack). Chưa xác nhận points/token, chưa có link app chính thức được xác minh — chỉ theo dõi X.",
+      "startedAt": ""
     },
     {
       "id": "w_ghostdrive",
@@ -214,7 +322,8 @@
       "status": "unverified",
       "verifiedAt": "2026-12-05",
       "appUrl": "",
-      "note": "Chỉ thấy trên trang tổng hợp (airdropalert): points cho $DRIVE, faucet 369 tDRIVE/ngày trên Base Sepolia. CHƯA xác minh được nguồn chính thức — đừng kết nối ví cho tới khi tìm được website/X chính chủ."
+      "note": "Chỉ thấy trên trang tổng hợp (airdropalert): points cho $DRIVE, faucet 369 tDRIVE/ngày trên Base Sepolia, mainnet dự kiến 6/3/2027. CHƯA xác minh được nguồn chính thức — đừng kết nối ví cho tới khi tìm được website/X chính chủ.",
+      "startedAt": ""
     }
   ],
   "tgeWatchlist": [
@@ -270,10 +379,10 @@
       "llamaChain": "Abstract",
       "costType": "mainnet-activity",
       "announcedDate": "2024-07-01",
-      "tgeHint": "unreleased",
+      "tgeHint": "dead",
       "expectedSymbol": "",
       "verifiedAt": "2026-12-05",
-      "tgeNote": "Consumer L2 hệ Igloo/Pudgy Penguins, XP & huy hiệu tính trên mainnet. Chưa có thông tin token mới.",
+      "tgeNote": "☠️ Chain đóng cửa 15/12/2026, Igloo đã từ chối ra token Abstract → không có airdrop. Rút hết tài sản ra trước hạn (sau 15/12 không có cách lấy lại).",
       "appUrl": "https://www.abs.xyz/",
       "faucetUrl": "",
       "announcementUrl": "https://x.com/AbstractChain"

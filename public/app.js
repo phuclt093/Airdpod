@@ -229,10 +229,13 @@ function renderTgeTracker() {
   }
   grid.innerHTML = items
     .map((it) => {
-      const stCls = it.tgeState === 'published' ? 'badge-ok' : it.tgeState === 'confirmed' ? 'badge-warn' : 'badge-primary';
-      const costBadge = it.costType === 'free-testnet'
-        ? '<span class="badge badge-ok">🆓 Free Testnet</span>'
-        : '<span class="badge">💵 Mainnet</span>';
+      const dead = it.tgeState === 'dead';
+      const stCls = dead ? 'badge-err' : it.tgeState === 'published' ? 'badge-ok' : it.tgeState === 'confirmed' ? 'badge-warn' : 'badge-primary';
+      const costBadge = dead
+        ? '<span class="badge badge-err">☠️ Đóng cửa</span>'
+        : it.costType === 'free-testnet'
+          ? '<span class="badge badge-ok">🆓 Free Testnet</span>'
+          : '<span class="badge">💵 Mainnet</span>';
       const preset = findChainPreset(it.name, it.costType === 'free-testnet');
       return `
         <div class="radar-card">
@@ -254,7 +257,7 @@ function renderTgeTracker() {
             </div>
             <div class="row gap-8 wrap">
               ${preset ? `<button class="btn btn-secondary btn-sm" data-add-preset-net="${esc(preset.key)}" title="Thêm mạng ${esc(preset.name)} vào MetaMask (0 Private Key)">🦊 + ${esc(preset.name)}</button>` : ''}
-              <button class="btn btn-primary btn-sm" data-propose-tge="${esc(it.id)}">🛠️ Đề xuất Farm</button>
+              ${dead ? '' : `<button class="btn btn-primary btn-sm" data-propose-tge="${esc(it.id)}">🛠️ Đề xuất Farm</button>`}
             </div>
           </div>
         </div>
@@ -650,6 +653,9 @@ function renderRadar() {
 
   const items = (feed.items || []).filter((it) => {
     if (tagFilter === 'free-testnet' && it.costType !== 'free-testnet' && it.source !== 'free-testnet') return false;
+    if (tagFilter === 'watch' && it.source !== 'watch') return false;
+    if (tagFilter === 'fresh' && !((it.source === 'watch' || it.source === 'free-testnet') && it.startedAt && it.ageDays <= 120)) return false;
+    if (tagFilter === 'free' && it.source !== 'watch' && it.source !== 'free-testnet') return false;
     if (tagFilter === 'tier-s' && it.tier !== 'S') return false;
     if (tagFilter === 'chain' && it.source !== 'tokenless-chain') return false;
     if (tagFilter === 'boom' && !(typeof it.change7d === 'number' && it.change7d >= 20)) return false;
@@ -689,7 +695,9 @@ function renderRadar() {
           </div>
           <div class="row gap-8 wrap">
             <span class="badge badge-primary">${esc(it.category)}</span>
-            ${it.announcedDate || it.listedAt ? `<span class="badge">📅 Công bố: ${esc(it.announcedDate || it.listedAt)}</span>` : ''}
+            ${it.startedAt
+              ? `<span class="badge ${it.ageDays <= 90 ? 'badge-ok' : it.ageDays > 365 ? 'badge-err' : ''}">🚀 Mở từ: ${esc(it.startedAt)} (${it.ageDays} ngày)</span>`
+              : it.announcedDate || it.listedAt ? `<span class="badge">📅 Công bố: ${esc(it.announcedDate || it.listedAt)}</span>` : ''}
             ${moneyBadges.join('')}
             ${(it.chains || []).slice(0, 3).map((c) => `<span class="badge">${esc(c)}</span>`).join('')}
           </div>

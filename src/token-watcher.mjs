@@ -90,7 +90,10 @@ export async function runTokenPublishWatcher({ writeToFile = true, notifyOnLaunc
     // Xác định trạng thái TGE trực quan
     let tgeState = 'unreleased'; // unreleased | confirmed | published
     let tgeLabel = '⚪ Chưa ra Token (Đang farm sớm)';
-    if (published) {
+    if (w.tgeHint === 'dead') {
+      tgeState = 'dead';
+      tgeLabel = '☠️ Đã đóng cửa — không có airdrop';
+    } else if (published) {
       tgeState = 'published';
       tgeLabel = `🟢 ĐÃ PUBLISH TOKEN ($${detectedSymbol})`;
     } else if (w.tgeHint === 'confirmed') {
@@ -99,7 +102,7 @@ export async function runTokenPublishWatcher({ writeToFile = true, notifyOnLaunc
     }
 
     const prev = prevMap.get(w.id);
-    const justPublished = published && prev && prev.tgeState !== 'published';
+    const justPublished = published && tgeState === 'published' && prev && prev.tgeState !== 'published';
 
     const item = {
       id: w.id,
@@ -125,7 +128,7 @@ export async function runTokenPublishWatcher({ writeToFile = true, notifyOnLaunc
   }
 
   // Sắp xếp: vừa publish lên đầu -> đã xác nhận sắp TGE -> chưa ra token
-  const order = { published: 0, confirmed: 1, unreleased: 2 };
+  const order = { published: 0, confirmed: 1, unreleased: 2, dead: 3 };
   results.sort((a, b) => (order[a.tgeState] ?? 9) - (order[b.tgeState] ?? 9) || b.tvl - a.tvl);
 
   const output = {
