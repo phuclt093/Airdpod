@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T09:40:37.380Z",
+  "generatedAt": "2026-12-05T09:53:41.134Z",
   "publishedCount": 0,
   "confirmedCount": 2,
   "items": [
@@ -8,23 +8,25 @@
       "name": "Ink (Kraken L2)",
       "kind": "chain",
       "costType": "free-testnet",
+      "announcedDate": "2024-10-24",
       "tgeState": "confirmed",
       "tgeLabel": "🟡 Đã xác nhận có Token ($INK) — Chờ TGE",
       "published": false,
       "symbol": "INK",
       "geckoId": "",
       "tvl": 555663947.3300005,
-      "tgeNote": "Ink Foundation đã xác nhận phát hành token $INK cho cộng đồng & người dùng hệ sinh thái.",
+      "tgeNote": "Ink Foundation đã xác nhận phát hành token $INK (công bố kế hoạch token 2025) cho cộng đồng & người dùng hệ sinh thái.",
       "appUrl": "https://inkonchain.com/",
       "faucetUrl": "https://inkonchain.com/faucet",
       "announcementUrl": "https://x.com/inkonchain",
-      "checkedAt": "2026-12-05T09:40:37.379Z"
+      "checkedAt": "2026-12-05T09:53:41.133Z"
     },
     {
       "id": "tge_tydro",
       "name": "Tydro (Ink Lending)",
       "kind": "protocol",
       "costType": "mainnet-capital",
+      "announcedDate": "2025-03-01",
       "tgeState": "confirmed",
       "tgeLabel": "🟡 Đã xác nhận có Token ($INK / TYDRO) — Chờ TGE",
       "published": false,
@@ -35,13 +37,14 @@
       "appUrl": "https://tydro.com/",
       "faucetUrl": "",
       "announcementUrl": "https://x.com/tydrohq",
-      "checkedAt": "2026-12-05T09:40:37.380Z"
+      "checkedAt": "2026-12-05T09:53:41.134Z"
     },
     {
       "id": "tge_base",
       "name": "Base (Coinbase L2)",
       "kind": "chain",
       "costType": "free-testnet",
+      "announcedDate": "2023-08-09",
       "tgeState": "unreleased",
       "tgeLabel": "⚪ Chưa ra Token (Đang farm sớm)",
       "published": false,
@@ -52,13 +55,14 @@
       "appUrl": "https://base.org/",
       "faucetUrl": "https://www.alchemy.com/faucets/base-sepolia",
       "announcementUrl": "https://x.com/base",
-      "checkedAt": "2026-12-05T09:40:37.380Z"
+      "checkedAt": "2026-12-05T09:53:41.134Z"
     },
     {
       "id": "tge_arc",
       "name": "Arc Chain",
       "kind": "chain",
       "costType": "free-testnet",
+      "announcedDate": "2025-02-01",
       "tgeState": "unreleased",
       "tgeLabel": "⚪ Chưa ra Token (Đang farm sớm)",
       "published": false,
@@ -69,13 +73,14 @@
       "appUrl": "https://defillama.com/chain/Arc",
       "faucetUrl": "",
       "announcementUrl": "",
-      "checkedAt": "2026-12-05T09:40:37.380Z"
+      "checkedAt": "2026-12-05T09:53:41.134Z"
     },
     {
       "id": "tge_etherlink",
       "name": "Etherlink",
       "kind": "chain",
       "costType": "free-testnet",
+      "announcedDate": "2024-06-01",
       "tgeState": "unreleased",
       "tgeLabel": "⚪ Chưa ra Token (Đang farm sớm)",
       "published": false,
@@ -85,14 +90,15 @@
       "tgeNote": "EVM L2 hệ Tezos, chưa có token riêng trên DeFiLlama.",
       "appUrl": "https://www.etherlink.com/",
       "faucetUrl": "",
-      "announcementUrl": "https://x.com/etherlink",
-      "checkedAt": "2026-12-05T09:40:37.380Z"
+      "announcementUrl": "",
+      "checkedAt": "2026-12-05T09:53:41.134Z"
     },
     {
       "id": "tge_soneium",
       "name": "Soneium (Sony L2)",
       "kind": "chain",
       "costType": "free-testnet",
+      "announcedDate": "2024-08-28",
       "tgeState": "unreleased",
       "tgeLabel": "⚪ Chưa ra Token (Đang farm sớm)",
       "published": false,
@@ -103,13 +109,14 @@
       "appUrl": "https://soneium.org/",
       "faucetUrl": "https://console.optimism.io/faucet",
       "announcementUrl": "https://x.com/soneium",
-      "checkedAt": "2026-12-05T09:40:37.380Z"
+      "checkedAt": "2026-12-05T09:53:41.134Z"
     },
     {
       "id": "tge_abstract",
       "name": "Abstract Chain",
       "kind": "chain",
       "costType": "free-testnet",
+      "announcedDate": "2024-07-01",
       "tgeState": "unreleased",
       "tgeLabel": "⚪ Chưa ra Token (Đang farm sớm)",
       "published": false,
@@ -118,9 +125,9 @@
       "tvl": 1766473.842667009,
       "tgeNote": "Consumer L2 của hệ Igloo / Pudgy Penguins, có hệ thống XP & huy hiệu, chưa ra token.",
       "appUrl": "https://www.abs.xyz/",
-      "faucetUrl": "",
+      "faucetUrl": "https://faucet.triangleplatform.com/abstract/testnet",
       "announcementUrl": "https://x.com/AbstractChain",
-      "checkedAt": "2026-12-05T09:40:37.380Z"
+      "checkedAt": "2026-12-05T09:53:41.134Z"
     }
   ]
 }

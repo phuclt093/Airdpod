@@ -106,6 +106,7 @@ export async function runTokenPublishWatcher({ writeToFile = true, notifyOnLaunc
       name: w.name,
       kind: w.kind || 'chain',
       costType: w.costType || 'free-testnet',
+      announcedDate: w.announcedDate || '',
       tgeState,
       tgeLabel,
       published,

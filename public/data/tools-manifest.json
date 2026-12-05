@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-05T09:45:52.191Z",
-  "total": 7,
-  "webRunnable": 6,
+  "generatedAt": "2026-12-05T09:53:36.082Z",
+  "total": 9,
+  "webRunnable": 8,
   "tools": [
     {
       "id": "metamask-network-setup",
@@ -19,6 +19,35 @@
       ],
       "web": true,
       "updatedAt": "2026-12-05T09:45:13.503Z"
+    },
+    {
+      "id": "base-sepolia-farm",
+      "file": "base-sepolia-farm.mjs",
+      "name": "🚜 Base Sepolia — Auto Farm On-chain (MetaMask)",
+      "category": "Auto-Farm",
+      "description": "Tự động thêm/chuyển MetaMask sang Base Sepolia (Free 0$), kiểm tra tx count và chạy chuỗi giao dịch Wrap/Unwrap WETH + tự ping giữ active hằng ngày.",
+      "params": [
+        {
+          "key": "amountEth",
+          "label": "Số lượng ETH test mỗi lệnh (vd: 0.00005)",
+          "type": "number",
+          "default": 0.00005
+        },
+        {
+          "key": "doUnwrap",
+          "label": "Tự động Unwrap trả ETH về ví ngay sau khi Wrap",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "doSelfPing",
+          "label": "Thêm 1 lệnh chuyển vi mô tự ping (đa dạng tx)",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "web": true,
+      "updatedAt": "2026-12-05T09:53:12.514Z"
     },
     {
       "id": "testnet-daily-farm-web",
@@ -48,6 +77,35 @@
       ],
       "web": true,
       "updatedAt": "2026-12-05T09:39:23.999Z"
+    },
+    {
+      "id": "ink-sepolia-farm",
+      "file": "ink-sepolia-farm.mjs",
+      "name": "🚜 Ink Sepolia ($INK) — Auto Farm On-chain (MetaMask)",
+      "category": "Auto-Farm",
+      "description": "Tự động thêm/chuyển MetaMask sang Ink Sepolia (Free 0$ — kèo $INK đã xác nhận token), kiểm tra tx count & chạy Wrap/Unwrap WETH giữ active hằng ngày.",
+      "params": [
+        {
+          "key": "amountEth",
+          "label": "Số lượng ETH test mỗi lệnh (vd: 0.00005)",
+          "type": "number",
+          "default": 0.00005
+        },
+        {
+          "key": "doUnwrap",
+          "label": "Tự động Unwrap trả ETH về ví ngay sau khi Wrap",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "doSelfPing",
+          "label": "Thêm 1 lệnh chuyển vi mô tự ping (đa dạng tx)",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "web": true,
+      "updatedAt": "2026-12-05T09:53:12.564Z"
     },
     {
       "id": "auto-discover-airdrops",

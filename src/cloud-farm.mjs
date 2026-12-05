@@ -15,7 +15,7 @@ const WETH_ABI = [
 ];
 
 // Chỉ cho phép chạy Cloud Auto-Farm trên danh sách Testnet chainId đã xác minh (chặn tuyệt đối Mainnet!)
-const ALLOWED_TESTNET_IDS = new Set([763373, 84532, 1301, 11155420, 421614, 11155111]);
+const ALLOWED_TESTNET_IDS = new Set([763373, 84532, 1946, 1301, 11155420, 421614, 11155111]);
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));

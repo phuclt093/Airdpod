@@ -5,15 +5,15 @@ import {
   saveLocalFirebaseConfig,
   clearLocalFirebaseConfig,
   createCloudSync,
-} from './cloud-sync.js?v=20261205e';
-import { runWebTool, stopWebRun } from './web-runner.js?v=20261205e';
+} from './cloud-sync.js?v=20261205f';
+import { runWebTool, stopWebRun } from './web-runner.js?v=20261205f';
 import {
   CHAIN_PRESETS,
   findChainPreset,
   createWalletConnector,
   formatShortAddress,
   switchOrAddNetwork,
-} from './wallet-connect.js?v=20261205e';
+} from './wallet-connect.js?v=20261205f';
 
 const LS_KEY = 'airdpod_pages_state_v1';
 const LS_REPO = 'airdpod_gh_repo';
@@ -238,7 +238,10 @@ function renderTgeTracker() {
             <strong>${esc(it.name)}</strong>
             ${costBadge}
           </div>
-          <div><span class="badge ${stCls}">${esc(it.tgeLabel)}</span></div>
+          <div class="row gap-8 wrap">
+            <span class="badge ${stCls}">${esc(it.tgeLabel)}</span>
+            ${it.announcedDate ? `<span class="badge">📅 Công bố: ${esc(it.announcedDate)}</span>` : ''}
+          </div>
           ${it.tvl > 0 ? `<div class="muted">TVL: $${(it.tvl / 1e6).toFixed(1)}M</div>` : ''}
           ${it.tgeNote ? `<p class="muted">${esc(it.tgeNote)}</p>` : ''}
           <div class="card-foot wrap">
@@ -321,6 +324,7 @@ function renderRadar() {
           </div>
           <div class="row gap-8 wrap">
             <span class="badge badge-primary">${esc(it.category)}</span>
+            ${it.announcedDate || it.listedAt ? `<span class="badge">📅 Công bố: ${esc(it.announcedDate || it.listedAt)}</span>` : ''}
             ${moneyBadges.join('')}
             ${(it.chains || []).slice(0, 3).map((c) => `<span class="badge">${esc(c)}</span>`).join('')}
           </div>

@@ -10,9 +10,10 @@
       "explorerUrl": "https://explorer-sepolia.inkonchain.com",
       "faucetUrl": "https://inkonchain.com/faucet",
       "appUrl": "https://inkonchain.com/",
+      "announcedDate": "2024-10-24",
       "tgeHint": "confirmed",
       "expectedSymbol": "INK",
-      "note": "Mạng Testnet của Ink (Kraken L2 — đã xác nhận có token $INK). Miễn phí 0$, hỗ trợ Auto Farm Wrap/Unwrap WETH hằng ngày."
+      "note": "Mạng Testnet của Ink (Kraken L2 — Ink Foundation đã xác nhận phát hành token $INK). Miễn phí 0$, hỗ trợ Auto Farm Wrap/Unwrap WETH hằng ngày."
     },
     {
       "id": "tn_base_sepolia",
@@ -24,23 +25,40 @@
       "explorerUrl": "https://sepolia.basescan.org",
       "faucetUrl": "https://www.alchemy.com/faucets/base-sepolia",
       "appUrl": "https://base.org/",
+      "announcedDate": "2023-08-09",
       "tgeHint": "unreleased",
       "expectedSymbol": "",
-      "note": "Testnet của Base (L2 TVL lớn nhất chưa ra token). Hợp luyện tx count và dùng làm gas cầu nối testnet."
+      "note": "Testnet của Base (L2 TVL lớn nhất chưa ra token). Hợp luyện tx count & tương tác on-chain free 0$."
     },
     {
-      "id": "tn_unichain_sepolia",
-      "name": "Unichain Sepolia Testnet",
-      "chainId": 1301,
+      "id": "tn_soneium_minato",
+      "name": "Soneium Minato Testnet",
+      "chainId": 1946,
       "symbol": "ETH",
-      "rpcUrl": "https://sepolia.unichain.org",
+      "rpcUrl": "https://rpc.minato.soneium.org",
       "wethAddress": "0x4200000000000000000000000000000000000006",
-      "explorerUrl": "https://sepolia.uniscan.xyz",
+      "explorerUrl": "https://soneium-minato.blockscout.com",
       "faucetUrl": "https://console.optimism.io/faucet",
-      "appUrl": "https://www.unichain.org/",
+      "appUrl": "https://soneium.org/",
+      "announcedDate": "2024-08-28",
       "tgeHint": "unreleased",
       "expectedSymbol": "",
-      "note": "Testnet L2 OP Stack của hệ Uniswap — free 0$, hỗ trợ Wrap/Unwrap WETH tự động."
+      "note": "Testnet của Soneium (L2 OP Stack do Sony hậu thuẫn — chưa có token gốc). Miễn phí 0$."
+    },
+    {
+      "id": "tn_abstract_sepolia",
+      "name": "Abstract Sepolia Testnet",
+      "chainId": 11124,
+      "symbol": "ETH",
+      "rpcUrl": "https://api.testnet.abs.xyz",
+      "wethAddress": "0x9EDCde0257F2386Ce177C3a7FCdd97787F0D841d",
+      "explorerUrl": "https://sepolia.abscan.org",
+      "faucetUrl": "https://faucet.triangleplatform.com/abstract/testnet",
+      "appUrl": "https://www.abs.xyz/",
+      "announcedDate": "2024-07-01",
+      "tgeHint": "unreleased",
+      "expectedSymbol": "",
+      "note": "Testnet của Abstract Chain (Consumer L2 hệ Igloo/Pudgy Penguins — chưa phát hành token)."
     },
     {
       "id": "tn_op_sepolia",
@@ -52,9 +70,10 @@
       "explorerUrl": "https://sepolia-optimism.etherscan.io",
       "faucetUrl": "https://console.optimism.io/faucet",
       "appUrl": "https://www.optimism.io/",
+      "announcedDate": "2022-05-31",
       "tgeHint": "published",
       "expectedSymbol": "OP",
-      "note": "Testnet gốc hệ Superchain — nguồn cầu nối gas sang Ink Sepolia / Base Sepolia / Unichain Sepolia."
+      "note": "Token $OP đã phát hành — chỉ giữ làm mạng gas/cầu nối Testnet (ẩn khỏi Radar săn kèo)."
     },
     {
       "id": "tn_arb_sepolia",
@@ -66,9 +85,10 @@
       "explorerUrl": "https://sepolia.arbiscan.io",
       "faucetUrl": "https://www.alchemy.com/faucets/arbitrum-sepolia",
       "appUrl": "https://arbitrum.io/",
+      "announcedDate": "2023-03-23",
       "tgeHint": "published",
       "expectedSymbol": "ARB",
-      "note": "Testnet Arbitrum — gas cực rẻ, phù hợp test hợp đồng và duy trì hoạt động ví EVM."
+      "note": "Token $ARB đã phát hành — chỉ giữ làm mạng test kỹ thuật (ẩn khỏi Radar săn kèo)."
     },
     {
       "id": "tn_eth_sepolia",
@@ -80,9 +100,10 @@
       "explorerUrl": "https://sepolia.etherscan.io",
       "faucetUrl": "https://cloud.google.com/application/web3/faucet/ethereum/sepolia",
       "appUrl": "https://sepolia.etherscan.io/",
+      "announcedDate": "2015-07-30",
       "tgeHint": "published",
       "expectedSymbol": "ETH",
-      "note": "Testnet chuẩn của Ethereum (lấy ETH miễn phí từ Google Cloud Web3 Faucet rồi bridge sang các L2 testnet)."
+      "note": "Mạng Testnet gốc để claim ETH test miễn phí rồi bridge sang các L2 testnet khác (ẩn khỏi Radar săn kèo)."
     }
   ],
   "tgeWatchlist": [
@@ -92,9 +113,10 @@
       "kind": "chain",
       "llamaChain": "Ink",
       "costType": "free-testnet",
+      "announcedDate": "2024-10-24",
       "tgeHint": "confirmed",
       "expectedSymbol": "INK",
-      "tgeNote": "Ink Foundation đã xác nhận phát hành token $INK cho cộng đồng & người dùng hệ sinh thái.",
+      "tgeNote": "Ink Foundation đã xác nhận phát hành token $INK (công bố kế hoạch token 2025) cho cộng đồng & người dùng hệ sinh thái.",
       "appUrl": "https://inkonchain.com/",
       "faucetUrl": "https://inkonchain.com/faucet",
       "announcementUrl": "https://x.com/inkonchain"
@@ -105,6 +127,7 @@
       "kind": "chain",
       "llamaChain": "Base",
       "costType": "free-testnet",
+      "announcedDate": "2023-08-09",
       "tgeHint": "unreleased",
       "expectedSymbol": "",
       "tgeNote": "L2 lớn nhất chưa có token; theo dõi sát mọi tín hiệu TGE trên DeFiLlama.",
@@ -118,6 +141,7 @@
       "kind": "chain",
       "llamaChain": "Soneium",
       "costType": "free-testnet",
+      "announcedDate": "2024-08-28",
       "tgeHint": "unreleased",
       "expectedSymbol": "",
       "tgeNote": "L2 OP Stack do Sony hậu thuẫn, chưa ra token gốc.",
@@ -131,11 +155,12 @@
       "kind": "chain",
       "llamaChain": "Abstract",
       "costType": "free-testnet",
+      "announcedDate": "2024-07-01",
       "tgeHint": "unreleased",
       "expectedSymbol": "",
       "tgeNote": "Consumer L2 của hệ Igloo / Pudgy Penguins, có hệ thống XP & huy hiệu, chưa ra token.",
       "appUrl": "https://www.abs.xyz/",
-      "faucetUrl": "",
+      "faucetUrl": "https://faucet.triangleplatform.com/abstract/testnet",
       "announcementUrl": "https://x.com/AbstractChain"
     },
     {
@@ -144,6 +169,7 @@
       "kind": "chain",
       "llamaChain": "Arc",
       "costType": "free-testnet",
+      "announcedDate": "2025-02-01",
       "tgeHint": "unreleased",
       "expectedSymbol": "",
       "tgeNote": "Chain TVL > $500M chưa phát hành token gốc trên DeFiLlama.",
@@ -157,6 +183,7 @@
       "kind": "protocol",
       "llamaSlug": "tydro",
       "costType": "mainnet-capital",
+      "announcedDate": "2025-03-01",
       "tgeHint": "confirmed",
       "expectedSymbol": "INK / TYDRO",
       "tgeNote": "Lending #1 trên Ink, đang phát TydroInkPoints qua Merkl (cần vốn Mainnet).",
@@ -170,12 +197,13 @@
       "kind": "chain",
       "llamaChain": "Etherlink",
       "costType": "free-testnet",
+      "announcedDate": "2024-06-01",
       "tgeHint": "unreleased",
       "expectedSymbol": "",
       "tgeNote": "EVM L2 hệ Tezos, chưa có token riêng trên DeFiLlama.",
       "appUrl": "https://www.etherlink.com/",
       "faucetUrl": "",
-      "announcementUrl": "https://x.com/etherlink"
+      "announcementUrl": ""
     }
   ]
 }

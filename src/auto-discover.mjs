@@ -136,10 +136,11 @@ export async function runAutoDiscovery({ writeToFile = true, maxItems = 60 } = {
   const seenKeys = new Set();
   const candidates = [];
 
-  // 0) Danh sách Kèo Testnet FREE 0$ (xác minh RPC sống thực tế + hỗ trợ Auto-Farm!)
+  // 0) Danh sách Kèo Testnet FREE 0$ CHƯA RA TOKEN (loại bỏ các mạng đã có token như ARB / OP / ETH!)
   try {
     const freeCfg = await loadFreeTestnetsConfig();
     for (const tn of freeCfg.testnets || []) {
+      if (tn.tgeHint === 'published') continue; // Đã ra token rồi -> không đưa vào Radar săn airdrop!
       let rpcLive = false;
       try {
         const res = await fetch(tn.rpcUrl, {
@@ -153,9 +154,8 @@ export async function runAutoDiscovery({ writeToFile = true, maxItems = 60 } = {
         rpcLive = false;
       }
       const isConfirmed = tn.tgeHint === 'confirmed';
-      const isUnreleased = tn.tgeHint === 'unreleased';
-      const score = isConfirmed ? 92 : isUnreleased ? 86 : 72;
-      const tier = score >= 75 ? 'S' : 'A';
+      const score = isConfirmed ? 92 : 86;
+      const tier = 'S';
       candidates.push({
         id: `rad_${tn.id}`,
         slug: tn.id,
@@ -167,7 +167,8 @@ export async function runAutoDiscovery({ writeToFile = true, maxItems = 60 } = {
         raisedMillions: 0,
         round: '',
         ageDays: 30,
-        listedAt: '',
+        announcedDate: tn.announcedDate || '',
+        listedAt: tn.announcedDate || '',
         url: tn.appUrl || tn.faucetUrl,
         faucetUrl: tn.faucetUrl || '',
         twitter: '',
@@ -182,7 +183,7 @@ export async function runAutoDiscovery({ writeToFile = true, maxItems = 60 } = {
         tags: [
           '🆓 Free 0$ Testnet',
           '🚜 Hỗ trợ Auto-Farm',
-          isConfirmed ? `🟡 Xác nhận Token ($${tn.expectedSymbol})` : isUnreleased ? '🪙 Chưa ra Token' : '⛓️ Testnet Gas/Bridge',
+          isConfirmed ? `🟡 Xác nhận Token ($${tn.expectedSymbol})` : '🪙 Chưa ra Token',
         ],
         reasons: [
           `Miễn phí 0$ — chạy được cả Farm 1-bấm MetaMask & Cloud Cron hằng ngày`,
@@ -252,6 +253,7 @@ export async function runAutoDiscovery({ writeToFile = true, maxItems = 60 } = {
       raisedMillions: 0,
       round: '',
       ageDays,
+      announcedDate: p.listedAt ? new Date(p.listedAt * 1000).toISOString().slice(0, 10) : '',
       listedAt: p.listedAt ? new Date(p.listedAt * 1000).toISOString().slice(0, 10) : '',
       url: p.url || (p.slug ? `https://defillama.com/protocol/${p.slug}` : ''),
       twitter: p.twitter ? `https://x.com/${p.twitter}` : '',
