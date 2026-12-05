@@ -5,15 +5,16 @@ import {
   saveLocalFirebaseConfig,
   clearLocalFirebaseConfig,
   createCloudSync,
-} from './cloud-sync.js?v=20261205j';
-import { runWebTool, stopWebRun, browserRpc } from './web-runner.js?v=20261205j';
+} from './cloud-sync.js?v=20261205k';
+import { runWebTool, stopWebRun, browserRpc } from './web-runner.js?v=20261205k';
 import {
   CHAIN_PRESETS,
   findChainPreset,
   createWalletConnector,
+  getEthereumProvider,
   formatShortAddress,
   switchOrAddNetwork,
-} from './wallet-connect.js?v=20261205j';
+} from './wallet-connect.js?v=20261205k';
 import {
   parseRepoSlug,
   normalizePrivateKey,
@@ -25,7 +26,7 @@ import {
   fetchRecentCloudRuns,
   getClassicTokenUrl,
   getFineGrainedTokenUrl,
-} from './cloud-setup.js?v=20261205j';
+} from './cloud-setup.js?v=20261205k';
 
 const LS_KEY = 'airdpod_pages_state_v1';
 const LS_REPO = 'airdpod_gh_repo';
@@ -2448,6 +2449,7 @@ function bindEvents() {
             computeStreak: computeLocalStreak,
             onLog: appendTerminalLog,
             connectedWallet: state.mm.address,
+            ethereum: getEthereumProvider(),
           });
           state.data.toolRuns = [rec, ...(state.data.toolRuns || [])].slice(0, 20);
           toast(`Tool "${runToolId}": ${rec.summary}`);

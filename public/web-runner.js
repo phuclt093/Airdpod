@@ -160,7 +160,7 @@ export function stopWebRun(runId) {
   return true;
 }
 
-export async function runWebTool(toolMeta, rawParams, { db, saveDb, todayKey, computeStreak, onLog, connectedWallet = '' }) {
+export async function runWebTool(toolMeta, rawParams, { db, saveDb, todayKey, computeStreak, onLog, connectedWallet = '', ethereum = null }) {
   if (!toolMeta.web) {
     throw new Error('Tool này cần chạy trên Local Server (npm start) hoặc GitHub Actions.');
   }
@@ -201,6 +201,31 @@ export async function runWebTool(toolMeta, rawParams, { db, saveDb, todayKey, co
     const def = mod.default;
     if (!def || typeof def.run !== 'function') throw new Error('Plugin không hợp lệ.');
 
+    const rawEth = ethereum || (typeof window !== 'undefined' ? window.ethereum || null : null);
+    // Bọc provider để tự xử lý lỗi 4100 (ví yêu cầu xác nhận lại quyền kết nối tài khoản)
+    const wrappedEth = rawEth
+      ? {
+          on: typeof rawEth.on === 'function' ? rawEth.on.bind(rawEth) : undefined,
+          removeListener: typeof rawEth.removeListener === 'function' ? rawEth.removeListener.bind(rawEth) : undefined,
+          async request(args) {
+            try {
+              return await rawEth.request(args);
+            } catch (err) {
+              const is4100 = err?.code === 4100 || /not been authorized/i.test(err?.message || '');
+              if (is4100 && args?.method === 'eth_sendTransaction') {
+                pushLog('warn', 'Ví báo chưa cấp quyền giao dịch (4100) — đang yêu cầu mở lại quyền kết nối ví...');
+                const accs = await rawEth.request({ method: 'eth_requestAccounts' });
+                if (Array.isArray(accs) && accs[0] && Array.isArray(args.params) && args.params[0]) {
+                  const tx = { ...args.params[0], from: accs[0] };
+                  return await rawEth.request({ method: 'eth_sendTransaction', params: [tx] });
+                }
+              }
+              throw err;
+            }
+          },
+        }
+      : null;
+
     const ctx = {
       runId,
       params,
@@ -211,7 +236,7 @@ export async function runWebTool(toolMeta, rawParams, { db, saveDb, todayKey, co
       saveDb: async () => saveDb?.(),
       rpc: browserRpc,
       radar: browserRadar,
-      ethereum: typeof window !== 'undefined' ? window.ethereum || null : null,
+      ethereum: wrappedEth,
       connectedWallet,
       notify: async () => {
         pushLog('warn', 'Thông báo Telegram/Discord chỉ gửi được khi chạy Local (npm start) để giữ bí mật token.');
@@ -229,7 +254,11 @@ export async function runWebTool(toolMeta, rawParams, { db, saveDb, todayKey, co
     pushLog('ok', `Hoàn tất: ${summary}`);
   } catch (err) {
     status = ac.signal.aborted ? 'stopped' : 'error';
-    summary = err?.message || String(err);
+    const rawMsg = err?.message || String(err);
+    const is4100 = err?.code === 4100 || /not been authorized/i.test(rawMsg);
+    summary = is4100
+      ? 'Ví chưa cấp quyền ký giao dịch (lỗi 4100). Hãy bấm icon MetaMask 🦊 góc phải → kiểm tra đang chọn đúng tài khoản đã kết nối với trang này (hoặc bấm Ngắt rồi Kết nối lại ví).'
+      : rawMsg;
     pushLog(status === 'stopped' ? 'warn' : 'error', `Kết thúc (${status}): ${summary}`);
   } finally {
     activeWebRuns.delete(runId);
