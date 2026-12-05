@@ -23,6 +23,7 @@
       <button class="tab" data-tab="tools">Tool Runner & Đề xuất</button>
     </nav>
     <div class="top-actions">
+      <button class="btn btn-secondary btn-sm mm-btn" id="btnMetaMask" title="Kết nối ví MetaMask / Rabby (chỉ dùng ví phụ)">🦊 MetaMask</button>
       <button class="btn btn-secondary btn-sm cloud-btn" id="btnCloudSync" title="Đồng bộ dữ liệu qua tài khoản Google (Firebase)">☁️ Đăng nhập Google</button>
       <span class="pill" id="modeBadge">Đang tải...</span>
       <span class="pill" id="todayBadge">—</span>
@@ -132,7 +133,8 @@
             <h2>Ví phụ / Ví Testnet đang theo dõi</h2>
             <p class="muted">Quét số dư & tổng số giao dịch (tx count) trên các mạng testnet công khai</p>
           </div>
-          <div class="row gap-8">
+          <div class="row gap-8 wrap">
+            <button class="btn btn-secondary" id="btnImportMetaMaskWallet">🦊 Thêm ví MetaMask đang nối</button>
             <button class="btn btn-secondary" id="btnScanAllWallets">⟳ Quét tất cả On-chain</button>
           </div>
         </div>
@@ -349,6 +351,44 @@
           <button type="submit" class="btn btn-primary">💾 Lưu vào hàng chờ & Copy</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL VÍ METAMASK / RABBY -->
+  <div class="modal-backdrop hidden" id="metamaskModal">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3>🦊 Kết nối ví MetaMask / Rabby</h3>
+        <button class="icon-btn" data-close="metamaskModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="cloud-status-box">
+          <strong id="mmStatusTitle">Chưa kết nối ví</strong>
+          <p class="muted" id="mmStatusSub">Hỗ trợ MetaMask, Rabby, OKX Wallet (chuẩn EIP-1193). Luôn dùng ví phụ/testnet riêng!</p>
+        </div>
+
+        <div id="mmDisconnectedBox" class="row gap-8 wrap">
+          <button type="button" class="btn btn-primary" id="btnMmConnect">🦊 Kết nối MetaMask ngay</button>
+          <a class="btn btn-secondary" href="https://metamask.io/download/" target="_blank" rel="noreferrer">Tải MetaMask ↗</a>
+        </div>
+
+        <div id="mmConnectedBox" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+          <div class="row gap-8 wrap">
+            <button type="button" class="btn btn-primary btn-sm" id="btnMmSaveWallet">➕ Lưu vào danh sách Ví</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnMmCopyAddr">📋 Copy địa chỉ</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btnMmDisconnect">Ngắt trên web</button>
+          </div>
+
+          <div>
+            <div class="muted" style="margin-bottom:6px">Thêm / chuyển nhanh mạng trong MetaMask:</div>
+            <div id="mmQuickNetworks" class="row gap-8 wrap"></div>
+          </div>
+        </div>
+
+        <div class="banner-info" style="margin:0">
+          🛡️ Airdpod <strong>không bao giờ</strong> đọc Seed Phrase hay Private Key. Mọi giao dịch (nếu có) đều do chính bạn bấm xác nhận trong popup MetaMask.
+        </div>
+      </div>
     </div>
   </div>
 

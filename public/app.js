@@ -7,6 +7,11 @@ import {
   createCloudSync,
 } from './cloud-sync.js';
 import { runWebTool, stopWebRun } from './web-runner.js';
+import {
+  createWalletConnector,
+  formatShortAddress,
+  switchOrAddNetwork,
+} from './wallet-connect.js';
 
 const LS_KEY = 'airdpod_pages_state_v1';
 const LS_REPO = 'airdpod_gh_repo';
@@ -17,9 +22,11 @@ const state = {
   radarFeed: { generatedAt: null, items: [], faucets: [], sources: [] },
   activeTab: 'radar',
   cloud: { configured: false, status: 'unconfigured', user: null, message: '' },
+  mm: { available: false, connected: false, address: '', chainId: 0, chainName: '' },
 };
 
 let cloudSync = null;
+let walletConn = null;
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -72,9 +79,11 @@ function loadPagesLocalState(feed) {
     airdrops: [],
     wallets: [],
     networks: [
-      { id: 'net_sepolia', name: 'Ethereum Sepolia', kind: 'evm', symbol: 'ETH', rpcUrl: 'https://ethereum-sepolia-rpc.publicnode.com', explorerUrl: 'https://sepolia.etherscan.io', faucetUrl: 'https://cloud.google.com/application/web3/faucet/ethereum/sepolia' },
-      { id: 'net_base_sepolia', name: 'Base Sepolia', kind: 'evm', symbol: 'ETH', rpcUrl: 'https://sepolia.base.org', explorerUrl: 'https://sepolia.basescan.org', faucetUrl: 'https://www.alchemy.com/faucets/base-sepolia' },
-      { id: 'net_sol_devnet', name: 'Solana Devnet', kind: 'solana', symbol: 'SOL', rpcUrl: 'https://api.devnet.solana.com', explorerUrl: 'https://explorer.solana.com/?cluster=devnet', faucetUrl: 'https://faucet.solana.com/' },
+      { id: 'net_sepolia', name: 'Ethereum Sepolia', kind: 'evm', chainId: 11155111, symbol: 'ETH', rpcUrl: 'https://ethereum-sepolia-rpc.publicnode.com', explorerUrl: 'https://sepolia.etherscan.io', faucetUrl: 'https://cloud.google.com/application/web3/faucet/ethereum/sepolia' },
+      { id: 'net_base_sepolia', name: 'Base Sepolia', kind: 'evm', chainId: 84532, symbol: 'ETH', rpcUrl: 'https://sepolia.base.org', explorerUrl: 'https://sepolia.basescan.org', faucetUrl: 'https://www.alchemy.com/faucets/base-sepolia' },
+      { id: 'net_arb_sepolia', name: 'Arbitrum Sepolia', kind: 'evm', chainId: 421614, symbol: 'ETH', rpcUrl: 'https://sepolia-rollup.arbitrum.io/rpc', explorerUrl: 'https://sepolia.arbiscan.io', faucetUrl: 'https://www.alchemy.com/faucets/arbitrum-sepolia' },
+      { id: 'net_ink_mainnet', name: 'Ink Mainnet', kind: 'evm', chainId: 57073, symbol: 'ETH', rpcUrl: 'https://rpc-gel.inkonchain.com', explorerUrl: 'https://explorer.inkonchain.com', faucetUrl: 'https://inkonchain.com/faucet' },
+      { id: 'net_sol_devnet', name: 'Solana Devnet', kind: 'solana', chainId: 0, symbol: 'SOL', rpcUrl: 'https://api.devnet.solana.com', explorerUrl: 'https://explorer.solana.com/?cluster=devnet', faucetUrl: 'https://faucet.solana.com/' },
     ],
     completions: {},
     toolProposals: [],
@@ -525,10 +534,13 @@ function renderWallets() {
     .map(
       (n) => `
       <div class="net-card">
-        <div>
-          <strong>${esc(n.name)}</strong> <span class="badge">${n.kind.toUpperCase()}</span>
-          <div class="muted" style="word-break:break-all">${esc(n.rpcUrl)}</div>
-          ${n.faucetUrl ? `<a href="${esc(n.faucetUrl)}" target="_blank" rel="noreferrer">Faucet ↗</a>` : ''}
+        <div style="flex:1">
+          <strong>${esc(n.name)}</strong> <span class="badge">${n.kind.toUpperCase()}</span>${n.chainId ? ` <span class="badge">ID ${n.chainId}</span>` : ''}
+          <div class="muted" style="word-break:break-all;margin:3px 0">${esc(n.rpcUrl)}</div>
+          <div class="row gap-8 wrap" style="margin-top:4px">
+            ${n.kind === 'evm' && n.chainId ? `<button class="btn btn-secondary btn-sm" data-add-mm-net="${esc(n.id)}">🦊 Thêm/Đổi trên MetaMask</button>` : ''}
+            ${n.faucetUrl ? `<a href="${esc(n.faucetUrl)}" target="_blank" rel="noreferrer">Faucet ↗</a>` : ''}
+          </div>
         </div>
         <button class="icon-btn" title="Xóa mạng" data-del-net="${esc(n.id)}">✕</button>
       </div>`,
@@ -588,8 +600,12 @@ function renderTools() {
               <span>${esc(p.label)}</span>
             </label>`;
           }
+          const isWalletParam = /wallet|address/i.test(p.key);
           return `<label>${esc(p.label)}
-            <input class="input" type="${p.type === 'number' ? 'number' : 'text'}" data-param="${esc(p.key)}" value="${esc(val)}" />
+            <div class="row gap-8">
+              <input class="input" type="${p.type === 'number' ? 'number' : 'text'}" data-param="${esc(p.key)}" value="${esc(val)}" />
+              ${isWalletParam && state.mm.connected ? `<button type="button" class="btn btn-secondary btn-sm" data-fill-mm="${esc(t.id)}" data-fill-key="${esc(p.key)}" title="Điền địa chỉ ví MetaMask đang kết nối">🦊 Điền</button>` : ''}
+            </div>
           </label>`;
         })
         .join('');
@@ -868,6 +884,76 @@ function initCloudSyncModule() {
   }
 }
 
+function renderMetaMaskUi() {
+  const m = state.mm;
+  const btn = $('#btnMetaMask');
+  if (!btn) return;
+  if (m.connected) {
+    btn.textContent = `🦊 ${formatShortAddress(m.address)}`;
+    btn.classList.add('connected');
+    $('#mmStatusTitle').textContent = `Đã kết nối: ${formatShortAddress(m.address)}${m.chainName ? ` · ${m.chainName}` : ''}`;
+    $('#mmStatusSub').textContent = m.address;
+    $('#mmDisconnectedBox').classList.add('hidden');
+    $('#mmConnectedBox').classList.remove('hidden');
+    const evmNets = (state.data?.networks || []).filter((n) => n.kind === 'evm' && n.chainId);
+    $('#mmQuickNetworks').innerHTML = evmNets
+      .map(
+        (n) =>
+          `<button type="button" class="btn btn-secondary btn-sm" data-add-mm-net="${esc(n.id)}">${
+            Number(n.chainId) === Number(m.chainId) ? '🟢 ' : ''
+          }${esc(n.name)}</button>`,
+      )
+      .join('');
+  } else {
+    btn.textContent = m.available ? '🦊 Kết nối MetaMask' : '🦊 MetaMask';
+    btn.classList.remove('connected');
+    $('#mmStatusTitle').textContent = m.available ? 'Sẵn sàng kết nối MetaMask / Rabby' : 'Chưa phát hiện extension MetaMask';
+    $('#mmStatusSub').textContent = m.available
+      ? 'Bấm nút bên dưới để kết nối ví phụ, thêm nhanh mạng Ink/Sepolia và tự điền địa chỉ vào tool.'
+      : 'Cài extension MetaMask hoặc Rabby trên trình duyệt, sau đó tải lại trang.';
+    $('#mmDisconnectedBox').classList.remove('hidden');
+    $('#mmConnectedBox').classList.add('hidden');
+  }
+}
+
+async function saveConnectedMetaMaskWallet() {
+  if (!state.mm.connected) {
+    await walletConn.connect();
+  }
+  const addr = state.mm.address;
+  if (!addr) return;
+  const exists = (state.data?.wallets || []).some((w) => w.address.toLowerCase() === addr.toLowerCase());
+  if (exists) {
+    toast('Ví MetaMask này đã có trong danh sách theo dõi rồi!');
+    return;
+  }
+  const payload = {
+    label: `MetaMask (${formatShortAddress(addr)})`,
+    kind: 'evm',
+    address: addr,
+  };
+  if (state.mode === 'pages') {
+    state.data.wallets.push({ id: localUid('wal'), ...payload, stats: {} });
+    savePagesLocalState();
+  } else {
+    await api('/api/wallets', { method: 'POST', body: JSON.stringify(payload) });
+  }
+  toast(`Đã lưu ví ${formatShortAddress(addr)} vào danh sách theo dõi!`);
+  await refreshState();
+  triggerCloudPush();
+}
+
+function initMetaMaskModule() {
+  walletConn = createWalletConnector({
+    onChange: (next) => {
+      state.mm = next;
+      renderMetaMaskUi();
+      renderTools();
+    },
+  });
+  walletConn.initSilent();
+}
+
 // ---- EVENTS ----
 function bindEvents() {
   $('#navTabs').addEventListener('click', (e) => {
@@ -914,6 +1000,49 @@ function bindEvents() {
 
   $('#btnExportData').addEventListener('click', doExportJson);
   $('#btnCloudExportJson').addEventListener('click', doExportJson);
+
+  // ---- METAMASK / RABBY EVENTS ----
+  $('#btnMetaMask').addEventListener('click', () => {
+    renderMetaMaskUi();
+    $('#metamaskModal').classList.remove('hidden');
+  });
+
+  $('#btnMmConnect').addEventListener('click', async () => {
+    try {
+      await walletConn.connect();
+      toast(`Đã kết nối ví ${formatShortAddress(state.mm.address)}!`);
+      renderMetaMaskUi();
+    } catch (err) {
+      toast(err?.message || 'Không thể kết nối ví.');
+    }
+  });
+
+  $('#btnMmSaveWallet').addEventListener('click', async () => {
+    try {
+      await saveConnectedMetaMaskWallet();
+    } catch (err) {
+      toast(err?.message || 'Lỗi lưu ví.');
+    }
+  });
+
+  $('#btnImportMetaMaskWallet').addEventListener('click', async () => {
+    try {
+      await saveConnectedMetaMaskWallet();
+    } catch (err) {
+      toast(err?.message || 'Lỗi kết nối MetaMask.');
+    }
+  });
+
+  $('#btnMmCopyAddr').addEventListener('click', async () => {
+    if (!state.mm.address) return;
+    await navigator.clipboard.writeText(state.mm.address);
+    toast('Đã copy địa chỉ ví MetaMask!');
+  });
+
+  $('#btnMmDisconnect').addEventListener('click', () => {
+    walletConn.disconnectLocal();
+    toast('Đã ngắt hiển thị ví trên web.');
+  });
 
   // ---- CLOUD SYNC (FIREBASE GOOGLE) EVENTS ----
   $('#btnCloudSync').addEventListener('click', () => {
@@ -1258,9 +1387,38 @@ function bindEvents() {
       return;
     }
 
+    const addMmNetId = e.target.closest('[data-add-mm-net]')?.dataset.addMmNet;
+    if (addMmNetId) {
+      const net = (state.data.networks || []).find((n) => n.id === addMmNetId);
+      if (!net) return;
+      try {
+        const res = await switchOrAddNetwork(net);
+        toast(res.action === 'added' ? `Đã thêm mạng ${net.name} vào MetaMask!` : `Đã chuyển MetaMask sang ${net.name}!`);
+        await walletConn.initSilent();
+      } catch (err) {
+        toast(`MetaMask: ${err?.message || err}`);
+      }
+      return;
+    }
+
+    const fillMmBtn = e.target.closest('[data-fill-mm]');
+    if (fillMmBtn) {
+      if (!state.mm.connected) return toast('Hãy kết nối MetaMask trước.');
+      const card = document.querySelector(`[data-tool-card="${CSS.escape(fillMmBtn.dataset.fillMm)}"]`);
+      const inp = card?.querySelector(`[data-param="${CSS.escape(fillMmBtn.dataset.fillKey)}"]`);
+      if (inp) {
+        inp.value = state.mm.address;
+        toast(`Đã điền ví ${formatShortAddress(state.mm.address)}!`);
+      }
+      return;
+    }
+
     const runToolId = e.target.closest('[data-run-tool]')?.dataset.runTool;
     if (runToolId) {
       const params = readToolParams(runToolId);
+      if (state.mm.connected && 'walletAddress' in params && !String(params.walletAddress || '').trim() && !(state.data.wallets || []).length) {
+        params.walletAddress = state.mm.address;
+      }
       switchTab('tools');
       appendTerminalLog({ level: 'info', message: `--- Chạy tool: ${runToolId} ---` });
       try {
@@ -1276,6 +1434,7 @@ function bindEvents() {
             todayKey: todayStr,
             computeStreak: computeLocalStreak,
             onLog: appendTerminalLog,
+            connectedWallet: state.mm.address,
           });
           state.data.toolRuns = [rec, ...(state.data.toolRuns || [])].slice(0, 20);
           toast(`Tool "${runToolId}": ${rec.summary}`);
@@ -1517,4 +1676,5 @@ bindEvents();
 refreshState().then(() => {
   if (state.mode === 'local') connectSSE();
   initCloudSyncModule();
+  initMetaMaskModule();
 });
