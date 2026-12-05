@@ -5,15 +5,15 @@ import {
   saveLocalFirebaseConfig,
   clearLocalFirebaseConfig,
   createCloudSync,
-} from './cloud-sync.js?v=20261205f';
-import { runWebTool, stopWebRun } from './web-runner.js?v=20261205f';
+} from './cloud-sync.js?v=20261205g';
+import { runWebTool, stopWebRun, browserRpc } from './web-runner.js?v=20261205g';
 import {
   CHAIN_PRESETS,
   findChainPreset,
   createWalletConnector,
   formatShortAddress,
   switchOrAddNetwork,
-} from './wallet-connect.js?v=20261205f';
+} from './wallet-connect.js?v=20261205g';
 
 const LS_KEY = 'airdpod_pages_state_v1';
 const LS_REPO = 'airdpod_gh_repo';
@@ -25,6 +25,8 @@ const state = {
   tgeStatus: { generatedAt: null, items: [] },
   farmStatus: null,
   activeTab: 'radar',
+  activeToolId: '',
+  toolStatsCache: {},
   cloud: { configured: false, status: 'unconfigured', user: null, message: '' },
   mm: { available: false, connected: false, address: '', chainId: 0, chainName: '' },
 };
@@ -183,6 +185,9 @@ function switchTab(name) {
   state.activeTab = name;
   $$('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
   $$('.panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${name}`));
+  if (name === 'tools' && state.activeToolId && !state.toolStatsCache[state.activeToolId]) {
+    refreshActiveToolStats().catch(() => {});
+  }
 }
 
 function renderAll() {
@@ -195,11 +200,9 @@ function renderAll() {
 
   if (isPages) {
     $('#btnAutoDiscover').textContent = '⟳ Tải lại Feed mới nhất';
-    $('#toolsModeBanner').innerHTML =
-      '🌐 <strong>Đang chạy trên GitHub Pages:</strong> Các tool có nhãn <strong>🌐 Chạy trên Web</strong> (như <em>Tydro Ink Checker, EVM Testnet Health, Radar DeFiLlama, Daily Briefing</em>) chạy trực tiếp ngay tại đây! Mỗi lần push tool mới vào <code>tools/*.mjs</code>, GitHub Actions tự đồng bộ lên web.';
-    $('#btnReloadTools').style.display = 'none';
-    $('#btnOpenNewTool').style.display = 'none';
-    $('#sseStatus').textContent = '🟢 Live Terminal chạy trực tiếp trên trình duyệt';
+    if ($('#btnReloadTools')) $('#btnReloadTools').style.display = 'none';
+    if ($('#btnOpenNewTool')) $('#btnOpenNewTool').style.display = 'none';
+    if ($('#sseStatus')) $('#sseStatus').textContent = 'Live Terminal (Web)';
   }
 
   renderTgeTracker();
@@ -209,7 +212,6 @@ function renderAll() {
   renderAirdrops();
   renderWallets();
   renderProposals();
-  renderCloudFarmStatus();
   renderTools();
 }
 
@@ -261,15 +263,374 @@ function renderTgeTracker() {
     .join('');
 }
 
-function renderCloudFarmStatus() {
-  const box = $('#cloudFarmBox');
-  if (!box) return;
-  const fs = state.farmStatus;
-  if (!fs || !fs.ranAt) return;
-  $('#cloudFarmMeta').textContent = `Lần chạy Cloud gần nhất: ${new Date(fs.ranAt).toLocaleString('vi-VN')} · Chế độ: ${fs.mode} · Ví: ${fs.walletMasked} · ${fs.totalTxs} tx`;
-  box.innerHTML = (fs.results || [])
-    .map((r) => `<div style="margin-top:4px">${r.ok ? '✅' : '⚠️'} <strong>${esc(r.name)}</strong>: ${esc(r.note)}</div>`)
+// ---- TAB 5: TOOL STUDIO 4 BƯỚC & PROPOSALS ----
+const TOOL_META_HINTS = {
+  'ink-sepolia-farm': {
+    presetKey: 'ink_sepolia',
+    faucet: 'https://inkonchain.com/faucet',
+    actionLabel: '▶ Farm Ink Sepolia ngay',
+    group: 'farm',
+  },
+  'base-sepolia-farm': {
+    presetKey: 'base_sepolia',
+    faucet: 'https://www.alchemy.com/faucets/base-sepolia',
+    actionLabel: '▶ Farm Base Sepolia ngay',
+    group: 'farm',
+  },
+  'testnet-daily-farm-web': {
+    presetKey: 'ink_sepolia',
+    faucet: 'https://inkonchain.com/faucet',
+    actionLabel: '▶ Farm Testnet ngay',
+    group: 'farm',
+  },
+  'tydro-ink-checker': {
+    presetKey: 'ink',
+    faucet: '',
+    actionLabel: '▶ Kiểm tra Tydro Points',
+    group: 'check',
+  },
+  'evm-testnet-health': {
+    presetKey: 'base_sepolia',
+    faucet: 'https://www.alchemy.com/faucets/base-sepolia',
+    actionLabel: '▶ Quét số dư & Tx tất cả ví',
+    group: 'check',
+  },
+  'defillama-radar': {
+    presetKey: '',
+    faucet: '',
+    actionLabel: '▶ Quét Radar DeFiLlama',
+    group: 'check',
+  },
+  'daily-briefing': {
+    presetKey: '',
+    faucet: '',
+    actionLabel: '▶ Xem báo cáo hôm nay',
+    group: 'check',
+  },
+  'auto-discover-airdrops': {
+    presetKey: '',
+    faucet: '',
+    actionLabel: '▶ Chạy Auto Dò Kèo',
+    group: 'check',
+  },
+  'metamask-network-setup': {
+    presetKey: 'ink_sepolia',
+    faucet: '',
+    actionLabel: '🦊 Cài gói mạng vào MetaMask',
+    group: 'util',
+  },
+};
+
+function getToolHint(tool) {
+  return TOOL_META_HINTS[tool?.id] || {
+    presetKey: '',
+    faucet: '',
+    actionLabel: '▶ Chạy ngay',
+    group: tool?.category === 'Auto-Farm' ? 'farm' : tool?.category === 'MetaMask' ? 'util' : 'check',
+  };
+}
+
+function activeWalletForTools() {
+  if (state.mm.connected && state.mm.address) return state.mm.address;
+  const firstEvm = (state.data?.wallets || []).find((w) => w.kind === 'evm');
+  return firstEvm?.address || '';
+}
+
+async function refreshActiveToolStats() {
+  const tool = (state.data?.tools || []).find((t) => t.id === state.activeToolId);
+  if (!tool) return;
+  const hint = getToolHint(tool);
+  const preset = CHAIN_PRESETS.find((c) => c.key === hint.presetKey);
+  const addr = activeWalletForTools();
+  if (!preset || !addr) return;
+  state.toolStatsCache[tool.id] = { loading: true };
+  renderActiveToolWorkspace(tool);
+  const st = await browserRpc.fetchEvmWalletStats(addr, {
+    id: preset.key,
+    name: preset.name,
+    symbol: preset.symbol,
+    rpcUrl: preset.rpcUrl,
+    explorerUrl: preset.explorerUrl,
+  });
+  state.toolStatsCache[tool.id] = { loading: false, addr, preset, ...st };
+  renderActiveToolWorkspace(tool);
+}
+
+function renderProposals() {
+  const list = state.data.toolProposals || [];
+  if ($('#proposalsCount')) $('#proposalsCount').textContent = String(list.length);
+  if ($('#ghRepoInput')) $('#ghRepoInput').value = localStorage.getItem(LS_REPO) || '';
+  if (!list.length) {
+    $('#proposalsList').innerHTML = `<p class="muted">Chưa có đề xuất nào. Qua tab <strong>Radar</strong> bấm <strong>"🛠️ Đề xuất Tool"</strong> ở kèo bạn muốn viết tool!</p>`;
+    return;
+  }
+  $('#proposalsList').innerHTML = list
+    .map((p) => {
+      const done = p.status === 'Đã viết tool';
+      return `
+        <div class="proposal-card">
+          <div class="row between wrap gap-8">
+            <div class="row gap-8 wrap">
+              <strong>${esc(p.projectName)}</strong>
+              ${p.chain ? `<span class="badge">${esc(p.chain)}</span>` : ''}
+              <span class="badge ${done ? 'badge-ok' : 'badge-warn'}">${esc(p.status)}</span>
+            </div>
+            <div class="row gap-8">
+              <button class="btn btn-primary btn-sm" data-copy-prop="${esc(p.id)}">📋 Copy Prompt</button>
+              <button class="btn btn-secondary btn-sm" data-toggle-prop="${esc(p.id)}">${done ? 'Mở lại' : '✓ Đã xong'}</button>
+              <button class="btn btn-danger btn-sm" data-del-prop="${esc(p.id)}">Xóa</button>
+            </div>
+          </div>
+          <div class="muted">🎯 ${esc(p.goal)}${p.url ? ` · <a href="${esc(p.url)}" target="_blank" rel="noreferrer">Link ↗</a>` : ''}</div>
+          ${p.notes ? `<div class="muted">📝 ${esc(p.notes)}</div>` : ''}
+        </div>
+      `;
+    })
     .join('');
+}
+
+function renderTools() {
+  const { tools, toolRuns } = state.data;
+  const isPages = state.mode === 'pages';
+  if ($('#runsCount')) $('#runsCount').textContent = String((toolRuns || []).length);
+
+  if (!tools || !tools.length) {
+    $('#toolsList').innerHTML = `<p class="muted">Chưa có tool nào trong <code>tools/</code>.</p>`;
+    return;
+  }
+
+  // Mặc định chọn tool Auto-Farm đầu tiên cho gọn
+  if (!state.activeToolId || !tools.some((t) => t.id === state.activeToolId)) {
+    const preferred = tools.find((t) => t.id === 'ink-sepolia-farm')
+      || tools.find((t) => t.category === 'Auto-Farm')
+      || tools[0];
+    state.activeToolId = preferred.id;
+  }
+
+  const groups = [
+    { key: 'farm', label: '🚜 Tool Farm Kèo' },
+    { key: 'check', label: '🔍 Kiểm tra & Radar' },
+    { key: 'util', label: '🦊 Tiện ích MetaMask' },
+  ];
+
+  let navHtml = '';
+  for (const g of groups) {
+    const items = tools.filter((t) => getToolHint(t).group === g.key);
+    if (!items.length) continue;
+    navHtml += `<div class="tool-nav-group">${g.label}</div>`;
+    navHtml += items
+      .map((t) => {
+        const active = t.id === state.activeToolId ? 'active' : '';
+        const tag = isPages ? (t.web ? '🌐 Web' : '💻 Local') : (t.schedule?.enabled ? '⏰ Auto' : t.category);
+        return `
+          <button type="button" class="tool-nav-item ${active}" data-select-tool="${esc(t.id)}">
+            <span class="tool-nav-title">${esc(t.name.replace(/^[🚜🦊]\s*/, ''))}</span>
+            <span class="tool-nav-sub"><span>${esc(t.file)}</span><span>${esc(tag)}</span></span>
+          </button>
+        `;
+      })
+      .join('');
+  }
+  $('#toolsList').innerHTML = navHtml;
+
+  const activeTool = tools.find((t) => t.id === state.activeToolId) || tools[0];
+  renderActiveToolWorkspace(activeTool);
+
+  $('#runsHistory').innerHTML = (toolRuns || []).length
+    ? toolRuns
+        .map((r) => {
+          const badge = r.status === 'ok' ? 'badge-ok' : r.status === 'stopped' ? 'badge-warn' : 'badge-err';
+          return `
+            <div class="run-row" data-view-run="${esc(r.runId)}">
+              <div>
+                <strong>${esc(r.toolName)}</strong> · <span class="muted">${esc(r.summary)}</span>
+              </div>
+              <div class="row gap-8">
+                <span class="muted">${esc((r.startedAt || '').slice(11, 19))}</span>
+                <span class="badge ${badge}">${esc(r.status)}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('')
+    : `<p class="muted">Chưa có lịch sử chạy tool nào.</p>`;
+}
+
+function renderActiveToolWorkspace(t) {
+  if (!t) return;
+  const isPages = state.mode === 'pages';
+  const canRunHere = !isPages || t.web !== false;
+  const hint = getToolHint(t);
+  const preset = CHAIN_PRESETS.find((c) => c.key === hint.presetKey);
+  const addr = activeWalletForTools();
+  const cached = state.toolStatsCache[t.id];
+
+  // Hero header
+  $('#activeToolName').textContent = t.name;
+  $('#activeToolDesc').textContent = t.description || '';
+  $('#activeToolBadges').innerHTML = [
+    `<span class="badge badge-primary">${esc(t.category)}</span>`,
+    isPages
+      ? (t.web ? '<span class="badge badge-ok">🌐 Chạy trực tiếp trên Web</span>' : '<span class="badge">💻 Chỉ Local</span>')
+      : '<span class="badge badge-ok">🟢 Local Server</span>',
+    `<code>tools/${esc(t.file)}</code>`,
+  ].join(' ');
+
+  // ---- BƯỚC 1: KẾT NỐI VÍ ----
+  const step1Done = Boolean(state.mm.connected || addr);
+  $('#stepCard1').classList.toggle('done', step1Done);
+  if (state.mm.connected) {
+    $('#step1Body').innerHTML = `
+      <div class="row between wrap gap-8">
+        <div>
+          <code>${esc(state.mm.address)}</code>
+          <span class="badge badge-ok" style="margin-left:6px">🦊 ${esc(state.mm.walletName || 'MetaMask')}${state.mm.chainName ? ` · ${esc(state.mm.chainName)}` : ''}</span>
+        </div>
+        <div class="row gap-8">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnStep1Copy">📋 Copy địa chỉ</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnStep1OpenMm">Đổi ví / Mạng</button>
+        </div>
+      </div>
+    `;
+  } else if (addr) {
+    $('#step1Body').innerHTML = `
+      <div class="row between wrap gap-8">
+        <div><code>${esc(addr)}</code> <span class="badge">Ví đã lưu (chỉ đọc)</span></div>
+        <button type="button" class="btn btn-primary btn-sm" id="btnStep1ConnectMm">🦊 Kết nối MetaMask để bấm Farm</button>
+      </div>
+    `;
+  } else {
+    $('#step1Body').innerHTML = `
+      <div class="row gap-8 wrap">
+        <button type="button" class="btn btn-primary" id="btnStep1ConnectMm">🦊 Kết nối ví MetaMask phụ</button>
+        <span class="muted">Chỉ dùng ví phụ/testnet — không bao giờ hỏi Seed Phrase.</span>
+      </div>
+    `;
+  }
+
+  // ---- BƯỚC 2: CÀI MẠNG, XIN GAS & KIỂM TRA ----
+  if (!preset) {
+    $('#stepCard2').classList.add('hidden');
+  } else {
+    $('#stepCard2').classList.remove('hidden');
+    const expAddr = addr && preset.explorerUrl ? `${preset.explorerUrl.replace(/\/+$/, '')}/address/${addr}` : '';
+    const onRightChain = state.mm.connected && Number(state.mm.chainId) === Number(preset.chainId);
+    $('#step2Actions').innerHTML = `
+      <button type="button" class="btn ${onRightChain ? 'btn-secondary' : 'btn-primary'} btn-sm" data-add-preset-net="${esc(preset.key)}">
+        ${onRightChain ? `✅ Đang ở ${esc(preset.name)}` : `🦊 Thêm / Chuyển sang ${esc(preset.name)}`}
+      </button>
+      ${hint.faucet ? `<a class="btn btn-secondary btn-sm" href="${esc(hint.faucet)}" target="_blank" rel="noreferrer">💧 Mở Faucet miễn phí ↗</a>` : ''}
+      <button type="button" class="btn btn-secondary btn-sm" data-step2-refresh="1">↻ Làm mới số liệu</button>
+      ${expAddr ? `<a class="btn btn-secondary btn-sm" href="${esc(expAddr)}" target="_blank" rel="noreferrer">Xem ví trên Explorer ↗</a>` : ''}
+    `;
+
+    if (!addr) {
+      $('#step2Stats').innerHTML = '';
+      $('#step2Msg').innerHTML = `<div class="muted">Kết nối ví ở Bước 1 trước để kiểm tra số dư &amp; số giao dịch trên ${esc(preset.name)}.</div>`;
+      $('#stepCard2').classList.remove('done');
+    } else if (cached?.loading) {
+      $('#step2Stats').innerHTML = '';
+      $('#step2Msg').innerHTML = `<div class="muted">Đang đọc số liệu on-chain từ ${esc(preset.name)}…</div>`;
+    } else if (cached && cached.ok && cached.addr === addr) {
+      const hasGas = Number(cached.balance) >= 0.0002;
+      $('#stepCard2').classList.toggle('done', hasGas);
+      $('#step2Stats').innerHTML = `
+        <div class="step-stat"><b>${esc(cached.balance)} ${esc(cached.symbol)}</b><span>Số dư trên ${esc(preset.name)}</span></div>
+        <div class="step-stat"><b>${cached.txCount}</b><span>Giao dịch đã gửi (tx)</span></div>
+        <div class="step-stat"><b>${cached.latencyMs}ms</b><span>Độ trễ RPC</span></div>
+      `;
+      $('#step2Msg').innerHTML = !hasGas && hint.faucet
+        ? `<div class="warn-box">⚠️ Số dư thấp — bấm <strong>💧 Mở Faucet miễn phí ↗</strong> dán địa chỉ ví ở Bước 1 để nhận ${esc(preset.symbol)} test, xong bấm <strong>↻ Làm mới số liệu</strong>.</div>`
+        : '';
+    } else if (cached && !cached.ok && cached.addr === addr) {
+      $('#stepCard2').classList.remove('done');
+      $('#step2Stats').innerHTML = '';
+      $('#step2Msg').innerHTML = `<div class="warn-box">⚠️ Chưa đọc được RPC ${esc(preset.name)}: ${esc(cached.error || 'lỗi kết nối')}</div>`;
+    } else {
+      $('#stepCard2').classList.remove('done');
+      $('#step2Stats').innerHTML = '';
+      $('#step2Msg').innerHTML = `<div class="muted">Bấm <strong>↻ Làm mới số liệu</strong> để xem số dư &amp; tx hiện tại trên ${esc(preset.name)}.</div>`;
+    }
+  }
+
+  // ---- BƯỚC 3: CHẠY NGAY + THAM SỐ GẬP GỌN ----
+  const lastRunForTool = (state.data.toolRuns || []).find((r) => r.toolId === t.id && r.status === 'ok');
+  $('#stepCard3').classList.toggle('done', Boolean(lastRunForTool));
+  $('#step3Title').textContent = hint.group === 'farm' ? 'Chạy Farm ngay' : 'Chạy Tool ngay';
+
+  $('#step3Actions').innerHTML = t.runningRunId
+    ? `<button type="button" class="btn btn-danger" data-stop-run="${esc(t.runningRunId)}">■ Dừng đang chạy</button>`
+    : canRunHere
+      ? `
+          <button type="button" class="btn btn-go" data-run-tool="${esc(t.id)}">${esc(hint.actionLabel)}</button>
+          ${hint.group === 'farm' ? `<button type="button" class="btn btn-secondary" data-dry-tool="${esc(t.id)}">Chạy thử (xem kế hoạch)</button>` : ''}
+        `
+      : `<button type="button" class="btn btn-secondary" disabled>Tool này chạy ở Local (npm start) / GitHub Actions</button>`;
+
+  const paramsList = t.params || [];
+  if (paramsList.length && canRunHere) {
+    $('#step3ParamsDetails').classList.remove('hidden');
+    $('#step3Params').setAttribute('data-tool-card', t.id);
+    $('#step3Params').innerHTML = paramsList
+      .map((p) => {
+        const val = t.schedule?.params?.[p.key] ?? p.default ?? '';
+        if (p.type === 'boolean') {
+          return `<label class="row gap-8" style="flex-direction:row;align-items:center">
+            <input type="checkbox" data-param="${esc(p.key)}" ${val ? 'checked' : ''} />
+            <span>${esc(p.label)}</span>
+          </label>`;
+        }
+        const isWalletParam = /wallet|address/i.test(p.key);
+        return `<label>${esc(p.label)}
+          <div class="row gap-8">
+            <input class="input" type="${p.type === 'number' ? 'number' : 'text'}" data-param="${esc(p.key)}" value="${esc(val)}" />
+            ${isWalletParam && state.mm.connected ? `<button type="button" class="btn btn-secondary btn-sm" data-fill-mm="${esc(t.id)}" data-fill-key="${esc(p.key)}">🦊 Điền</button>` : ''}
+          </div>
+        </label>`;
+      })
+      .join('');
+  } else {
+    $('#step3ParamsDetails').classList.add('hidden');
+    $('#step3Params').innerHTML = '';
+  }
+
+  // ---- BƯỚC 4: TỰ CHẠY MỖI NGÀY ----
+  const repo = (localStorage.getItem(LS_REPO) || 'phuclt093/Airdpod').trim();
+  if (!isPages) {
+    const schedOn = Boolean(t.schedule?.enabled);
+    const mins = t.schedule?.intervalMinutes || 60;
+    $('#stepCard4').classList.toggle('done', schedOn);
+    $('#step4Body').innerHTML = `
+      <div class="row gap-8 wrap">
+        <button type="button" class="btn btn-primary btn-sm" data-quick-sched="${esc(t.id)}" data-sched-val="1">Bật tự chạy</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-quick-sched="${esc(t.id)}" data-sched-val="0">Tắt</button>
+        <input type="number" min="5" class="input input-xs" id="step4Mins" value="${esc(mins)}" />
+        <span class="muted">phút / lần</span>
+        <span class="badge ${schedOn ? 'badge-ok' : ''}">${schedOn ? `✅ Đang bật (${mins}p)` : 'Đang tắt'}</span>
+      </div>
+    `;
+  } else {
+    const fs = state.farmStatus;
+    const cloudLive = fs && fs.mode === 'live';
+    $('#stepCard4').classList.toggle('done', Boolean(cloudLive));
+    const statusLine = fs?.ranAt
+      ? `Lần chạy Cloud gần nhất: ${new Date(fs.ranAt).toLocaleString('vi-VN')} · Chế độ: ${fs.mode} · ${fs.totalTxs} tx`
+      : 'Lịch Cloud tự chạy 08:00 sáng mỗi ngày trên GitHub Actions (miễn phí 0$).';
+    $('#step4Body').innerHTML = `
+      <div class="row gap-8 wrap">
+        <a class="btn btn-primary btn-sm" href="https://github.com/${esc(repo)}/actions" target="_blank" rel="noreferrer">☁️ Mở GitHub Actions (Auto-Farm 08:00) ↗</a>
+        <span class="badge ${cloudLive ? 'badge-ok' : 'badge-primary'}">${cloudLive ? '✅ Cloud Live' : '🦊 Đang dùng MetaMask 1-bấm (0 Private Key)'}</span>
+      </div>
+      <div class="muted">${esc(statusLine)}</div>
+      <details class="adv-details">
+        <summary>⚙️ Hướng dẫn bật tự chạy khi tắt máy (tùy chọn)</summary>
+        <p class="muted" style="margin-top:8px">
+          Nếu chỉ muốn bấm tay gọn &amp; an toàn nhất thì <strong>không cần bước này</strong> (cứ bấm Bước 3 bằng MetaMask là xong).<br/>
+          Nếu muốn GitHub tự farm mỗi sáng 08:00 khi tắt máy: vào <strong>GitHub Repo → Settings → Secrets → Actions</strong> thêm <code>TESTNET_PRIVATE_KEY</code> của <strong>1 ví Testnet phụ riêng 0$</strong> (không để tiền thật).
+        </p>
+      </details>
+    `;
+  }
 }
 
 // ---- TAB 1: RADAR & AUTO DISCOVER ----
@@ -626,132 +987,6 @@ function renderWallets() {
       </div>`,
     )
     .join('');
-}
-
-// ---- TAB 5: TOOL PROPOSALS & RUNNER ----
-function renderProposals() {
-  const list = state.data.toolProposals || [];
-  $('#ghRepoInput').value = localStorage.getItem(LS_REPO) || '';
-  if (!list.length) {
-    $('#proposalsList').innerHTML = `<p class="muted">Chưa có đề xuất nào. Hãy qua tab <strong>Radar</strong> và bấm <strong>"🛠️ Đề xuất Tool"</strong> ở kèo bạn muốn viết tool!</p>`;
-    return;
-  }
-  $('#proposalsList').innerHTML = list
-    .map((p) => {
-      const done = p.status === 'Đã viết tool';
-      return `
-        <div class="proposal-card">
-          <div class="row between wrap gap-8">
-            <div class="row gap-8 wrap">
-              <strong>${esc(p.projectName)}</strong>
-              ${p.chain ? `<span class="badge">${esc(p.chain)}</span>` : ''}
-              <span class="badge ${done ? 'badge-ok' : 'badge-warn'}">${esc(p.status)}</span>
-            </div>
-            <div class="row gap-8">
-              <button class="btn btn-primary btn-sm" data-copy-prop="${esc(p.id)}">📋 Copy Prompt</button>
-              <button class="btn btn-secondary btn-sm" data-toggle-prop="${esc(p.id)}">${done ? 'Mở lại' : '✓ Đã xong'}</button>
-              <button class="btn btn-danger btn-sm" data-del-prop="${esc(p.id)}">Xóa</button>
-            </div>
-          </div>
-          <div class="muted">🎯 ${esc(p.goal)}${p.url ? ` · <a href="${esc(p.url)}" target="_blank" rel="noreferrer">Link ↗</a>` : ''}</div>
-          ${p.notes ? `<div class="muted">📝 ${esc(p.notes)}</div>` : ''}
-        </div>
-      `;
-    })
-    .join('');
-}
-
-function renderTools() {
-  const { tools, toolRuns } = state.data;
-  const isPages = state.mode === 'pages';
-  if (!tools || !tools.length) {
-    $('#toolsList').innerHTML = `<p class="muted">Chưa có tool nào được nạp. Hãy kiểm tra thư mục <code>tools/</code>.</p>`;
-    return;
-  }
-  $('#toolsList').innerHTML = tools
-    .map((t) => {
-      const canRunHere = !isPages || t.web !== false;
-      const paramsHtml = (t.params || [])
-        .map((p) => {
-          const val = t.schedule?.params?.[p.key] ?? p.default ?? '';
-          if (p.type === 'boolean') {
-            return `<label class="row gap-8" style="flex-direction:row;align-items:center">
-              <input type="checkbox" data-param="${esc(p.key)}" ${val ? 'checked' : ''} />
-              <span>${esc(p.label)}</span>
-            </label>`;
-          }
-          const isWalletParam = /wallet|address/i.test(p.key);
-          return `<label>${esc(p.label)}
-            <div class="row gap-8">
-              <input class="input" type="${p.type === 'number' ? 'number' : 'text'}" data-param="${esc(p.key)}" value="${esc(val)}" />
-              ${isWalletParam && state.mm.connected ? `<button type="button" class="btn btn-secondary btn-sm" data-fill-mm="${esc(t.id)}" data-fill-key="${esc(p.key)}" title="Điền địa chỉ ví MetaMask đang kết nối">🦊 Điền</button>` : ''}
-            </div>
-          </label>`;
-        })
-        .join('');
-
-      const runtimeBadge = isPages
-        ? (t.web ? '<span class="badge badge-ok">🌐 Chạy trên Web</span>' : '<span class="badge">💻 Chỉ Local</span>')
-        : '';
-
-      return `
-        <div class="tool-card" data-tool-card="${esc(t.id)}">
-          <div class="row between wrap gap-8">
-            <div class="row gap-8 wrap">
-              <strong>${esc(t.name)}</strong>
-              <span class="badge badge-primary">${esc(t.category)}</span>
-              ${runtimeBadge}
-              <span class="muted"><code>tools/${esc(t.file)}</code></span>
-            </div>
-            <div class="row gap-8">
-              ${
-                t.runningRunId
-                  ? `<button class="btn btn-danger btn-sm" data-stop-run="${esc(t.runningRunId)}">■ Dừng</button>`
-                  : canRunHere
-                    ? `<button class="btn btn-primary btn-sm" data-run-tool="${esc(t.id)}">▶ Chạy ngay</button>`
-                    : `<button class="btn btn-secondary btn-sm" disabled title="Chạy npm start trên máy để dùng tool này">Chỉ chạy Local</button>`
-              }
-            </div>
-          </div>
-          <p class="muted" style="margin-top:6px">${esc(t.description)}</p>
-          ${t.loadError ? `<div class="badge badge-err" style="margin-top:6px">${esc(t.loadError)}</div>` : ''}
-          ${paramsHtml && canRunHere ? `<div class="tool-params">${paramsHtml}</div>` : ''}
-          ${
-            !isPages
-              ? `<div class="sched-row">
-                  <label class="row gap-8" style="cursor:pointer">
-                    <input type="checkbox" data-sched-enabled ${t.schedule?.enabled ? 'checked' : ''} />
-                    <span>Tự chạy mỗi</span>
-                  </label>
-                  <input type="number" min="5" class="input input-xs" data-sched-mins value="${esc(t.schedule?.intervalMinutes || 60)}" />
-                  <span>phút</span>
-                  <button class="btn btn-secondary btn-sm" data-save-sched="${esc(t.id)}">Lưu lịch</button>
-                </div>`
-              : ''
-          }
-        </div>
-      `;
-    })
-    .join('');
-
-  $('#runsHistory').innerHTML = (toolRuns || []).length
-    ? toolRuns
-        .map((r) => {
-          const badge = r.status === 'ok' ? 'badge-ok' : r.status === 'stopped' ? 'badge-warn' : 'badge-err';
-          return `
-            <div class="run-row" data-view-run="${esc(r.runId)}">
-              <div>
-                <strong>${esc(r.toolName)}</strong> · <span class="muted">${esc(r.summary)}</span>
-              </div>
-              <div class="row gap-8">
-                <span class="muted">${esc((r.startedAt || '').slice(11, 19))}</span>
-                <span class="badge ${badge}">${esc(r.status)}</span>
-              </div>
-            </div>
-          `;
-        })
-        .join('')
-    : `<p class="muted">Chưa có lịch sử chạy tool nào.</p>`;
 }
 
 function appendTerminalLog(entry) {
@@ -1523,6 +1758,74 @@ function bindEvents() {
       await refreshState();
       triggerCloudPush();
       return;
+    }
+
+    const selectToolId = e.target.closest('[data-select-tool]')?.dataset.selectTool;
+    if (selectToolId) {
+      state.activeToolId = selectToolId;
+      renderTools();
+      refreshActiveToolStats().catch(() => {});
+      return;
+    }
+
+    if (e.target.closest('#btnStep1Copy')) {
+      const addr = activeWalletForTools();
+      if (addr) {
+        await navigator.clipboard.writeText(addr);
+        toast('Đã copy địa chỉ ví!');
+      }
+      return;
+    }
+
+    if (e.target.closest('#btnStep1OpenMm')) {
+      renderMetaMaskUi();
+      $('#metamaskModal').classList.remove('hidden');
+      return;
+    }
+
+    if (e.target.closest('#btnStep1ConnectMm')) {
+      try {
+        await walletConn.connect();
+        toast(`Đã kết nối ví ${formatShortAddress(state.mm.address)}!`);
+        renderTools();
+        refreshActiveToolStats().catch(() => {});
+      } catch (err) {
+        toast(err?.message || 'Không thể kết nối MetaMask.');
+      }
+      return;
+    }
+
+    if (e.target.closest('[data-step2-refresh]')) {
+      await refreshActiveToolStats();
+      toast('Đã làm mới số liệu ví!');
+      return;
+    }
+
+    const dryToolId = e.target.closest('[data-dry-tool]')?.dataset.dryTool;
+    if (dryToolId) {
+      const t = (state.data.tools || []).find((x) => x.id === dryToolId);
+      const hint = getToolHint(t);
+      const preset = CHAIN_PRESETS.find((c) => c.key === hint.presetKey);
+      const params = readToolParams(dryToolId);
+      const addr = activeWalletForTools() || '(chưa kết nối ví)';
+      appendTerminalLog({ level: 'info', message: `--- Chạy thử (Dry-run): ${t?.name || dryToolId} ---` });
+      appendTerminalLog({ level: 'info', message: `Ví: ${addr} | Mạng: ${preset?.name || params.networkKey || 'Testnet'}` });
+      appendTerminalLog({ level: 'ok', message: `Kế hoạch giao dịch: 1) Wrap ${params.amountEth || 0.00005} ETH → WETH${params.doUnwrap !== false ? '  2) Unwrap WETH → ETH (trả lại gas)' : ''}${params.doSelfPing ? '  3) Tự ping vi mô' : ''}` });
+      appendTerminalLog({ level: 'warn', message: 'Chế độ Chạy thử không gửi giao dịch nào. Bấm nút xanh ở Bước 3 để farm thật!' });
+      return;
+    }
+
+    const quickSchedId = e.target.closest('[data-quick-sched]')?.dataset.quickSched;
+    if (quickSchedId) {
+      const enabled = e.target.closest('[data-quick-sched]').dataset.schedVal === '1';
+      const intervalMinutes = Number($('#step4Mins')?.value || 60);
+      const params = readToolParams(quickSchedId);
+      await api(`/api/tools/${quickSchedId}/schedule`, {
+        method: 'PUT',
+        body: JSON.stringify({ enabled, intervalMinutes, params }),
+      });
+      toast(enabled ? `Đã bật tự chạy mỗi ${intervalMinutes} phút.` : 'Đã tắt lịch tự chạy.');
+      return refreshState();
     }
 
     const connectKey = e.target.closest('[data-connect-wallet-key]')?.dataset.connectWalletKey;

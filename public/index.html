@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Airdpod — Auto Dò Kèo & Cày Airdrop Free</title>
-  <link rel="stylesheet" href="./style.css?v=20261205f" />
+  <link rel="stylesheet" href="./style.css?v=20261205g" />
 </head>
 <body>
   <header class="topbar">
@@ -191,67 +191,116 @@
       </div>
     </section>
 
-    <!-- TAB 5: TOOL RUNNER & PROPOSALS -->
+    <!-- TAB 5: TOOL RUNNER & PROPOSALS (Giao diện 4 bước gọn gàng) -->
     <section class="panel" id="tab-tools">
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <h2>Hàng chờ Đề xuất viết Tool</h2>
-            <p class="muted">Các kèo bạn đã chọn từ Radar để gửi mình viết plugin vào <code>tools/*.mjs</code></p>
+      <div class="tool-studio">
+        <!-- Cột trái: Danh sách Tool gọn theo nhóm -->
+        <aside class="tool-sidebar card">
+          <div class="row between gap-8" style="margin-bottom:10px">
+            <h2 style="margin:0;font-size:15px">Chọn Tool</h2>
+            <div class="row gap-8">
+              <button class="btn btn-secondary btn-sm" id="btnReloadTools" title="Tải lại từ thư mục tools/">⟳</button>
+              <button class="btn btn-primary btn-sm" id="btnOpenNewTool" title="Tạo file plugin mới">+ Mới</button>
+            </div>
           </div>
-          <div class="row gap-8 wrap">
-            <input id="ghRepoInput" class="input input-sm" placeholder="GitHub repo (vd: user/Airdpod)" title="Tùy chọn: để mở GitHub Issue 1 bấm" />
-            <button class="btn btn-primary" id="btnManualProposal">+ Tạo đề xuất thủ công</button>
+          <div id="toolsList" class="tool-nav-list"></div>
+
+          <div class="sidebar-foot">
+            <button class="btn btn-secondary btn-sm" style="width:100%" id="btnManualProposal">🛠️ Đề xuất viết Tool mới</button>
           </div>
-        </div>
-        <div id="proposalsList" class="proposals-list"></div>
-      </div>
+        </aside>
 
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <h2>☁️ Cloud Auto-Farm Hằng Ngày (GitHub Actions — 0$)</h2>
-            <p class="muted" id="cloudFarmMeta">Tự động farm giao dịch Testnet lúc 08:00 sáng mỗi ngày ngay cả khi tắt máy tính</p>
+        <!-- Cột phải: Bảng điều khiển 4 bước sạch đẹp cho Tool đang chọn -->
+        <div class="tool-workspace">
+          <div class="card tool-hero" id="toolHeroCard">
+            <div class="row between wrap gap-8">
+              <div>
+                <h2 id="activeToolName" style="margin:0 0 4px">Chọn 1 tool ở bên trái</h2>
+                <p class="muted" id="activeToolDesc">—</p>
+              </div>
+              <div class="row gap-8 wrap" id="activeToolBadges"></div>
+            </div>
           </div>
-        </div>
-        <div id="cloudFarmBox" class="muted">
-          💡 <strong>Dùng gọn không cần Private Key:</strong> Bạn cứ bấm nút <strong>🦊 Thêm mạng</strong> và tool <strong>🚜 Farm Testnet 1-Bấm (Qua MetaMask)</strong> ngay bên dưới là xong.<br/>
-          <em>(Tùy chọn nâng cao: chỉ cần thêm <code>TESTNET_PRIVATE_KEY</code> của ví Testnet phụ 0$ vào GitHub Secrets nếu bạn muốn GitHub tự farm lúc tắt máy tính.)</em>
-        </div>
-      </div>
 
-      <div id="localToolsSection">
-        <div class="banner-info" id="toolsModeBanner">
-          ⚙️ <strong>Khung viết Tool (<code>tools/*.mjs</code>):</strong> Mọi file <code>.mjs</code> trong thư mục <code>tools/</code> sẽ tự hiện ở đây và cập nhật nóng khi lưu code. Không dùng để vượt CAPTCHA/anti-bot.
-        </div>
+          <!-- BƯỚC 1: KẾT NỐI VÍ -->
+          <div class="step-card" id="stepCard1">
+            <div class="step-head">
+              <span class="step-num">1</span>
+              <div>
+                <h3>Kết nối ví farm (ví phụ / testnet)</h3>
+                <p class="muted" id="step1Hint">Dùng ví MetaMask phụ — không bao giờ cần nhập Private Key trên web.</p>
+              </div>
+            </div>
+            <div id="step1Body" class="step-body"></div>
+          </div>
 
-        <div class="tools-layout">
+          <!-- BƯỚC 2: CÀI MẠNG, XIN GAS & KIỂM TRA -->
+          <div class="step-card" id="stepCard2">
+            <div class="step-head">
+              <span class="step-num">2</span>
+              <div>
+                <h3>Cài mạng, xin gas miễn phí &amp; kiểm tra ví</h3>
+                <p class="muted" id="step2Hint">Thêm mạng vào MetaMask chỉ bằng 1 bấm, xin token test từ Faucet rồi bấm Làm mới.</p>
+              </div>
+            </div>
+            <div class="step-body">
+              <div class="row gap-8 wrap" id="step2Actions"></div>
+              <div class="step-stats" id="step2Stats"></div>
+              <div id="step2Msg"></div>
+            </div>
+          </div>
+
+          <!-- BƯỚC 3: CHẠY FARM / KIỂM TRA -->
+          <div class="step-card" id="stepCard3">
+            <div class="step-head">
+              <span class="step-num">3</span>
+              <div>
+                <h3 id="step3Title">Chạy Farm / Kiểm tra ngay</h3>
+                <p class="muted" id="step3Hint">Bấm nút xanh bên dưới để chạy trực tiếp và xem log realtime kèm link Explorer.</p>
+              </div>
+            </div>
+            <div class="step-body">
+              <div class="row gap-8 wrap" id="step3Actions"></div>
+              <details class="adv-details" id="step3ParamsDetails">
+                <summary>⚙️ Tùy chỉnh thông số nâng cao</summary>
+                <div id="step3Params" class="tool-params" style="margin-top:10px"></div>
+              </details>
+              <div id="logTerminal" class="terminal compact-terminal"></div>
+            </div>
+          </div>
+
+          <!-- BƯỚC 4: TỰ CHẠY MỖI NGÀY -->
+          <div class="step-card" id="stepCard4">
+            <div class="step-head">
+              <span class="step-num">4</span>
+              <div>
+                <h3>Tự chạy mỗi ngày (Auto-Run)</h3>
+                <p class="muted" id="step4Hint">Bật lịch tự chạy trên máy Local hoặc chạy tự động 08:00 sáng trên Cloud GitHub Actions.</p>
+              </div>
+            </div>
+            <div class="step-body" id="step4Body"></div>
+          </div>
+
+          <!-- MỤC GẬP GỌN: HÀNG CHỜ ĐỀ XUẤT & LỊCH SỬ -->
           <div class="card">
-            <div class="card-head">
-              <div>
-                <h2>Danh sách Tool Plugin</h2>
-                <p class="muted">Chạy trực tiếp trên Web (GitHub Pages) hoặc cục bộ kèm hẹn giờ</p>
+            <details id="proposalsDetails">
+              <summary class="clean-summary">📋 Hàng chờ Đề xuất viết Tool (<span id="proposalsCount">0</span>)</summary>
+              <div class="row gap-8 wrap" style="margin:10px 0">
+                <input id="ghRepoInput" class="input input-sm" placeholder="GitHub repo (vd: phuclt093/Airdpod)" />
               </div>
-              <div class="row gap-8">
-                <button class="btn btn-secondary" id="btnReloadTools">⟳ Tải lại</button>
-                <button class="btn btn-primary" id="btnOpenNewTool">+ Tạo Tool mới</button>
-              </div>
-            </div>
-            <div id="toolsList" class="tools-list"></div>
+              <div id="proposalsList" class="proposals-list"></div>
+            </details>
           </div>
 
-          <div class="card terminal-card">
-            <div class="card-head">
-              <div>
-                <h2>Live Log Terminal</h2>
-                <p class="muted" id="sseStatus">Đang kết nối luồng log realtime...</p>
+          <div class="card">
+            <details>
+              <summary class="clean-summary">🕒 Lịch sử chạy gần đây (<span id="runsCount">0</span>) · <span id="sseStatus" class="muted"></span></summary>
+              <div class="row between" style="margin:8px 0">
+                <span class="muted">Bấm vào 1 dòng để xem lại log cũ</span>
+                <button class="btn btn-secondary btn-sm" id="btnClearLog">Xóa màn hình log</button>
               </div>
-              <button class="btn btn-secondary btn-sm" id="btnClearLog">Xóa màn hình</button>
-            </div>
-            <div id="logTerminal" class="terminal"></div>
-
-            <h3 class="subhead">Lịch sử chạy gần đây</h3>
-            <div id="runsHistory" class="runs-history"></div>
+              <div id="runsHistory" class="runs-history"></div>
+            </details>
           </div>
         </div>
       </div>
@@ -487,7 +536,7 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="./firebase-config.js?v=20261205f"></script>
-  <script type="module" src="./app.js?v=20261205f"></script>
+  <script src="./firebase-config.js?v=20261205g"></script>
+  <script type="module" src="./app.js?v=20261205g"></script>
 </body>
 </html>
