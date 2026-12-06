@@ -16,7 +16,7 @@
       </div>
     </div>
     <nav class="tabs" id="navTabs">
-      <button class="tab active" data-tab="radar">Radar & Auto Dò Kèo</button>
+      <button class="tab active" data-tab="radar">🎯 Kèo & Dò kèo</button>
       <button class="tab" data-tab="daily">Daily & Tổng quan</button>
       <button class="tab" data-tab="airdrops">Quản lý Kèo</button>
       <button class="tab" data-tab="wallets">Ví & On-chain</button>
@@ -34,60 +34,44 @@
   <main class="container">
     <!-- TAB 1: RADAR & AUTO DISCOVER -->
     <section class="panel active" id="tab-radar">
-      <div class="banner-info" id="radarBanner">
-        📡 <strong>Auto Dò Kèo (0$ server):</strong> Trên <strong>GitHub Pages</strong>, GitHub Actions tự động quét <strong>mỗi 6 giờ</strong> (DeFiLlama Tokenless + Gọi vốn mới) và chấm điểm Tier S/A/B. Bấm <strong>"🛠️ Đề xuất viết Tool"</strong> ở bất kỳ kèo nào để tạo prompt gửi mình viết tool plugin ngay!
-      </div>
-
       <div class="card">
         <div class="card-head">
           <div>
-            <h2>🚀 Theo dõi Publish Token (TGE Tracker)</h2>
-            <p class="muted" id="tgeMeta">Tự kiểm tra 6 giờ/lần trên DeFiLlama — tự báo khi dự án chính thức phát hành Token!</p>
-          </div>
-          <div class="row gap-8">
-            <button class="btn btn-secondary btn-sm" id="btnRefreshTge">⟳ Kiểm tra TGE</button>
-          </div>
-        </div>
-        <div id="tgeGrid" class="radar-grid">
-          <p class="muted">Đang tải trạng thái TGE...</p>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <h2>Radar Kèo Airdrop Tự Động</h2>
-            <p class="muted" id="radarMeta">Đang tải bảng radar...</p>
+            <h2>🎯 Kèo airdrop đang theo dõi</h2>
+            <p class="muted" id="keoMeta">Đang tải danh sách kèo...</p>
           </div>
           <div class="row gap-8 wrap">
-            <input id="radarSearch" class="input input-sm" placeholder="Tìm tên dự án, chain..." />
+            <input id="radarSearch" class="input input-sm" placeholder="Tìm tên kèo..." />
             <select id="radarTagFilter" class="input input-sm">
-              <option value="fresh" selected>🆕 Kèo free MỚI MỞ (≤ 4 tháng)</option>
-              <option value="all">Tất cả tín hiệu</option>
-              <option value="free">🆓 Tất cả kèo Free (cả kèo cũ)</option>
-              <option value="free-testnet">🚜 Chỉ Free 0$ Testnet (Auto-Farm)</option>
-              <option value="watch">🔥 Kèo đang chạy (làm tay, chưa có tool)</option>
-              <option value="tier-s">⭐ Chỉ Tier S (≥75đ)</option>
-              <option value="chain">⛓️ Chain L1/L2 chưa có Token</option>
-              <option value="boom">📈 TVL bùng nổ (7d ≥ +20%)</option>
-              <option value="new">🆕 Dự án mới (≤90 ngày)</option>
+              <option value="fresh" selected>🆕 Mới mở (≤ 4 tháng)</option>
+              <option value="free">🟢 Chỉ kèo Free 0$ (không điều kiện)</option>
+              <option value="tool">🚜 Có tool / tự farm</option>
+              <option value="all">📋 Tất cả kèo đang chạy</option>
+              <option value="tge">🚀 Chờ TGE / mainnet (cần vốn)</option>
             </select>
-            <button class="btn btn-primary" id="btnAutoDiscover">⚡ Auto Dò Kèo ngay</button>
+            <button class="btn btn-primary btn-sm" id="btnAutoDiscover">⟳ Cập nhật</button>
           </div>
         </div>
+        <div class="keo-legend muted">
+          <span class="badge badge-ok">🟢 Free 0$</span> không tốn gì ·
+          <span class="badge badge-warn">🟡 Free có điều kiện</span> không mất tiền nhưng cần điều kiện (giữ ETH mainnet, GPU, mã mời…) ·
+          <span class="badge badge-err">🔴 Cần vốn</span> phải bỏ tiền thật ·
+          <span class="badge">⚠️ Thiếu</span> kèo còn thiếu thông tin
+        </div>
         <div id="radarResults" class="radar-grid">
-          <p class="muted">Đang tải dữ liệu Radar...</p>
+          <p class="muted">Đang tải dữ liệu...</p>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-head">
-          <div>
-            <h2>💧 Faucet Hub — xin gas mọi kèo ở 1 chỗ</h2>
-            <p class="muted">Bấm 1 lần: tự copy địa chỉ ví, mở faucet, tự theo dõi tới khi token về · Faucet có RPC công khai (⚡) nhận thẳng không cần mở trang · Thêm faucet mới: sửa <code>config/faucets.json</code></p>
+        <details id="scanDetails">
+          <summary class="clean-summary">🔎 Dò kèo tự động (DeFiLlama) — dự án chưa có token: <span id="scanCount">0</span> · <span class="muted">đa số cần vốn, chỉ để tham khảo</span></summary>
+          <div class="row between wrap gap-8" style="margin:10px 0">
+            <p class="muted" id="radarMeta"></p>
+            <input id="scanSearch" class="input input-sm" placeholder="Tìm dự án, chain..." />
           </div>
-        </div>
-        <div id="faucetsGrid" class="faucets-grid"></div>
+          <div id="scanResults" class="radar-grid"></div>
+        </details>
       </div>
     </section>
 
@@ -284,6 +268,15 @@
             <div class="step-body" id="step4Body"></div>
           </div>
 
+          <div class="card" id="faucetHubCard">
+            <div class="card-head">
+              <div>
+                <h2>💧 Faucet Hub — xin gas mọi kèo ở 1 chỗ</h2>
+                <p class="muted">Bấm 1 lần: tự copy địa chỉ ví, mở faucet, tự theo dõi tới khi token về · ⚡ = nhận thẳng không cần mở trang · Mỗi faucet ghi rõ điều kiện (vd phải giữ ETH mainnet)</p>
+              </div>
+            </div>
+            <div id="faucetsGrid" class="faucets-grid"></div>
+          </div>
           <!-- MỤC GẬP GỌN: HÀNG CHỜ ĐỀ XUẤT & LỊCH SỬ -->
           <div class="card">
             <details id="proposalsDetails">

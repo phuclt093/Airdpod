@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-05T11:45:44.573Z",
-  "totalCandidates": 470,
+  "generatedAt": "2026-12-06T00:32:12.041Z",
+  "totalCandidates": 472,
   "sources": [
     {
       "name": "DeFiLlama Protocols (Tokenless dApps)",
       "ok": true,
-      "count": 9185
+      "count": 9191
     },
     {
       "name": "DeFiLlama Chains (Tokenless L1/L2)",
@@ -55,6 +55,8 @@
     {
       "id": "rad_w_flop",
       "slug": "w_flop",
+      "network": "w_flop",
+      "chainId": null,
       "name": "FLOP Network (Flop Labs)",
       "category": "Testnet AI/GPU (không phải EVM)",
       "chains": [],
@@ -62,71 +64,60 @@
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 11,
+      "ageDays": 12,
       "startedAt": "2026-11-24",
       "freshness": "new",
       "announcedDate": "2026-11-24",
       "listedAt": "2026-11-24",
       "url": "https://flop.finance/testnet/",
       "faucetUrl": "https://faucet.flop.network",
-      "twitter": "",
+      "twitter": "https://x.com/flop_labs",
       "description": "Testnet MỞ 24/11/2026 (tối đa ~90 ngày, mainnet Q1/2027), voucher bắt đầu tính từ 30/11 — làm trước đó KHÔNG được tính. 20% tổng cung dự kiến cho testnet. Cần DID + ví SubWallet; faucet 10 FLOP test/ví/24h, tách pool ví mới/ví hoạt động, CẤM tự mine cho chính mình; dùng endpoint inference miễn phí thì KHÔNG được điểm. Kiểm tra faucet.flop.network/chain trả về genesis testnet trước khi xin.",
       "source": "watch",
-      "costType": "free",
-      "verifiedAt": "2026-12-05",
-      "stale": false,
-      "suggestedToolKind": "checker",
-      "score": 94,
-      "tier": "S",
-      "tags": [
-        "🆕 Mới mở 11 ngày",
-        "🔥 Đang chạy",
-        "✋ Làm tay (chưa có tool)",
-        "✔️ Đã kiểm tra 2026-12-05"
+      "costType": "condition",
+      "cost": {
+        "level": "condition",
+        "label": "🟡 Free có điều kiện",
+        "need": [
+          "Cần chút kỹ thuật: tạo DID + ví SubWallet, chạy agent theo docs",
+          "Muốn làm miner phải có GPU"
+        ],
+        "delta": -6
+      },
+      "howTo": [
+        "Chỉ dùng link trên flop.finance/official — kiểm tra faucet.flop.network/chain đúng genesis testnet",
+        "Tạo DID + ví SubWallet, xin 10 FLOP test/ngày ở faucet",
+        "Chạy agent theo docs.flop.network để nhận voucher (tính từ 30/11; dùng inference miễn phí KHÔNG được điểm)",
+        "Có GPU thì đăng ký miner — cấm tự mine cho chính mình"
       ],
-      "reasons": [
-        "Đã đối chiếu docs/nguồn chính thức"
-      ]
-    },
-    {
-      "id": "rad_w_genlayer",
-      "slug": "w_genlayer",
-      "name": "GenLayer (Season 2)",
-      "category": "Points / đóng góp",
-      "chains": [],
-      "tvl": 0,
-      "change7d": null,
-      "raisedMillions": 0,
-      "round": "",
-      "ageDays": 40,
-      "startedAt": "2026-10-26",
-      "freshness": "early",
-      "announcedDate": "2026-10-26",
-      "listedAt": "2026-10-26",
-      "url": "https://portal.genlayer.foundation",
-      "faucetUrl": "",
-      "twitter": "",
-      "description": "Season 2 bắt đầu 26/10/2026 (Season 1 đã snapshot 25/10). Token GEN đã đặt tên và mở đăng ký airdrop, CEO kỳ vọng mainnet trong tháng 12/2026 nhưng chưa có ngày TGE. Season 2 tính điểm theo đóng góp thật (deploy contract có chức năng, bài viết) — làm social không thì không đủ.",
-      "source": "watch",
-      "costType": "free",
+      "tool": "",
+      "cloudFarm": false,
+      "tgeId": "",
+      "tgeLabel": "",
+      "tgeNote": "",
+      "tgeHint": "unreleased",
+      "expectedSymbol": "",
+      "unverified": false,
+      "status": "live",
+      "missing": [],
       "verifiedAt": "2026-12-05",
       "stale": false,
       "suggestedToolKind": "checker",
       "score": 88,
       "tier": "S",
       "tags": [
-        "🌱 Còn sớm (40 ngày)",
-        "🔥 Đang chạy",
-        "✋ Làm tay (chưa có tool)",
+        "🆕 Mới mở 12 ngày",
         "✔️ Đã kiểm tra 2026-12-05"
       ],
       "reasons": [
-        "Đã đối chiếu docs/nguồn chính thức"
+        "Làm tay theo các bước bên dưới"
       ]
     },
     {
       "id": "rad_w_asentum",
       "slug": "w_asentum",
+      "network": "w_asentum",
+      "chainId": null,
       "name": "Asentum (L1 hậu lượng tử)",
       "category": "Incentivized testnet – XP",
       "chains": [],
@@ -134,7 +125,7 @@
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 79,
+      "ageDays": 80,
       "startedAt": "2026-09-17",
       "freshness": "early",
       "announcedDate": "2026-09-17",
@@ -144,40 +135,129 @@
       "twitter": "",
       "description": "Season 1 mở từ 17/9/2026, dành 60 triệu ASE (6% tổng cung) cho testnet. XP theo 6 nhóm: giao dịch (trần 50 XP/ngày), swap (trần 150 XP/ngày), thêm thanh khoản, chạy validator (XP cao nhất), báo lỗi, giới thiệu. Còn mở ít nhất tới 16/11, chưa công bố ngày kết thúc và tỉ lệ đổi XP→ASE.",
       "source": "watch",
-      "costType": "free",
+      "costType": "free-testnet",
+      "cost": {
+        "level": "free",
+        "label": "🟢 Free 0$",
+        "need": [],
+        "delta": 0
+      },
+      "howTo": [
+        "Đăng nhập airdrop.asentum.com bằng ví phụ (hoặc social login)",
+        "Bấm \"Faucet drip\" trên dashboard: 5 ASE test / 60 phút",
+        "Mỗi ngày làm giao dịch + swap cho đủ trần XP (50 XP giao dịch, 150 XP swap)",
+        "Mỗi tuần thêm thanh khoản; nâng cao: chạy validator (XP cao nhất)"
+      ],
+      "tool": "",
+      "cloudFarm": false,
+      "tgeId": "",
+      "tgeLabel": "",
+      "tgeNote": "",
+      "tgeHint": "unreleased",
+      "expectedSymbol": "",
+      "unverified": false,
+      "status": "live",
+      "missing": [
+        "X chính thức"
+      ],
       "verifiedAt": "2026-12-05",
       "stale": false,
       "suggestedToolKind": "checker",
       "score": 88,
       "tier": "S",
       "tags": [
-        "🌱 Còn sớm (79 ngày)",
-        "🔥 Đang chạy",
-        "✋ Làm tay (chưa có tool)",
+        "🌱 Còn sớm (80 ngày)",
         "✔️ Đã kiểm tra 2026-12-05"
       ],
       "reasons": [
-        "Đã đối chiếu docs/nguồn chính thức"
+        "Làm tay theo các bước bên dưới"
       ]
     },
     {
-      "id": "rad_tydro",
-      "slug": "tydro",
-      "name": "Tydro",
-      "category": "Lending",
+      "id": "rad_tn_genlayer_testnet",
+      "slug": "tn_genlayer_testnet",
+      "network": "tn_genlayer_testnet",
+      "chainId": 4221,
+      "name": "GenLayer Testnet (Season 2)",
+      "category": "Testnet",
       "chains": [
-        "Ink"
+        "GenLayer"
       ],
-      "tvl": 502146061.6907954,
-      "change7d": 25.7,
+      "tvl": 0,
+      "change7d": null,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 415,
-      "announcedDate": "2025-10-16",
-      "listedAt": "2025-10-16",
-      "url": "https://tydro.com/",
-      "twitter": "https://x.com/tydrohq",
-      "description": "Tydro is a non-custodial lending protocol for onchain capital markets. Powered by Aave and built on Ink",
+      "ageDays": 41,
+      "startedAt": "2026-10-26",
+      "freshness": "early",
+      "announcedDate": "2026-10-26",
+      "listedAt": "2026-10-26",
+      "url": "https://portal.genlayer.foundation",
+      "faucetUrl": "https://testnet-faucet.genlayer.foundation",
+      "twitter": "https://x.com/GenLayer",
+      "description": "Season 2 bắt đầu 26/10/2026 (Season 1 đã snapshot 25/10). Token $GEN đã xác nhận tên, chưa có ngày TGE. Testnet chain 4221 dùng gas GEN — faucet chỉ cấp 100 GEN/7 ngày cho ví đang giữ ≥ 0.01 ETH mainnet. Điểm Season 2 đến từ đóng góp thật trên portal (Studionet miễn phí, không cần token).",
+      "source": "free-testnet",
+      "costType": "condition",
+      "cost": {
+        "level": "condition",
+        "label": "🟡 Free có điều kiện",
+        "need": [
+          "Faucet GEN chỉ cấp cho ví đang GIỮ ≥ 0.01 ETH trên Ethereum mainnet (không bị trừ, chỉ kiểm tra số dư) — 100 GEN / 7 ngày",
+          "Điểm Season 2 tính theo đóng góp thật được duyệt (contract có chức năng, bài viết) — giao dịch on-chain không thay được"
+        ],
+        "delta": -6
+      },
+      "howTo": [
+        "Kết nối ví + X + Discord trên portal.genlayer.foundation",
+        "KHÔNG có ETH mainnet: dùng GenLayer Studio (studio.genlayer.com, Studionet miễn phí, không cần token) để deploy Intelligent Contract mẫu",
+        "CÓ ≥ 0.01 ETH mainnet trong ví: xin 100 GEN/7 ngày ở faucet rồi dùng tool GenLayer cho giao dịch testnet 4221",
+        "Mỗi tuần nộp 1 đóng góp chất lượng trên Portal → Contributions (đây mới là phần ra điểm)"
+      ],
+      "tool": "genlayer-testnet-farm",
+      "cloudFarm": true,
+      "tgeId": "tge_genlayer",
+      "tgeLabel": "🟡 Xác nhận token $GEN – chờ TGE",
+      "tgeNote": "Season 2 mở từ 26/10/2026, token $GEN đã xác nhận tên & mở đăng ký airdrop (chưa có ngày TGE chính thức). Farm on-chain GenLayer Testnet (Chain ID 4221) kết hợp đóng góp thật trên portal.genlayer.foundation.",
+      "tgeHint": "confirmed",
+      "expectedSymbol": "GEN",
+      "unverified": false,
+      "status": "",
+      "missing": [],
+      "verifiedAt": "2026-12-05",
+      "stale": false,
+      "suggestedToolKind": "testnet-rpc",
+      "score": 87,
+      "tier": "S",
+      "tags": [
+        "🌱 Còn sớm (41 ngày)",
+        "✔️ Đã kiểm tra 2026-12-05"
+      ],
+      "reasons": [
+        "RPC đang hoạt động (Chain ID 4221)",
+        "Có tool tự động trong Tool Runner"
+      ]
+    },
+    {
+      "id": "rad_defi-saver-asset-management",
+      "slug": "defi-saver-asset-management",
+      "name": "Defi Saver Asset Management",
+      "category": "CDP Manager",
+      "chains": [
+        "Ethereum",
+        "Arbitrum",
+        "Optimism",
+        "Base"
+      ],
+      "tvl": 336827888.65857375,
+      "change7d": 60,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 9999,
+      "announcedDate": "",
+      "listedAt": "",
+      "url": "https://defisaver.com/",
+      "twitter": "https://x.com/DefiSaver",
+      "description": "DeFi Saver is a one-stop management solution for decentralized finance with advanced leverage management tools and unique automated management features.",
       "source": "protocol",
       "suggestedToolKind": "checker",
       "score": 83,
@@ -187,9 +267,9 @@
         "📈 TVL bùng nổ"
       ],
       "reasons": [
-        "TVL rất lớn ($502.1M)",
-        "TVL 7 ngày tăng mạnh +25.7%",
-        "Nằm trên hệ nóng: Ink"
+        "TVL rất lớn ($336.8M)",
+        "TVL 7 ngày tăng mạnh +60%",
+        "Nằm trên hệ nóng: Base"
       ]
     },
     {
@@ -204,11 +284,11 @@
         "Pharos",
         "Monad"
       ],
-      "tvl": 104794308.17882344,
-      "change7d": 24.2,
+      "tvl": 104357129.35381274,
+      "change7d": 23.9,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 443,
+      "ageDays": 444,
       "announcedDate": "2025-09-17",
       "listedAt": "2025-09-17",
       "url": "https://ember.so/",
@@ -223,8 +303,8 @@
         "📈 TVL bùng nổ"
       ],
       "reasons": [
-        "TVL rất lớn ($104.8M)",
-        "TVL 7 ngày tăng mạnh +24.2%",
+        "TVL rất lớn ($104.4M)",
+        "TVL 7 ngày tăng mạnh +23.9%",
         "Nằm trên hệ nóng: Sui, Base"
       ]
     },
@@ -236,7 +316,7 @@
       "chains": [
         "Base"
       ],
-      "tvl": 3586946032.926753,
+      "tvl": 3587806209.1764235,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
@@ -254,7 +334,7 @@
       ],
       "reasons": [
         "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
-        "TVL rất lớn ($3586.9M)"
+        "TVL rất lớn ($3587.8M)"
       ]
     },
     {
@@ -265,7 +345,7 @@
       "chains": [
         "Robinhood Chain"
       ],
-      "tvl": 926789331.9757541,
+      "tvl": 914427056.7051146,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
@@ -283,7 +363,7 @@
       ],
       "reasons": [
         "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
-        "TVL rất lớn ($926.8M)"
+        "TVL rất lớn ($914.4M)"
       ]
     },
     {
@@ -294,7 +374,7 @@
       "chains": [
         "Ink"
       ],
-      "tvl": 554573597.6509373,
+      "tvl": 555708884.5995172,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
@@ -312,7 +392,7 @@
       ],
       "reasons": [
         "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
-        "TVL rất lớn ($554.6M)"
+        "TVL rất lớn ($555.7M)"
       ]
     },
     {
@@ -323,7 +403,7 @@
       "chains": [
         "Arc"
       ],
-      "tvl": 531046443.6491936,
+      "tvl": 530804467.13769996,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
@@ -341,7 +421,7 @@
       ],
       "reasons": [
         "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
-        "TVL rất lớn ($531.0M)"
+        "TVL rất lớn ($530.8M)"
       ]
     },
     {
@@ -352,7 +432,7 @@
       "chains": [
         "Anubis"
       ],
-      "tvl": 420034928.8706143,
+      "tvl": 422657806.7452812,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
@@ -370,7 +450,7 @@
       ],
       "reasons": [
         "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
-        "TVL rất lớn ($420.0M)"
+        "TVL rất lớn ($422.7M)"
       ]
     },
     {
@@ -383,11 +463,11 @@
         "Optimism",
         "Soneium"
       ],
-      "tvl": 1714127.2829687584,
-      "change7d": 24,
+      "tvl": 1704708.0698753197,
+      "change7d": 23.5,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 86,
+      "ageDays": 87,
       "announcedDate": "2026-09-09",
       "listedAt": "2026-09-09",
       "url": "https://www.privacyboost.io/",
@@ -403,8 +483,8 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL 7 ngày tăng mạnh +24%",
-        "Mới xuất hiện (86 ngày trước)",
+        "TVL 7 ngày tăng mạnh +23.5%",
+        "Mới xuất hiện (87 ngày trước)",
         "Nằm trên hệ nóng: Base, Soneium"
       ]
     },
@@ -417,14 +497,14 @@
         "Ethereum",
         "Base",
         "Binance",
-        "Arbitrum",
-        "Optimism"
+        "Optimism",
+        "Arbitrum"
       ],
-      "tvl": 1142019.4604245198,
-      "change7d": 29.9,
+      "tvl": 1141714.8431816814,
+      "change7d": 29.1,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 30,
+      "ageDays": 31,
       "announcedDate": "2026-11-04",
       "listedAt": "2026-11-04",
       "url": "https://privacypools.com/",
@@ -440,8 +520,8 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL 7 ngày tăng mạnh +29.9%",
-        "Mới xuất hiện (30 ngày trước)",
+        "TVL 7 ngày tăng mạnh +29.1%",
+        "Mới xuất hiện (31 ngày trước)",
         "Nằm trên hệ nóng: Base"
       ]
     },
@@ -453,7 +533,7 @@
       "chains": [
         "Tempo"
       ],
-      "tvl": 62642021.74629667,
+      "tvl": 62929124.82021129,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
@@ -471,7 +551,7 @@
       ],
       "reasons": [
         "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
-        "TVL cao ($62.6M)"
+        "TVL cao ($62.9M)"
       ]
     },
     {
@@ -482,11 +562,11 @@
       "chains": [
         "Ethereum"
       ],
-      "tvl": 36186352.27972523,
-      "change7d": 18.6,
+      "tvl": 36155139.74903652,
+      "change7d": 18.4,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 46,
+      "ageDays": 47,
       "announcedDate": "2026-10-19",
       "listedAt": "2026-10-19",
       "url": "https://defillama.com/protocol/communityv3",
@@ -502,8 +582,8 @@
       ],
       "reasons": [
         "TVL cao ($36.2M)",
-        "TVL 7 ngày tăng +18.6%",
-        "Mới xuất hiện (46 ngày trước)"
+        "TVL 7 ngày tăng +18.4%",
+        "Mới xuất hiện (47 ngày trước)"
       ]
     },
     {
@@ -514,11 +594,11 @@
       "chains": [
         "Avalanche"
       ],
-      "tvl": 23836013.257838275,
-      "change7d": 14,
+      "tvl": 23762824.549448706,
+      "change7d": 13.2,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 66,
+      "ageDays": 67,
       "announcedDate": "2026-09-29",
       "listedAt": "2026-09-29",
       "url": "https://pay.ethena.fi/",
@@ -534,8 +614,39 @@
       ],
       "reasons": [
         "TVL cao ($23.8M)",
-        "TVL 7 ngày tăng +14%",
-        "Mới xuất hiện (66 ngày trước)"
+        "TVL 7 ngày tăng +13.2%",
+        "Mới xuất hiện (67 ngày trước)"
+      ]
+    },
+    {
+      "id": "rad_tydro",
+      "slug": "tydro",
+      "name": "Tydro",
+      "category": "Lending",
+      "chains": [
+        "Ink"
+      ],
+      "tvl": 505670694.14103615,
+      "change7d": 13.5,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 415,
+      "announcedDate": "2025-10-16",
+      "listedAt": "2025-10-16",
+      "url": "https://tydro.com/",
+      "twitter": "https://x.com/tydrohq",
+      "description": "Tydro is a non-custodial lending protocol for onchain capital markets. Powered by Aave and built on Ink",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 75,
+      "tier": "S",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL rất lớn ($505.7M)",
+        "TVL 7 ngày tăng +13.5%",
+        "Nằm trên hệ nóng: Ink"
       ]
     },
     {
@@ -546,11 +657,11 @@
       "chains": [
         "Solana"
       ],
-      "tvl": 54646623.37573184,
-      "change7d": -80.5,
+      "tvl": 55258276.97070221,
+      "change7d": -80,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 65,
+      "ageDays": 66,
       "announcedDate": "2026-09-30",
       "listedAt": "2026-09-30",
       "url": "https://www.forwardindustries.com/",
@@ -565,8 +676,8 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL cao ($54.6M)",
-        "Mới xuất hiện (65 ngày trước)",
+        "TVL cao ($55.3M)",
+        "Mới xuất hiện (66 ngày trước)",
         "Nằm trên hệ nóng: Solana"
       ]
     },
@@ -582,11 +693,11 @@
         "Base",
         "Elysium Kinetiq"
       ],
-      "tvl": 30135051.299834855,
-      "change7d": -13.7,
+      "tvl": 29213820.56425406,
+      "change7d": -16.6,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 53,
+      "ageDays": 54,
       "announcedDate": "2026-10-12",
       "listedAt": "2026-10-12",
       "url": "https://www.metric.xyz/",
@@ -601,8 +712,8 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL cao ($30.1M)",
-        "Mới xuất hiện (53 ngày trước)",
+        "TVL cao ($29.2M)",
+        "Mới xuất hiện (54 ngày trước)",
         "Nằm trên hệ nóng: Base"
       ]
     },
@@ -614,8 +725,8 @@
       "chains": [
         "Solana"
       ],
-      "tvl": 20524969.33474014,
-      "change7d": -8.2,
+      "tvl": 20098783.78048063,
+      "change7d": -10.1,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 53,
@@ -633,7 +744,7 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL cao ($20.5M)",
+        "TVL cao ($20.1M)",
         "Mới xuất hiện (53 ngày trước)",
         "Nằm trên hệ nóng: Solana"
       ]
@@ -647,11 +758,11 @@
         "Ethereum",
         "Optimism"
       ],
-      "tvl": 416389002.58021694,
-      "change7d": -11.3,
+      "tvl": 408017561.71949476,
+      "change7d": -12.9,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 65,
+      "ageDays": 66,
       "announcedDate": "2026-09-30",
       "listedAt": "2026-09-30",
       "url": "https://nonce-capital.xyz/",
@@ -666,8 +777,8 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL rất lớn ($416.4M)",
-        "Mới xuất hiện (65 ngày trước)"
+        "TVL rất lớn ($408.0M)",
+        "Mới xuất hiện (66 ngày trước)"
       ]
     },
     {
@@ -678,8 +789,8 @@
       "chains": [
         "Bittensor"
       ],
-      "tvl": 248279626.740379,
-      "change7d": -21.2,
+      "tvl": 243157749.574904,
+      "change7d": -20.8,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 77,
@@ -697,7 +808,7 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL rất lớn ($248.3M)",
+        "TVL rất lớn ($243.2M)",
         "Mới xuất hiện (77 ngày trước)"
       ]
     },
@@ -709,7 +820,7 @@
       "chains": [
         "Ethereum"
       ],
-      "tvl": 130684528.5783,
+      "tvl": 130697427.73408157,
       "change7d": -5.7,
       "raisedMillions": 0,
       "round": "",
@@ -740,7 +851,7 @@
       "chains": [
         "Monad"
       ],
-      "tvl": 106688561.4946859,
+      "tvl": 106721630.55239868,
       "change7d": 0.1,
       "raisedMillions": 0,
       "round": "",
@@ -764,78 +875,6 @@
       ]
     },
     {
-      "id": "rad_w_dac",
-      "slug": "w_dac",
-      "name": "DAC Quantum Chain (điểm QE)",
-      "category": "Testnet L1 – points",
-      "chains": [],
-      "tvl": 0,
-      "change7d": null,
-      "raisedMillions": 0,
-      "round": "",
-      "ageDays": 999,
-      "startedAt": "",
-      "freshness": "unknown",
-      "announcedDate": "",
-      "listedAt": "",
-      "url": "https://dacblockchain.gitbook.io/docs/development/obtaining-testnet-dacc-faucet",
-      "faucetUrl": "https://faucet.dachain.tech",
-      "twitter": "",
-      "description": "Faucet chính thức (theo docs) cấp DACC test, khoảng 1 DACC/8 giờ; đốt DACC để nhận điểm QE (1 DACC = 1.000 QE theo các guide). Chưa xác nhận airdrop, tỉ lệ QE→token hay ngày snapshot — kèo cược nhẹ, làm nhanh mỗi ngày.",
-      "source": "watch",
-      "costType": "free",
-      "verifiedAt": "2026-12-05",
-      "stale": false,
-      "suggestedToolKind": "checker",
-      "score": 72,
-      "tier": "A",
-      "tags": [
-        "❔ Chưa rõ ngày mở",
-        "🔥 Đang chạy",
-        "✋ Làm tay (chưa có tool)",
-        "✔️ Đã kiểm tra 2026-12-05"
-      ],
-      "reasons": [
-        "Đã đối chiếu docs/nguồn chính thức"
-      ]
-    },
-    {
-      "id": "rad_w_depined",
-      "slug": "w_depined",
-      "name": "DePINed (extension chia sẻ băng thông)",
-      "category": "DePIN – extension",
-      "chains": [],
-      "tvl": 0,
-      "change7d": null,
-      "raisedMillions": 0,
-      "round": "",
-      "ageDays": 999,
-      "startedAt": "",
-      "freshness": "unknown",
-      "announcedDate": "",
-      "listedAt": "",
-      "url": "https://chromewebstore.google.com/detail/depined-v2/pjlappmodaidbdjhmhifbnnmmkkicjoc",
-      "faucetUrl": "",
-      "twitter": "",
-      "description": "Extension Chrome cập nhật bản 3.0.10 ngày 23/11/2026: treo trình duyệt chia sẻ băng thông để nhận Points → $DePIN. Có thể cần mã mời. Cài đúng link Chrome Web Store, nên dùng 1 profile Chrome riêng không có ví chính.",
-      "source": "watch",
-      "costType": "free",
-      "verifiedAt": "2026-12-05",
-      "stale": false,
-      "suggestedToolKind": "checker",
-      "score": 72,
-      "tier": "A",
-      "tags": [
-        "❔ Chưa rõ ngày mở",
-        "🔥 Đang chạy",
-        "✋ Làm tay (chưa có tool)",
-        "✔️ Đã kiểm tra 2026-12-05"
-      ],
-      "reasons": [
-        "Đã đối chiếu docs/nguồn chính thức"
-      ]
-    },
-    {
       "id": "rad_nuva",
       "slug": "nuva",
       "name": "NUVA",
@@ -844,7 +883,7 @@
         "Provenance",
         "Ethereum"
       ],
-      "tvl": 15363100.559629377,
+      "tvl": 15363484.312070958,
       "change7d": 20.3,
       "raisedMillions": 0,
       "round": "",
@@ -876,11 +915,11 @@
       "chains": [
         "BOT Chain"
       ],
-      "tvl": 3618861.2201221106,
+      "tvl": 3617714.313997047,
       "change7d": 32.6,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 102,
+      "ageDays": 103,
       "announcedDate": "2026-08-24",
       "listedAt": "2026-08-24",
       "url": "https://dex.botchain.ai/",
@@ -897,7 +936,7 @@
       "reasons": [
         "TVL tốt ($3.6M)",
         "TVL 7 ngày tăng mạnh +32.6%",
-        "Dự án còn sớm (102 ngày)"
+        "Dự án còn sớm (103 ngày)"
       ]
     },
     {
@@ -908,11 +947,11 @@
       "chains": [
         "Algorand"
       ],
-      "tvl": 75577781.36132312,
-      "change7d": 23.1,
+      "tvl": 99676653.13208224,
+      "change7d": 66.5,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 679,
+      "ageDays": 680,
       "announcedDate": "2025-01-24",
       "listedAt": "2025-01-24",
       "url": "https://reti.nodely.io/",
@@ -927,8 +966,8 @@
         "📈 TVL bùng nổ"
       ],
       "reasons": [
-        "TVL cao ($75.6M)",
-        "TVL 7 ngày tăng mạnh +23.1%"
+        "TVL cao ($99.7M)",
+        "TVL 7 ngày tăng mạnh +66.5%"
       ]
     },
     {
@@ -940,8 +979,8 @@
         "Hyperliquid L1",
         "Ethereum"
       ],
-      "tvl": 35117148.235477835,
-      "change7d": 29.2,
+      "tvl": 37146733.66004598,
+      "change7d": 32.2,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 512,
@@ -959,8 +998,8 @@
         "📈 TVL bùng nổ"
       ],
       "reasons": [
-        "TVL cao ($35.1M)",
-        "TVL 7 ngày tăng mạnh +29.2%"
+        "TVL cao ($37.1M)",
+        "TVL 7 ngày tăng mạnh +32.2%"
       ]
     },
     {
@@ -971,11 +1010,11 @@
       "chains": [
         "Ethereum"
       ],
-      "tvl": 32302317.186710723,
-      "change7d": 51.2,
+      "tvl": 33672052.55120289,
+      "change7d": 57.6,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 311,
+      "ageDays": 312,
       "announcedDate": "2026-01-27",
       "listedAt": "2026-01-27",
       "url": "https://www.fira.money/",
@@ -990,8 +1029,8 @@
         "📈 TVL bùng nổ"
       ],
       "reasons": [
-        "TVL cao ($32.3M)",
-        "TVL 7 ngày tăng mạnh +51.2%"
+        "TVL cao ($33.7M)",
+        "TVL 7 ngày tăng mạnh +57.6%"
       ]
     },
     {
@@ -1002,7 +1041,7 @@
       "chains": [
         "Unichain"
       ],
-      "tvl": 17035169.68715774,
+      "tvl": 16089199.434760492,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
@@ -1020,7 +1059,7 @@
       ],
       "reasons": [
         "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
-        "TVL tốt ($17.0M)"
+        "TVL tốt ($16.1M)"
       ]
     },
     {
@@ -1031,7 +1070,7 @@
       "chains": [
         "Etherlink"
       ],
-      "tvl": 14646872.78062293,
+      "tvl": 14631132.09971683,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
@@ -1060,7 +1099,7 @@
       "chains": [
         "Strato Chain"
       ],
-      "tvl": 12807971.789553342,
+      "tvl": 12799058.713031637,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
@@ -1089,7 +1128,7 @@
       "chains": [
         "Soneium"
       ],
-      "tvl": 9087078.34571201,
+      "tvl": 9027563.229675362,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
@@ -1107,7 +1146,7 @@
       ],
       "reasons": [
         "Mạng L1/L2 chưa phát hành token — thường có đợt airdrop hệ sinh thái / bridge / tx",
-        "TVL tốt ($9.1M)"
+        "TVL tốt ($9.0M)"
       ]
     },
     {
@@ -1118,11 +1157,11 @@
       "chains": [
         "Solana"
       ],
-      "tvl": 7204533.406799356,
-      "change7d": 8.2,
+      "tvl": 7247802.735179339,
+      "change7d": 8.8,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 179,
+      "ageDays": 180,
       "announcedDate": "2026-06-08",
       "listedAt": "2026-06-08",
       "url": "https://www.bulk.trade/",
@@ -1137,8 +1176,40 @@
       ],
       "reasons": [
         "TVL tốt ($7.2M)",
-        "TVL 7 ngày tăng +8.2%",
-        "Dự án còn sớm (179 ngày)",
+        "TVL 7 ngày tăng +8.8%",
+        "Dự án còn sớm (180 ngày)",
+        "Nằm trên hệ nóng: Solana"
+      ]
+    },
+    {
+      "id": "rad_scorch",
+      "slug": "scorch",
+      "name": "Scorch",
+      "category": "Dexs",
+      "chains": [
+        "Solana"
+      ],
+      "tvl": 5386629.387668799,
+      "change7d": 6.5,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 99,
+      "announcedDate": "2026-08-28",
+      "listedAt": "2026-08-28",
+      "url": " ",
+      "twitter": "",
+      "description": "Scorch is a Prop AMM on Solana.",
+      "source": "protocol",
+      "suggestedToolKind": "checker",
+      "score": 70,
+      "tier": "A",
+      "tags": [
+        "🪙 dApp chưa có Token"
+      ],
+      "reasons": [
+        "TVL tốt ($5.4M)",
+        "TVL 7 ngày tăng +6.5%",
+        "Dự án còn sớm (99 ngày)",
         "Nằm trên hệ nóng: Solana"
       ]
     },
@@ -1150,11 +1221,11 @@
       "chains": [
         "Xphere"
       ],
-      "tvl": 3273782.100627389,
-      "change7d": 8,
+      "tvl": 3348111.08806245,
+      "change7d": 9.7,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 64,
+      "ageDays": 65,
       "announcedDate": "2026-10-01",
       "listedAt": "2026-10-01",
       "url": "https://defillama.com/protocol/faiyah-staking",
@@ -1170,8 +1241,8 @@
       ],
       "reasons": [
         "TVL tốt ($3.3M)",
-        "TVL 7 ngày tăng +8%",
-        "Mới xuất hiện (64 ngày trước)"
+        "TVL 7 ngày tăng +9.7%",
+        "Mới xuất hiện (65 ngày trước)"
       ]
     },
     {
@@ -1182,11 +1253,11 @@
       "chains": [
         "Stellar"
       ],
-      "tvl": 1479424.3882801053,
-      "change7d": 2589047,
+      "tvl": 1479610.5323616785,
+      "change7d": 2537332.2,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 30,
+      "ageDays": 31,
       "announcedDate": "2026-11-04",
       "listedAt": "2026-11-04",
       "url": "https://precept.templarfi.org",
@@ -1202,8 +1273,8 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL 7 ngày tăng mạnh +2589047%",
-        "Mới xuất hiện (30 ngày trước)"
+        "TVL 7 ngày tăng mạnh +2537332.2%",
+        "Mới xuất hiện (31 ngày trước)"
       ]
     },
     {
@@ -1214,8 +1285,8 @@
       "chains": [
         "Anubis"
       ],
-      "tvl": 1191621.8157555256,
-      "change7d": 35,
+      "tvl": 1185229.531858356,
+      "change7d": 34.3,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 28,
@@ -1234,7 +1305,7 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL 7 ngày tăng mạnh +35%",
+        "TVL 7 ngày tăng mạnh +34.3%",
         "Mới xuất hiện (28 ngày trước)"
       ]
     },
@@ -1246,11 +1317,11 @@
       "chains": [
         "Solana"
       ],
-      "tvl": 25089681.316677272,
-      "change7d": 6.9,
+      "tvl": 25127199.149232022,
+      "change7d": 7.3,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 251,
+      "ageDays": 252,
       "announcedDate": "2026-03-28",
       "listedAt": "2026-03-28",
       "url": "https://phoenix.trade",
@@ -1265,7 +1336,7 @@
       ],
       "reasons": [
         "TVL cao ($25.1M)",
-        "TVL 7 ngày tăng +6.9%",
+        "TVL 7 ngày tăng +7.3%",
         "Nằm trên hệ nóng: Solana"
       ]
     },
@@ -1277,11 +1348,11 @@
       "chains": [
         "Solana"
       ],
-      "tvl": 17684345.36681068,
-      "change7d": -21.5,
+      "tvl": 17991952.120582905,
+      "change7d": -19.3,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 65,
+      "ageDays": 66,
       "announcedDate": "2026-09-30",
       "listedAt": "2026-09-30",
       "url": "https://www.definity.finance/",
@@ -1296,8 +1367,8 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL tốt ($17.7M)",
-        "Mới xuất hiện (65 ngày trước)",
+        "TVL tốt ($18.0M)",
+        "Mới xuất hiện (66 ngày trước)",
         "Nằm trên hệ nóng: Solana"
       ]
     },
@@ -1309,11 +1380,11 @@
       "chains": [
         "Solana"
       ],
-      "tvl": 14172452.79684587,
-      "change7d": -21.5,
+      "tvl": 14590537.003038209,
+      "change7d": -18.3,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 78,
+      "ageDays": 79,
       "announcedDate": "2026-09-17",
       "listedAt": "2026-09-17",
       "url": "https://japansol.com/",
@@ -1328,8 +1399,8 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL tốt ($14.2M)",
-        "Mới xuất hiện (78 ngày trước)",
+        "TVL tốt ($14.6M)",
+        "Mới xuất hiện (79 ngày trước)",
         "Nằm trên hệ nóng: Solana"
       ]
     },
@@ -1341,8 +1412,8 @@
       "chains": [
         "Solana"
       ],
-      "tvl": 10168892.607242089,
-      "change7d": -21.4,
+      "tvl": 10457143.542085163,
+      "change7d": -18.4,
       "raisedMillions": 0,
       "round": "",
       "ageDays": 77,
@@ -1360,7 +1431,7 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL tốt ($10.2M)",
+        "TVL tốt ($10.5M)",
         "Mới xuất hiện (77 ngày trước)",
         "Nằm trên hệ nóng: Solana"
       ]
@@ -1374,11 +1445,11 @@
         "Ethereum",
         "Solana"
       ],
-      "tvl": 6558480.295385733,
-      "change7d": 1.6,
+      "tvl": 6549542.985645055,
+      "change7d": 1.4,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 38,
+      "ageDays": 39,
       "announcedDate": "2026-10-27",
       "listedAt": "2026-10-27",
       "url": "https://mezz.finance/",
@@ -1393,8 +1464,8 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL tốt ($6.6M)",
-        "Mới xuất hiện (38 ngày trước)",
+        "TVL tốt ($6.5M)",
+        "Mới xuất hiện (39 ngày trước)",
         "Nằm trên hệ nóng: Solana"
       ]
     },
@@ -1406,11 +1477,11 @@
       "chains": [
         "Solana"
       ],
-      "tvl": 5191071.353509779,
-      "change7d": -1.9,
+      "tvl": 5106502.7265258385,
+      "change7d": -3.5,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 65,
+      "ageDays": 66,
       "announcedDate": "2026-09-30",
       "listedAt": "2026-09-30",
       "url": "https://loop.sl",
@@ -1425,8 +1496,8 @@
         "🆕 Dự án mới"
       ],
       "reasons": [
-        "TVL tốt ($5.2M)",
-        "Mới xuất hiện (65 ngày trước)",
+        "TVL tốt ($5.1M)",
+        "Mới xuất hiện (66 ngày trước)",
         "Nằm trên hệ nóng: Solana"
       ]
     },
@@ -1438,11 +1509,11 @@
       "chains": [
         "Soneium"
       ],
-      "tvl": 4292463.606931,
+      "tvl": 4292675.736203,
       "change7d": 0.1,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 44,
+      "ageDays": 45,
       "announcedDate": "2026-10-21",
       "listedAt": "2026-10-21",
       "url": "https://usd.startale.com/",
@@ -1458,7 +1529,7 @@
       ],
       "reasons": [
         "TVL tốt ($4.3M)",
-        "Mới xuất hiện (44 ngày trước)",
+        "Mới xuất hiện (45 ngày trước)",
         "Nằm trên hệ nóng: Soneium"
       ]
     },
@@ -1470,11 +1541,11 @@
       "chains": [
         "Provenance"
       ],
-      "tvl": 137802925.95128676,
-      "change7d": 14,
+      "tvl": 139757402.37230578,
+      "change7d": 15.5,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 494,
+      "ageDays": 495,
       "announcedDate": "2025-07-28",
       "listedAt": "2025-07-28",
       "url": "https://www.figuremarkets.com/crypto-exchange/",
@@ -1488,8 +1559,8 @@
         "🪙 dApp chưa có Token"
       ],
       "reasons": [
-        "TVL rất lớn ($137.8M)",
-        "TVL 7 ngày tăng +14%"
+        "TVL rất lớn ($139.8M)",
+        "TVL 7 ngày tăng +15.5%"
       ]
     },
     {
@@ -1500,11 +1571,11 @@
       "chains": [
         "Ethereum"
       ],
-      "tvl": 77655040.60147107,
+      "tvl": 77662588.11967501,
       "change7d": 0,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 65,
+      "ageDays": 66,
       "announcedDate": "2026-09-30",
       "listedAt": "2026-09-30",
       "url": "https://shiftdefi.com/",
@@ -1520,143 +1591,14 @@
       ],
       "reasons": [
         "TVL cao ($77.7M)",
-        "Mới xuất hiện (65 ngày trước)"
-      ]
-    },
-    {
-      "id": "rad_phase-delegation",
-      "slug": "phase-delegation",
-      "name": "Phase Delegation",
-      "category": "Liquid Staking",
-      "chains": [
-        "Solana"
-      ],
-      "tvl": 61709930.26400172,
-      "change7d": -21.4,
-      "raisedMillions": 0,
-      "round": "",
-      "ageDays": 99,
-      "announcedDate": "2026-08-27",
-      "listedAt": "2026-08-27",
-      "url": "https://defillama.com/protocol/phase-delegation",
-      "twitter": "https://x.com/phase_",
-      "description": "pdSOL is a multi-validator liquid staking pool on Solana",
-      "source": "protocol",
-      "suggestedToolKind": "checker",
-      "score": 68,
-      "tier": "A",
-      "tags": [
-        "🪙 dApp chưa có Token"
-      ],
-      "reasons": [
-        "TVL cao ($61.7M)",
-        "Dự án còn sớm (99 ngày)",
-        "Nằm trên hệ nóng: Solana"
-      ]
-    },
-    {
-      "id": "rad_azverse-perps",
-      "slug": "azverse-perps",
-      "name": "AZverse Perps",
-      "category": "Derivatives",
-      "chains": [
-        "Arbitrum",
-        "Binance",
-        "Ethereum",
-        "Bitcoin",
-        "Berachain"
-      ],
-      "tvl": 52195643.61837377,
-      "change7d": 0.4,
-      "raisedMillions": 0,
-      "round": "",
-      "ageDays": 127,
-      "announcedDate": "2026-07-31",
-      "listedAt": "2026-07-31",
-      "url": "https://defillama.com/protocol/azverse-perps",
-      "twitter": "https://x.com/AZverse_Global",
-      "description": "AZverse is a DEX infrastructure protocol providing shared liquidity and a trading engine for DEX builders.",
-      "source": "protocol",
-      "suggestedToolKind": "checker",
-      "score": 68,
-      "tier": "A",
-      "tags": [
-        "🪙 dApp chưa có Token"
-      ],
-      "reasons": [
-        "TVL cao ($52.2M)",
-        "Dự án còn sớm (127 ngày)",
-        "Nằm trên hệ nóng: Berachain"
-      ]
-    },
-    {
-      "id": "rad_drakewell-usddw",
-      "slug": "drakewell-usddw",
-      "name": "Drakewell USDdw",
-      "category": "Basis Trading",
-      "chains": [
-        "Arbitrum",
-        "Ethereum",
-        "Aleo"
-      ],
-      "tvl": 29763826.464002654,
-      "change7d": 3.5,
-      "raisedMillions": 0,
-      "round": "",
-      "ageDays": 63,
-      "announcedDate": "2026-10-02",
-      "listedAt": "2026-10-02",
-      "url": "https://drakewell.fi",
-      "twitter": "https://x.com/drakewell_fi",
-      "description": "JDrakewell is an issuer of onchain structured products, incubated by JPEG Trading, a high-frequency trading firm active across global crypto and DeFi markets. Its products are USDdw, a fixed yield tok",
-      "source": "protocol",
-      "suggestedToolKind": "checker",
-      "score": 68,
-      "tier": "A",
-      "tags": [
-        "🪙 dApp chưa có Token",
-        "🆕 Dự án mới"
-      ],
-      "reasons": [
-        "TVL cao ($29.8M)",
-        "Mới xuất hiện (63 ngày trước)"
-      ]
-    },
-    {
-      "id": "rad_august-digital",
-      "slug": "august-digital",
-      "name": "August Digital",
-      "category": "Risk Curators",
-      "chains": [
-        "Monad",
-        "Ethereum"
-      ],
-      "tvl": 27181319.862524815,
-      "change7d": -1.9,
-      "raisedMillions": 0,
-      "round": "",
-      "ageDays": 93,
-      "announcedDate": "2026-09-02",
-      "listedAt": "2026-09-02",
-      "url": "https://augustdigital.io/",
-      "twitter": "https://x.com/august_digital",
-      "description": "August Digital provides institutional on-chain infrastructure and curates non-custodial USDC lending vaults on Morpho.",
-      "source": "protocol",
-      "suggestedToolKind": "checker",
-      "score": 68,
-      "tier": "A",
-      "tags": [
-        "🪙 dApp chưa có Token"
-      ],
-      "reasons": [
-        "TVL cao ($27.2M)",
-        "Dự án còn sớm (93 ngày)",
-        "Nằm trên hệ nóng: Monad"
+        "Mới xuất hiện (66 ngày trước)"
       ]
     },
     {
       "id": "rad_w_tempo",
       "slug": "w_tempo",
+      "network": "w_tempo",
+      "chainId": 42431,
       "name": "Tempo Moderato (Stripe)",
       "category": "Testnet EVM, gas bằng stablecoin",
       "chains": [],
@@ -1664,7 +1606,7 @@
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 321,
+      "ageDays": 322,
       "startedAt": "2026-01-18",
       "freshness": "old",
       "announcedDate": "2026-01-18",
@@ -1674,7 +1616,29 @@
       "twitter": "",
       "description": "Public testnet từ 9/12/2025, Moderato từ 18/1/2026 (đã gần 1 năm). Chain ID 42431, không có native token (phí trả bằng stablecoin). Faucet là RPC method tempo_fundAddress (cấp pathUSD/AlphaUSD/BetaUSD/ThetaUSD). Chưa có token hay airdrop xác nhận — kèo cược sớm vào Stripe. Chưa đưa vào Cloud Farm vì giao dịch dùng phí stablecoin cần kiểm thử riêng.",
       "source": "watch",
-      "costType": "free",
+      "costType": "free-testnet",
+      "cost": {
+        "level": "free",
+        "label": "🟢 Free 0$",
+        "need": [],
+        "delta": 0
+      },
+      "howTo": [
+        "Bấm \"⚡ Nhận tự động\" ở Faucet Hub (RPC tempo_fundAddress chính thức, không captcha)",
+        "Gửi/nhận stablecoin testnet vài lần mỗi tuần"
+      ],
+      "tool": "",
+      "cloudFarm": false,
+      "tgeId": "",
+      "tgeLabel": "",
+      "tgeNote": "",
+      "tgeHint": "unreleased",
+      "expectedSymbol": "",
+      "unverified": false,
+      "status": "live",
+      "missing": [
+        "X chính thức"
+      ],
       "verifiedAt": "2026-12-05",
       "stale": false,
       "suggestedToolKind": "checker",
@@ -1682,105 +1646,89 @@
       "tier": "A",
       "tags": [
         "🐢 Đã chạy 11 tháng",
-        "🔥 Đang chạy",
-        "✋ Làm tay (chưa có tool)",
         "✔️ Đã kiểm tra 2026-12-05"
       ],
       "reasons": [
-        "Đã đối chiếu docs/nguồn chính thức"
+        "Làm tay theo các bước bên dưới"
       ]
     },
     {
-      "id": "rad_tn_ink_sepolia",
-      "slug": "tn_ink_sepolia",
-      "name": "Ink Sepolia Testnet",
-      "category": "Testnet Free 0$",
-      "chains": [
-        "Ink Sepolia"
-      ],
-      "tvl": 0,
-      "change7d": null,
-      "raisedMillions": 0,
-      "round": "",
-      "ageDays": 772,
-      "startedAt": "2024-10-24",
-      "freshness": "old",
-      "announcedDate": "2024-10-24",
-      "listedAt": "2024-10-24",
-      "url": "https://inkonchain.com/",
-      "faucetUrl": "https://inkonchain.com/faucet",
-      "twitter": "",
-      "description": "Token $INK đã xác nhận nhưng TGE chưa có ngày (dự đoán T7–T9/2026 đã trôi qua). Airdrop nghiêng về hoạt động MAINNET (Kraken Pro, Tydro, Nado) — farm testnet chỉ là phụ, giá trị thấp.",
-      "source": "free-testnet",
-      "costType": "free-testnet",
-      "tgeHint": "confirmed",
-      "expectedSymbol": "INK",
-      "suggestedToolKind": "testnet-rpc",
-      "score": 59,
-      "tier": "B",
-      "verifiedAt": "2026-12-05",
-      "stale": false,
-      "tags": [
-        "🧓 Đã chạy 2.1 năm",
-        "🆓 Free 0$ Testnet",
-        "🚜 Hỗ trợ Auto-Farm",
-        "🟡 Xác nhận Token ($INK)",
-        "✔️ Đã kiểm tra 2026-12-05"
-      ],
-      "reasons": [
-        "Miễn phí 0$ — chạy được cả Farm 1-bấm MetaMask & Cloud Cron hằng ngày",
-        "RPC đang hoạt động tốt (Chain ID 763373)"
-      ]
-    },
-    {
-      "id": "rad_w_elyon",
-      "slug": "w_elyon",
-      "name": "Elyon Quest (Elyon Chain)",
-      "category": "Testnet quest – PTS",
+      "id": "rad_w_depined",
+      "slug": "w_depined",
+      "network": "w_depined",
+      "chainId": null,
+      "name": "DePINed (extension chia sẻ băng thông)",
+      "category": "DePIN – extension",
       "chains": [],
       "tvl": 0,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 117,
-      "startedAt": "2026-08-10",
-      "freshness": "mid",
-      "announcedDate": "2026-08-10",
-      "listedAt": "2026-08-10",
-      "url": "https://airdrop.elyon.network",
+      "ageDays": 999,
+      "startedAt": "",
+      "freshness": "unknown",
+      "announcedDate": "",
+      "listedAt": "",
+      "url": "https://chromewebstore.google.com/detail/depined-v2/pjlappmodaidbdjhmhifbnnmmkkicjoc",
       "faucetUrl": "",
       "twitter": "",
-      "description": "Testnet quest tính điểm PTS trên bảng xếp hạng, token ELN dự kiến TGE Q4/2026. Tới 16/11 chưa công bố tỉ lệ PTS→ELN hay ngày snapshot. Link airdrop.elyon.network lấy từ trang tổng hợp — đối chiếu với X chính thức trước khi kết nối ví.",
+      "description": "Extension Chrome cập nhật bản 3.0.10 ngày 23/11/2026: treo trình duyệt chia sẻ băng thông để nhận Points → $DePIN. Có thể cần mã mời. Cài đúng link Chrome Web Store, nên dùng 1 profile Chrome riêng không có ví chính.",
       "source": "watch",
-      "costType": "free",
+      "costType": "condition",
+      "cost": {
+        "level": "condition",
+        "label": "🟡 Free có điều kiện",
+        "need": [
+          "Có thể cần mã mời",
+          "Phải treo trình duyệt/máy để chia sẻ băng thông"
+        ],
+        "delta": -6
+      },
+      "howTo": [
+        "Cài extension DePINed đúng link Chrome Web Store, dùng 1 profile Chrome riêng",
+        "Treo máy để tích điểm, kiểm tra điểm hằng tuần"
+      ],
+      "tool": "",
+      "cloudFarm": false,
+      "tgeId": "",
+      "tgeLabel": "",
+      "tgeNote": "",
+      "tgeHint": "unreleased",
+      "expectedSymbol": "",
+      "unverified": false,
+      "status": "live",
+      "missing": [
+        "ngày mở",
+        "X chính thức"
+      ],
       "verifiedAt": "2026-12-05",
       "stale": false,
       "suggestedToolKind": "checker",
-      "score": 58,
-      "tier": "B",
+      "score": 66,
+      "tier": "A",
       "tags": [
-        "⏳ Đã chạy 4 tháng",
-        "❓ Chưa xác minh nguồn chính thức",
-        "✋ Làm tay (chưa có tool)",
+        "❔ Chưa rõ ngày mở",
         "✔️ Đã kiểm tra 2026-12-05"
       ],
       "reasons": [
-        "Chỉ thấy trên trang tổng hợp — đừng kết nối ví"
+        "Làm tay theo các bước bên dưới"
       ]
     },
     {
       "id": "rad_tn_arc_testnet",
       "slug": "tn_arc_testnet",
+      "network": "tn_arc_testnet",
+      "chainId": 5042002,
       "name": "Arc Testnet (Circle)",
-      "category": "Testnet Free 0$",
+      "category": "Testnet",
       "chains": [
-        "Arc (Circle)"
+        "Arc"
       ],
       "tvl": 0,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 403,
+      "ageDays": 404,
       "startedAt": "2025-10-28",
       "freshness": "old",
       "announcedDate": "2025-10-28",
@@ -1791,30 +1739,112 @@
       "description": "L1 của Circle, gas trả bằng USDC (faucet.circle.com, không cần tài khoản). Chưa có airdrop/points chính thức cho testnet; thông tin về token ARC đang mâu thuẫn giữa các nguồn. Trang nào bảo 'ví testnet của bạn đủ điều kiện' là lừa đảo.",
       "source": "free-testnet",
       "costType": "free-testnet",
+      "cost": {
+        "level": "free",
+        "label": "🟢 Free 0$",
+        "need": [],
+        "delta": 0
+      },
+      "howTo": [
+        "Xin USDC + EURC ở faucet.circle.com (không cần tài khoản, ~2 giờ xin lại được)",
+        "Chạy tool \"Arc Testnet\" ở Tool Runner hoặc để Cloud Farm tự làm 2–4 giao dịch/ngày",
+        "Mỗi tuần dùng thử 1 dApp thật trong hệ Arc (docs.arc.io)"
+      ],
+      "tool": "arc-testnet-farm",
+      "cloudFarm": true,
+      "tgeId": "tge_arc",
+      "tgeLabel": "⚪ Chưa có token",
+      "tgeNote": "Nguồn mâu thuẫn: có tin presale ARC $222M (đóng 11/5/2026) và mainnet 16/9/2026, nhưng chưa có airdrop hay tiêu chí chính thức. Chương trình điểm duy nhất là Arc House (không gắn với token).",
       "tgeHint": "unreleased",
-      "expectedSymbol": "",
-      "suggestedToolKind": "testnet-rpc",
-      "score": 55,
-      "tier": "B",
+      "expectedSymbol": "ARC",
+      "unverified": false,
+      "status": "",
+      "missing": [
+        "X chính thức"
+      ],
       "verifiedAt": "2026-12-05",
       "stale": false,
+      "suggestedToolKind": "testnet-rpc",
+      "score": 58,
+      "tier": "B",
       "tags": [
         "🧓 Đã chạy 1.1 năm",
-        "🆓 Free 0$ Testnet",
-        "🚜 Hỗ trợ Auto-Farm",
-        "🪙 Chưa ra Token",
         "✔️ Đã kiểm tra 2026-12-05"
       ],
       "reasons": [
-        "Miễn phí 0$ — chạy được cả Farm 1-bấm MetaMask & Cloud Cron hằng ngày",
-        "RPC đang hoạt động tốt (Chain ID 5042002)"
+        "RPC đang hoạt động (Chain ID 5042002)",
+        "Có tool tự động trong Tool Runner"
+      ]
+    },
+    {
+      "id": "rad_tn_ink_sepolia",
+      "slug": "tn_ink_sepolia",
+      "network": "tn_ink_sepolia",
+      "chainId": 763373,
+      "name": "Ink Sepolia Testnet",
+      "category": "Testnet",
+      "chains": [
+        "Ink Sepolia"
+      ],
+      "tvl": 0,
+      "change7d": null,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 773,
+      "startedAt": "2024-10-24",
+      "freshness": "old",
+      "announcedDate": "2024-10-24",
+      "listedAt": "2024-10-24",
+      "url": "https://inkonchain.com/",
+      "faucetUrl": "https://inkonchain.com/faucet",
+      "twitter": "https://x.com/inkonchain",
+      "description": "Token $INK đã xác nhận nhưng TGE chưa có ngày (dự đoán T7–T9/2026 đã trôi qua). Airdrop nghiêng về hoạt động MAINNET (Kraken Pro, Tydro, Nado) — farm testnet chỉ là phụ, giá trị thấp.",
+      "source": "free-testnet",
+      "costType": "condition",
+      "cost": {
+        "level": "condition",
+        "label": "🟡 Free có điều kiện",
+        "need": [
+          "Faucet Alchemy/QuickNode cho Ink Sepolia yêu cầu ví có ≥ 0.001 ETH mainnet và có lịch sử giao dịch mainnet"
+        ],
+        "delta": -6
+      },
+      "howTo": [
+        "Xin ETH Ink Sepolia ở inkonchain.com/faucet hoặc Superchain faucet",
+        "Chạy tool \"Ink Sepolia\" hoặc để Cloud Farm tự làm giao dịch",
+        "Airdrop $INK xét chủ yếu mainnet (Kraken Pro, Tydro, Nado) — testnet chỉ là phụ"
+      ],
+      "tool": "ink-sepolia-farm",
+      "cloudFarm": true,
+      "tgeId": "tge_ink",
+      "tgeLabel": "🟡 Xác nhận token $INK – chờ TGE",
+      "tgeNote": "Token $INK đã xác nhận (1 tỷ cung cố định theo tracker), airdrop xét Kraken Pro + hoạt động on-chain thật (Tydro, Nado). Chưa có ngày TGE.",
+      "tgeHint": "confirmed",
+      "expectedSymbol": "INK",
+      "unverified": false,
+      "status": "",
+      "missing": [],
+      "verifiedAt": "2026-12-05",
+      "stale": false,
+      "suggestedToolKind": "testnet-rpc",
+      "score": 56,
+      "tier": "B",
+      "tags": [
+        "🧓 Đã chạy 2.1 năm",
+        "✔️ Đã kiểm tra 2026-12-05"
+      ],
+      "reasons": [
+        "RPC đang hoạt động (Chain ID 763373)",
+        "Có tool tự động trong Tool Runner"
       ]
     },
     {
       "id": "rad_tn_giwa_sepolia",
       "slug": "tn_giwa_sepolia",
+      "network": "tn_giwa_sepolia",
+      "chainId": 91342,
       "name": "GIWA Sepolia (Upbit)",
-      "category": "Testnet Free 0$",
+      "category": "Testnet",
       "chains": [
         "GIWA Sepolia (Upbit)"
       ],
@@ -1822,41 +1852,119 @@
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 460,
+      "ageDays": 461,
       "startedAt": "2025-09-01",
       "freshness": "old",
       "announcedDate": "2025-09-01",
       "listedAt": "2025-09-01",
       "url": "https://docs.giwa.io",
       "faucetUrl": "https://faucet.giwa.io",
-      "twitter": "",
+      "twitter": "https://x.com/GIWA_by_Upbit",
       "description": "L2 OP Stack của Upbit (Dunamu), vẫn đang testnet, chưa có token. Upbit đã cảnh báo các trang giả mạo 'mainnet/token GIWA'. Faucet chỉ cho 0.005 ETH/24h (thêm Nodit faucet 0.01 ETH/24h).",
       "source": "free-testnet",
       "costType": "free-testnet",
+      "cost": {
+        "level": "free",
+        "label": "🟢 Free 0$",
+        "need": [],
+        "delta": 0
+      },
+      "howTo": [
+        "Xin ETH ở faucet.giwa.io (0.005 ETH/24h) và Nodit faucet (0.01 ETH/24h) — dán địa chỉ là nhận",
+        "Cloud Farm tự làm 2–4 giao dịch/ngày (gửi cho mình, wrap/unwrap, approve, deploy)",
+        "Mỗi tuần bridge một ít Sepolia ETH sang GIWA qua sepolia-bridge.giwa.io"
+      ],
+      "tool": "",
+      "cloudFarm": true,
+      "tgeId": "tge_giwa",
+      "tgeLabel": "⚪ Chưa có token",
+      "tgeNote": "Vẫn testnet, phí trả bằng ETH, chưa có token. Upbit cảnh báo token GIWA giả.",
       "tgeHint": "unreleased",
       "expectedSymbol": "",
+      "unverified": false,
+      "status": "",
+      "missing": [],
+      "verifiedAt": "2026-12-05",
+      "stale": false,
       "suggestedToolKind": "testnet-rpc",
       "score": 55,
       "tier": "B",
-      "verifiedAt": "2026-12-05",
-      "stale": false,
       "tags": [
         "🧓 Đã chạy 1.3 năm",
-        "🆓 Free 0$ Testnet",
-        "🚜 Hỗ trợ Auto-Farm",
-        "🪙 Chưa ra Token",
         "✔️ Đã kiểm tra 2026-12-05"
       ],
       "reasons": [
-        "Miễn phí 0$ — chạy được cả Farm 1-bấm MetaMask & Cloud Cron hằng ngày",
-        "RPC đang hoạt động tốt (Chain ID 91342)"
+        "RPC đang hoạt động (Chain ID 91342)",
+        "Cloud Farm tự chạy hằng ngày"
+      ]
+    },
+    {
+      "id": "rad_w_elyon",
+      "slug": "w_elyon",
+      "network": "w_elyon",
+      "chainId": null,
+      "name": "Elyon Quest (Elyon Chain)",
+      "category": "Testnet quest – PTS",
+      "chains": [],
+      "tvl": 0,
+      "change7d": null,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 118,
+      "startedAt": "2026-08-10",
+      "freshness": "mid",
+      "announcedDate": "2026-08-10",
+      "listedAt": "2026-08-10",
+      "url": "https://airdrop.elyon.network",
+      "faucetUrl": "",
+      "twitter": "",
+      "description": "Testnet quest tính điểm PTS trên bảng xếp hạng, token ELN dự kiến TGE Q4/2026. Tới 16/11 chưa công bố tỉ lệ PTS→ELN hay ngày snapshot. Link airdrop.elyon.network lấy từ trang tổng hợp — đối chiếu với X chính thức trước khi kết nối ví.",
+      "source": "watch",
+      "costType": "unknown",
+      "cost": {
+        "level": "unknown",
+        "label": "❔ Chưa rõ chi phí",
+        "need": [
+          "Chưa xác minh được faucet/điều kiện từ nguồn chính thức"
+        ],
+        "delta": -4
+      },
+      "howTo": [
+        "Làm quest trên airdrop.elyon.network sau khi đối chiếu link với X chính thức"
+      ],
+      "tool": "",
+      "cloudFarm": false,
+      "tgeId": "",
+      "tgeLabel": "",
+      "tgeNote": "",
+      "tgeHint": "unreleased",
+      "expectedSymbol": "",
+      "unverified": true,
+      "status": "unverified",
+      "missing": [
+        "chi phí/điều kiện",
+        "X chính thức"
+      ],
+      "verifiedAt": "2026-12-05",
+      "stale": false,
+      "suggestedToolKind": "checker",
+      "score": 54,
+      "tier": "B",
+      "tags": [
+        "⏳ Đã chạy 4 tháng",
+        "✔️ Đã kiểm tra 2026-12-05"
+      ],
+      "reasons": [
+        "Làm tay theo các bước bên dưới"
       ]
     },
     {
       "id": "rad_tn_base_sepolia",
       "slug": "tn_base_sepolia",
+      "network": "tn_base_sepolia",
+      "chainId": 84532,
       "name": "Base Sepolia Testnet",
-      "category": "Testnet Free 0$",
+      "category": "Testnet",
       "chains": [
         "Base Sepolia"
       ],
@@ -1864,39 +1972,117 @@
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 1214,
+      "ageDays": 1215,
       "startedAt": "2023-08-09",
       "freshness": "old",
       "announcedDate": "2023-08-09",
       "listedAt": "2023-08-09",
       "url": "https://base.org/",
       "faucetUrl": "https://www.alchemy.com/faucets/base-sepolia",
-      "twitter": "",
+      "twitter": "https://x.com/base",
       "description": "Base mới chỉ 'đang cân nhắc' ra token (BaseCamp 2025), chưa có ngày. Nếu có, gần như chắc chắn xét hoạt động mainnet — testnet chủ yếu để luyện tay và làm mạng gas cho các dApp testnet khác.",
       "source": "free-testnet",
-      "costType": "free-testnet",
+      "costType": "condition",
+      "cost": {
+        "level": "condition",
+        "label": "🟡 Free có điều kiện",
+        "need": [
+          "Faucet Alchemy yêu cầu ví có ≥ 0.001 ETH trên Ethereum mainnet và có lịch sử giao dịch mainnet"
+        ],
+        "delta": -6
+      },
+      "howTo": [
+        "Xin ETH Base Sepolia ở Alchemy faucet (0.1 ETH/24h) hoặc Superchain faucet",
+        "Chạy tool \"Base Sepolia\" hoặc để Cloud Farm tự làm giao dịch",
+        "Base chưa có token — nếu có, khả năng cao xét hoạt động mainnet"
+      ],
+      "tool": "base-sepolia-farm",
+      "cloudFarm": true,
+      "tgeId": "tge_base",
+      "tgeLabel": "⚪ Chưa có token",
+      "tgeNote": "Base chỉ mới nói 'đang cân nhắc' ra token (BaseCamp 2025). Chưa có ngày, chưa có quy tắc airdrop.",
       "tgeHint": "unreleased",
       "expectedSymbol": "",
-      "suggestedToolKind": "testnet-rpc",
-      "score": 55,
-      "tier": "B",
+      "unverified": false,
+      "status": "",
+      "missing": [],
       "verifiedAt": "2026-12-05",
       "stale": false,
+      "suggestedToolKind": "testnet-rpc",
+      "score": 52,
+      "tier": "B",
       "tags": [
         "🧓 Đã chạy 3.3 năm",
-        "🆓 Free 0$ Testnet",
-        "🚜 Hỗ trợ Auto-Farm",
-        "🪙 Chưa ra Token",
         "✔️ Đã kiểm tra 2026-12-05"
       ],
       "reasons": [
-        "Miễn phí 0$ — chạy được cả Farm 1-bấm MetaMask & Cloud Cron hằng ngày",
-        "RPC đang hoạt động tốt (Chain ID 84532)"
+        "RPC đang hoạt động (Chain ID 84532)",
+        "Có tool tự động trong Tool Runner"
+      ]
+    },
+    {
+      "id": "rad_w_dac",
+      "slug": "w_dac",
+      "network": "w_dac",
+      "chainId": null,
+      "name": "DAC Quantum Chain (điểm QE)",
+      "category": "Testnet L1 – points",
+      "chains": [],
+      "tvl": 0,
+      "change7d": null,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 232,
+      "startedAt": "2026-04-18",
+      "freshness": "old",
+      "announcedDate": "2026-04-18",
+      "listedAt": "2026-04-18",
+      "url": "https://dacblockchain.gitbook.io/docs/development/obtaining-testnet-dacc-faucet",
+      "faucetUrl": "https://faucet.dachain.tech",
+      "twitter": "",
+      "description": "Testnet Inception mở 18/4/2026, mùa Inception ĐÃ KẾT THÚC; testnet vẫn chạy trong lúc chuẩn bị phase tiếp theo (Interstellar). Điểm QE làm lúc này có thể không được tính — chỉ nên giữ ví hoạt động nhẹ và chờ thông báo phase mới. Faucet ~1 DACC/8 giờ, đốt DACC lấy QE (1 DACC = 1.000 QE). Chưa xác nhận airdrop.",
+      "source": "watch",
+      "costType": "free-testnet",
+      "cost": {
+        "level": "free",
+        "label": "🟢 Free 0$",
+        "need": [],
+        "delta": 0
+      },
+      "howTo": [
+        "Chờ thông báo phase Interstellar trước khi đầu tư công sức",
+        "Giữ ví hoạt động nhẹ: xin DACC ở faucet.dachain.tech, đốt lấy QE"
+      ],
+      "tool": "",
+      "cloudFarm": false,
+      "tgeId": "",
+      "tgeLabel": "",
+      "tgeNote": "",
+      "tgeHint": "unreleased",
+      "expectedSymbol": "",
+      "unverified": false,
+      "status": "between-seasons",
+      "missing": [
+        "X chính thức"
+      ],
+      "verifiedAt": "2026-12-05",
+      "stale": false,
+      "suggestedToolKind": "checker",
+      "score": 45,
+      "tier": "B",
+      "tags": [
+        "🐢 Đã chạy 8 tháng",
+        "✔️ Đã kiểm tra 2026-12-05"
+      ],
+      "reasons": [
+        "Làm tay theo các bước bên dưới"
       ]
     },
     {
       "id": "rad_w_sekai",
       "slug": "w_sekai",
+      "network": "w_sekai",
+      "chainId": 998,
       "name": "Sekai Finance (HyperEVM testnet)",
       "category": "Testnet DeFi",
       "chains": [],
@@ -1914,25 +2100,50 @@
       "twitter": "",
       "description": "LST trên Hyperliquid, testnet chạy trên HyperEVM (chain 998, faucet HYPE test của Alchemy/Chainstack). Chưa xác nhận points/token, chưa có link app chính thức được xác minh — chỉ theo dõi X.",
       "source": "watch",
-      "costType": "free",
+      "costType": "unknown",
+      "cost": {
+        "level": "unknown",
+        "label": "❔ Chưa rõ chi phí",
+        "need": [
+          "Chưa xác minh được faucet/điều kiện từ nguồn chính thức"
+        ],
+        "delta": -4
+      },
+      "howTo": [
+        "Chỉ theo dõi X @Sekai_fi cho tới khi có link app chính thức"
+      ],
+      "tool": "",
+      "cloudFarm": false,
+      "tgeId": "",
+      "tgeLabel": "",
+      "tgeNote": "",
+      "tgeHint": "unreleased",
+      "expectedSymbol": "",
+      "unverified": true,
+      "status": "unverified",
+      "missing": [
+        "ngày mở",
+        "chi phí/điều kiện",
+        "X chính thức"
+      ],
       "verifiedAt": "2026-12-05",
       "stale": false,
       "suggestedToolKind": "checker",
-      "score": 48,
+      "score": 44,
       "tier": "B",
       "tags": [
         "❔ Chưa rõ ngày mở",
-        "❓ Chưa xác minh nguồn chính thức",
-        "✋ Làm tay (chưa có tool)",
         "✔️ Đã kiểm tra 2026-12-05"
       ],
       "reasons": [
-        "Chỉ thấy trên trang tổng hợp — đừng kết nối ví"
+        "Làm tay theo các bước bên dưới"
       ]
     },
     {
       "id": "rad_w_ghostdrive",
       "slug": "w_ghostdrive",
+      "network": "w_ghostdrive",
+      "chainId": null,
       "name": "Ghostdrive (testnet trên Base Sepolia)",
       "category": "Incentivized testnet",
       "chains": [],
@@ -1950,25 +2161,162 @@
       "twitter": "",
       "description": "Chỉ thấy trên trang tổng hợp (airdropalert): points cho $DRIVE, faucet 369 tDRIVE/ngày trên Base Sepolia, mainnet dự kiến 6/3/2027. CHƯA xác minh được nguồn chính thức — đừng kết nối ví cho tới khi tìm được website/X chính chủ.",
       "source": "watch",
-      "costType": "free",
+      "costType": "unknown",
+      "cost": {
+        "level": "unknown",
+        "label": "❔ Chưa rõ chi phí",
+        "need": [
+          "Chưa xác minh được faucet/điều kiện từ nguồn chính thức"
+        ],
+        "delta": -4
+      },
+      "howTo": [
+        "Chưa có nguồn chính thức — đừng kết nối ví"
+      ],
+      "tool": "",
+      "cloudFarm": false,
+      "tgeId": "",
+      "tgeLabel": "",
+      "tgeNote": "",
+      "tgeHint": "unreleased",
+      "expectedSymbol": "",
+      "unverified": true,
+      "status": "unverified",
+      "missing": [
+        "ngày mở",
+        "chi phí/điều kiện",
+        "link chính thức",
+        "X chính thức"
+      ],
       "verifiedAt": "2026-12-05",
       "stale": false,
       "suggestedToolKind": "checker",
-      "score": 48,
+      "score": 44,
       "tier": "B",
       "tags": [
         "❔ Chưa rõ ngày mở",
-        "❓ Chưa xác minh nguồn chính thức",
-        "✋ Làm tay (chưa có tool)",
         "✔️ Đã kiểm tra 2026-12-05"
       ],
       "reasons": [
-        "Chỉ thấy trên trang tổng hợp — đừng kết nối ví"
+        "Làm tay theo các bước bên dưới"
+      ]
+    },
+    {
+      "id": "rad_tge_tydro",
+      "slug": "tge_tydro",
+      "network": "tge_tydro",
+      "chainId": null,
+      "name": "Tydro (Ink Lending)",
+      "category": "Giao thức mainnet",
+      "chains": [],
+      "tvl": 0,
+      "change7d": null,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 999,
+      "startedAt": "",
+      "freshness": "unknown",
+      "announcedDate": "2025-03-01",
+      "listedAt": "2025-03-01",
+      "url": "https://tydro.com/",
+      "faucetUrl": "",
+      "twitter": "https://x.com/tydrohq",
+      "description": "Lending #1 trên Ink, đang phát TydroInkPoints qua Merkl (cần vốn mainnet).",
+      "source": "tge",
+      "costType": "capital",
+      "cost": {
+        "level": "capital",
+        "label": "🔴 Cần vốn",
+        "need": [
+          "Phải gửi/vay tài sản thật trên Ink mainnet để nhận TydroInkPoints"
+        ],
+        "delta": -20
+      },
+      "howTo": [],
+      "tool": "",
+      "cloudFarm": false,
+      "tgeId": "tge_tydro",
+      "tgeLabel": "🟡 Xác nhận token $INK / TYDRO – chờ TGE",
+      "tgeNote": "Lending #1 trên Ink, đang phát TydroInkPoints qua Merkl (cần vốn mainnet).",
+      "tgeHint": "confirmed",
+      "expectedSymbol": "INK / TYDRO",
+      "unverified": false,
+      "missing": [],
+      "verifiedAt": "2026-12-05",
+      "stale": false,
+      "suggestedToolKind": "checker",
+      "score": 40,
+      "tier": "B",
+      "tags": [
+        "✔️ Đã kiểm tra 2026-12-05"
+      ],
+      "reasons": []
+    },
+    {
+      "id": "rad_tn_soneium_minato",
+      "slug": "tn_soneium_minato",
+      "network": "tn_soneium_minato",
+      "chainId": 1946,
+      "name": "Soneium Minato Testnet",
+      "category": "Testnet",
+      "chains": [
+        "Soneium Minato"
+      ],
+      "tvl": 0,
+      "change7d": null,
+      "raisedMillions": 0,
+      "round": "",
+      "ageDays": 830,
+      "startedAt": "2024-08-28",
+      "freshness": "old",
+      "announcedDate": "2024-08-28",
+      "listedAt": "2024-08-28",
+      "url": "https://soneium.org/",
+      "faucetUrl": "https://console.optimism.io/faucet",
+      "twitter": "https://x.com/soneium",
+      "description": "Soneium công bố token $SONEIUM ngày 26/10/2026 (chưa có ngày TGE, chưa công bố airdrop). Mainnet đã chạy lâu nên testnet Minato gần như không có giá trị farm — tắt Cloud Farm mặc định.",
+      "source": "free-testnet",
+      "costType": "condition",
+      "cost": {
+        "level": "condition",
+        "label": "🟡 Free có điều kiện",
+        "need": [
+          "Superchain faucet có hạn mức theo mức xác minh tài khoản"
+        ],
+        "delta": -6
+      },
+      "howTo": [
+        "Token $SONEIUM đã công bố (26/10) nhưng chưa có airdrop — testnet Minato gần như không có giá trị farm, chỉ theo dõi tin"
+      ],
+      "tool": "",
+      "cloudFarm": false,
+      "tgeId": "tge_soneium",
+      "tgeLabel": "🟡 Xác nhận token $SONEIUM – chờ TGE",
+      "tgeNote": "26/10/2026 công bố token $SONEIUM gắn với IP được token hoá. Chưa có ngày TGE, chưa công bố airdrop; trang 'claim SONE' là lừa đảo.",
+      "tgeHint": "confirmed",
+      "expectedSymbol": "SONEIUM",
+      "unverified": false,
+      "status": "",
+      "missing": [],
+      "verifiedAt": "2026-12-05",
+      "stale": false,
+      "suggestedToolKind": "testnet-rpc",
+      "score": 39,
+      "tier": "B",
+      "tags": [
+        "🧓 Đã chạy 2.3 năm",
+        "✔️ Đã kiểm tra 2026-12-05"
+      ],
+      "reasons": [
+        "RPC đang hoạt động (Chain ID 1946)",
+        "Làm tay theo các bước bên dưới"
       ]
     },
     {
       "id": "rad_w_canopy",
       "slug": "w_canopy",
+      "network": "w_canopy",
+      "chainId": null,
       "name": "Canopy Network ($CNPY)",
       "category": "Testnet appchain – points",
       "chains": [],
@@ -1976,7 +2324,7 @@
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 296,
+      "ageDays": 297,
       "startedAt": "2026-02-12",
       "freshness": "old",
       "announcedDate": "2026-02-12",
@@ -1986,63 +2334,95 @@
       "twitter": "",
       "description": "Testnet từ 12/2/2026, nhiều trang tổng hợp nói 50% tổng cung cho cộng đồng và có cổng nộp điểm (28/8/2026). Ví EVM, faucet trong portal testnet. CHƯA tìm được domain chính thức qua nguồn độc lập và CMC đã có trang CNPY — kiểm tra X chính thức xem đã TGE chưa trước khi làm.",
       "source": "watch",
-      "costType": "free",
+      "costType": "unknown",
+      "cost": {
+        "level": "unknown",
+        "label": "❔ Chưa rõ chi phí",
+        "need": [
+          "Chưa xác minh được faucet/điều kiện từ nguồn chính thức"
+        ],
+        "delta": -4
+      },
+      "howTo": [
+        "Tìm domain + X chính thức trước, kiểm tra CNPY đã TGE chưa rồi mới làm"
+      ],
+      "tool": "",
+      "cloudFarm": false,
+      "tgeId": "",
+      "tgeLabel": "",
+      "tgeNote": "",
+      "tgeHint": "unreleased",
+      "expectedSymbol": "",
+      "unverified": true,
+      "status": "unverified",
+      "missing": [
+        "chi phí/điều kiện",
+        "link chính thức",
+        "X chính thức"
+      ],
       "verifiedAt": "2026-12-05",
       "stale": false,
       "suggestedToolKind": "checker",
-      "score": 43,
+      "score": 39,
       "tier": "B",
       "tags": [
         "🐢 Đã chạy 10 tháng",
-        "❓ Chưa xác minh nguồn chính thức",
-        "✋ Làm tay (chưa có tool)",
         "✔️ Đã kiểm tra 2026-12-05"
       ],
       "reasons": [
-        "Chỉ thấy trên trang tổng hợp — đừng kết nối ví"
+        "Làm tay theo các bước bên dưới"
       ]
     },
     {
-      "id": "rad_tn_soneium_minato",
-      "slug": "tn_soneium_minato",
-      "name": "Soneium Minato Testnet",
-      "category": "Testnet Free 0$",
+      "id": "rad_tge_abstract",
+      "slug": "tge_abstract",
+      "network": "tge_abstract",
+      "chainId": null,
+      "name": "Abstract Chain",
+      "category": "Chain mainnet",
       "chains": [
-        "Soneium Minato"
+        "Abstract"
       ],
       "tvl": 0,
       "change7d": null,
       "raisedMillions": 0,
       "round": "",
-      "ageDays": 829,
-      "startedAt": "2024-08-28",
-      "freshness": "old",
-      "announcedDate": "2024-08-28",
-      "listedAt": "2024-08-28",
-      "url": "https://soneium.org/",
-      "faucetUrl": "https://console.optimism.io/faucet",
-      "twitter": "",
-      "description": "Soneium công bố token $SONEIUM ngày 26/10/2026 (chưa có ngày TGE, chưa công bố airdrop). Mainnet đã chạy lâu nên testnet Minato gần như không có giá trị farm — tắt Cloud Farm mặc định.",
-      "source": "free-testnet",
-      "costType": "free-testnet",
-      "tgeHint": "confirmed",
-      "expectedSymbol": "SONEIUM",
-      "suggestedToolKind": "testnet-rpc",
-      "score": 37,
-      "tier": "B",
+      "ageDays": 999,
+      "startedAt": "",
+      "freshness": "unknown",
+      "announcedDate": "2024-07-01",
+      "listedAt": "2024-07-01",
+      "url": "https://www.abs.xyz/",
+      "faucetUrl": "",
+      "twitter": "https://x.com/AbstractChain",
+      "description": "☠️ Chain đóng cửa 15/12/2026, Igloo đã từ chối ra token Abstract → không có airdrop. Rút hết tài sản ra trước hạn (sau 15/12 không có cách lấy lại).",
+      "source": "tge",
+      "costType": "dead",
+      "cost": {
+        "level": "dead",
+        "label": "☠️ Đã đóng",
+        "need": [],
+        "delta": -60
+      },
+      "howTo": [],
+      "tool": "",
+      "cloudFarm": false,
+      "tgeId": "tge_abstract",
+      "tgeLabel": "☠️ Đã đóng cửa",
+      "tgeNote": "☠️ Chain đóng cửa 15/12/2026, Igloo đã từ chối ra token Abstract → không có airdrop. Rút hết tài sản ra trước hạn (sau 15/12 không có cách lấy lại).",
+      "tgeHint": "dead",
+      "expectedSymbol": "",
+      "unverified": false,
+      "missing": [],
       "verifiedAt": "2026-12-05",
       "stale": false,
+      "suggestedToolKind": "checker",
+      "score": 10,
+      "tier": "B",
       "tags": [
-        "🧓 Đã chạy 2.3 năm",
-        "🆓 Free 0$ Testnet",
-        "💤 Giá trị farm thấp",
-        "🟡 Xác nhận Token ($SONEIUM)",
         "✔️ Đã kiểm tra 2026-12-05"
       ],
-      "reasons": [
-        "Airdrop (nếu có) xét hoạt động mainnet — testnet chỉ để luyện tay",
-        "RPC đang hoạt động tốt (Chain ID 1946)"
-      ]
+      "reasons": []
     }
   ]
 }

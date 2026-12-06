@@ -66,6 +66,38 @@ export function programFreshness(startedAt, nowMs = Date.now()) {
 
 const tierOf = (s) => (s >= 75 ? 'S' : s >= 60 ? 'A' : 'B');
 
+// Mức chi phí thống nhất cho mọi kèo — hiện giống nhau trên Radar, Tool Runner và prompt viết tool
+export const COST_LEVELS = {
+  free: { label: '🟢 Free 0$', delta: 0 },
+  condition: { label: '🟡 Free có điều kiện', delta: -6 },
+  capital: { label: '🔴 Cần vốn', delta: -20 },
+  unknown: { label: '❔ Chưa rõ chi phí', delta: -4 },
+  dead: { label: '☠️ Đã đóng', delta: -60 },
+};
+export function costInfo(cost) {
+  const level = COST_LEVELS[cost?.level] ? cost.level : 'unknown';
+  return { level, label: COST_LEVELS[level].label, need: Array.isArray(cost?.need) ? cost.need : [], delta: COST_LEVELS[level].delta };
+}
+
+/** Liệt kê thông tin còn thiếu của 1 kèo đang chạy — hiện cờ ⚠️ trên Radar để biết cần bổ sung gì. */
+export function missingInfo(k) {
+  const miss = [];
+  if (!k.startedAt) miss.push('ngày mở');
+  if (!k.cost || k.cost.level === 'unknown') miss.push('chi phí/điều kiện');
+  if (!Array.isArray(k.howTo) || !k.howTo.length) miss.push('cách làm');
+  if (!k.appUrl) miss.push('link chính thức');
+  if (!k.x) miss.push('X chính thức');
+  return miss;
+}
+
+function tgeBrief(tge) {
+  if (!tge) return '';
+  if (tge.tgeHint === 'dead') return '☠️ Đã đóng cửa';
+  if (tge.tgeHint === 'published') return `🟢 Đã có token${tge.expectedSymbol ? ` $${tge.expectedSymbol}` : ''}`;
+  if (tge.tgeHint === 'confirmed') return `🟡 Xác nhận token${tge.expectedSymbol ? ` $${tge.expectedSymbol}` : ''} – chờ TGE`;
+  return '⚪ Chưa có token';
+}
+
 function freshnessTag(verifiedAt, nowMs) {
   return isStale(verifiedAt, nowMs)
     ? `⚠️ Dữ liệu cũ (kiểm tra ${verifiedAt || 'chưa rõ'}) — xác minh lại`
@@ -166,116 +198,104 @@ export async function runAutoDiscovery({ writeToFile = true, maxItems = 60 } = {
   const seenKeys = new Set();
   const candidates = [];
 
-  // 0) Danh sách Kèo Testnet FREE 0$ CHƯA RA TOKEN (loại bỏ các mạng đã có token như ARB / OP / ETH!)
+  // 0) KÈO TUYỂN CHỌN (config/free-testnets.json): testnet + kèo làm tay + dự án chờ TGE — 1 mô hình thống nhất
   try {
     const freeCfg = await loadFreeTestnetsConfig();
-    for (const tn of freeCfg.testnets || []) {
-      if (tn.tgeHint === 'published' || tn.tgeHint === 'dead') continue; // Đã ra token / chain đã chết -> không đưa vào Radar
-      let rpcLive = false;
-      try {
-        const res = await fetch(tn.rpcUrl, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_blockNumber', params: [] }),
-        });
-        const j = await res.json();
-        rpcLive = Boolean(j?.result);
-      } catch {
-        rpcLive = false;
-      }
-      const isConfirmed = tn.tgeHint === 'confirmed';
-      const stale = isStale(tn.verifiedAt, nowMs);
-      // Testnet bị tắt cloudFarm = giá trị farm thấp (airdrop xét mainnet) → hạ hạng
-      const fresh = programFreshness(tn.startedAt, nowMs);
-      let score = (tn.cloudFarm === false ? 62 : isConfirmed ? 84 : 80) + fresh.delta;
-      if (stale) score -= 15;
-      score = Math.max(10, Math.min(99, score));
-      const tier = tierOf(score);
-      candidates.push({
-        id: `rad_${tn.id}`,
-        slug: tn.id,
-        name: tn.name,
-        category: 'Testnet Free 0$',
-        chains: [tn.name.replace(' Testnet', '')],
-        tvl: 0,
-        change7d: null,
-        raisedMillions: 0,
-        round: '',
-        ageDays: fresh.ageDays ?? 999,
-        startedAt: tn.startedAt || '',
-        freshness: fresh.bucket,
-        announcedDate: tn.startedAt || tn.announcedDate || '',
-        listedAt: tn.startedAt || tn.announcedDate || '',
-        url: tn.appUrl || tn.faucetUrl,
-        faucetUrl: tn.faucetUrl || '',
-        twitter: '',
-        description: tn.note,
-        source: 'free-testnet',
-        costType: 'free-testnet',
-        tgeHint: tn.tgeHint || 'unreleased',
-        expectedSymbol: tn.expectedSymbol || '',
-        suggestedToolKind: 'testnet-rpc',
-        score,
-        tier,
-        verifiedAt: tn.verifiedAt || '',
-        stale,
-        tags: [
-          fresh.tag,
-          '🆓 Free 0$ Testnet',
-          tn.cloudFarm === false ? '💤 Giá trị farm thấp' : '🚜 Hỗ trợ Auto-Farm',
-          isConfirmed ? `🟡 Xác nhận Token ($${tn.expectedSymbol})` : '🪙 Chưa ra Token',
-          freshnessTag(tn.verifiedAt, nowMs),
-        ],
-        reasons: [
-          tn.cloudFarm === false
-            ? 'Airdrop (nếu có) xét hoạt động mainnet — testnet chỉ để luyện tay'
-            : 'Miễn phí 0$ — chạy được cả Farm 1-bấm MetaMask & Cloud Cron hằng ngày',
-          `RPC ${rpcLive ? 'đang hoạt động tốt' : 'không phản hồi'} (Chain ID ${tn.chainId})`,
-        ],
-      });
-    }
+    const tgeById = new Map((freeCfg.tgeWatchlist || []).map((t) => [t.id, t]));
+    const linkedTge = new Set();
 
-    // Kèo đang chạy nhưng chưa có tool tự farm (FLOP, Tempo, GenLayer...) — làm tay theo hướng dẫn
-    for (const w of freeCfg.watchOnly || []) {
-      const stale = isStale(w.verifiedAt, nowMs);
-      const unverified = w.status === 'unverified';
-      const fresh = programFreshness(w.startedAt, nowMs);
-      let score = (unverified ? 58 : 82) + fresh.delta;
+    const rpcAlive = async (url) => {
+      if (!url) return null;
+      try {
+        const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_blockNumber', params: [] }) });
+        return Boolean((await res.json())?.result);
+      } catch {
+        return false;
+      }
+    };
+
+    const pushKeo = async (k, kind) => {
+      const tge = k.tgeId ? tgeById.get(k.tgeId) : null;
+      if (tge) linkedTge.add(tge.id);
+      const cost = costInfo(k.cost);
+      const fresh = programFreshness(k.startedAt, nowMs);
+      const stale = isStale(k.verifiedAt, nowMs);
+      const unverified = k.status === 'unverified';
+      const live = kind === 'testnet' ? await rpcAlive(k.rpcUrl) : null;
+      let score = (kind === 'testnet' ? (k.cloudFarm === false ? 66 : 80) : unverified ? 58 : k.status === 'between-seasons' ? 60 : 82)
+        + (k.tgeHint === 'confirmed' || tge?.tgeHint === 'confirmed' ? 4 : 0) + fresh.delta + cost.delta + (k.tool ? 3 : 0);
       if (stale) score -= 15;
       score = Math.max(10, Math.min(99, score));
+      const missing = cost.level === 'dead' ? [] : missingInfo({ ...k, x: k.x || tge?.announcementUrl || '' });
       candidates.push({
-        id: `rad_${w.id}`,
-        slug: w.id,
-        name: w.name,
-        category: w.kind || 'Kèo đang chạy',
-        chains: [],
+        id: `rad_${k.id}`,
+        slug: k.id,
+        network: k.id,
+        chainId: k.chainId ?? null,
+        name: k.name,
+        category: kind === 'testnet' ? 'Testnet' : k.kind || 'Kèo đang chạy',
+        chains: kind === 'testnet' ? [k.name.replace(/ Testnet.*$/, '')] : [],
         tvl: 0,
         change7d: null,
         raisedMillions: 0,
         round: '',
         ageDays: fresh.ageDays ?? 999,
-        startedAt: w.startedAt || '',
+        startedAt: k.startedAt || '',
         freshness: fresh.bucket,
-        announcedDate: w.startedAt || '',
-        listedAt: w.startedAt || '',
-        url: w.appUrl || w.docsUrl || '',
-        faucetUrl: w.faucetUrl || '',
-        twitter: '',
-        description: w.note || '',
-        source: 'watch',
-        costType: 'free',
-        verifiedAt: w.verifiedAt || '',
+        announcedDate: k.startedAt || '',
+        listedAt: k.startedAt || '',
+        url: k.appUrl || k.docsUrl || '',
+        faucetUrl: k.faucetUrl || '',
+        twitter: k.x || tge?.announcementUrl || '',
+        description: k.note || '',
+        source: kind === 'testnet' ? 'free-testnet' : 'watch',
+        costType: cost.level === 'free' ? 'free-testnet' : cost.level,
+        cost,
+        howTo: k.howTo || [],
+        tool: k.tool || '',
+        cloudFarm: kind === 'testnet' ? k.cloudFarm !== false : false,
+        tgeId: tge?.id || '',
+        tgeLabel: tgeBrief(tge || (k.tgeHint ? k : null)),
+        tgeNote: tge?.tgeNote || '',
+        tgeHint: tge?.tgeHint || k.tgeHint || 'unreleased',
+        expectedSymbol: tge?.expectedSymbol || k.expectedSymbol || '',
+        unverified,
+        status: k.status || '',
+        missing,
+        verifiedAt: k.verifiedAt || '',
         stale,
-        suggestedToolKind: 'checker',
+        suggestedToolKind: kind === 'testnet' ? 'testnet-rpc' : 'checker',
         score,
         tier: tierOf(score),
-        tags: [
-          fresh.tag,
-          unverified ? '❓ Chưa xác minh nguồn chính thức' : '🔥 Đang chạy',
-          '✋ Làm tay (chưa có tool)',
-          freshnessTag(w.verifiedAt, nowMs),
-        ],
-        reasons: [unverified ? 'Chỉ thấy trên trang tổng hợp — đừng kết nối ví' : 'Đã đối chiếu docs/nguồn chính thức'],
+        tags: [fresh.tag, freshnessTag(k.verifiedAt, nowMs)],
+        reasons: [
+          live === null ? null : `RPC ${live ? 'đang hoạt động' : 'không phản hồi'} (Chain ID ${k.chainId})`,
+          k.tool ? 'Có tool tự động trong Tool Runner' : k.cloudFarm ? 'Cloud Farm tự chạy hằng ngày' : 'Làm tay theo các bước bên dưới',
+        ].filter(Boolean),
+      });
+    };
+
+    for (const tn of freeCfg.testnets || []) {
+      if (tn.tgeHint === 'published' || tn.tgeHint === 'dead') continue; // đã có token / đã chết → không phải kèo
+      await pushKeo(tn, 'testnet');
+    }
+    for (const w of freeCfg.watchOnly || []) await pushKeo(w, 'watch');
+
+    // Dự án chỉ có trong TGE watchlist (vd Tydro, Abstract) → vẫn hiện chung danh sách, nhóm "Chờ TGE / cần vốn"
+    for (const t of freeCfg.tgeWatchlist || []) {
+      if (linkedTge.has(t.id)) continue;
+      const cost = costInfo(t.cost);
+      candidates.push({
+        id: `rad_${t.id}`, slug: t.id, network: t.id, chainId: null, name: t.name,
+        category: t.kind === 'protocol' ? 'Giao thức mainnet' : 'Chain mainnet',
+        chains: t.llamaChain ? [t.llamaChain] : [], tvl: 0, change7d: null, raisedMillions: 0, round: '',
+        ageDays: 999, startedAt: '', freshness: 'unknown', announcedDate: t.announcedDate || '', listedAt: t.announcedDate || '',
+        url: t.appUrl || '', faucetUrl: t.faucetUrl || '', twitter: t.announcementUrl || '', description: t.tgeNote || '',
+        source: 'tge', costType: cost.level, cost, howTo: [], tool: '', cloudFarm: false,
+        tgeId: t.id, tgeLabel: tgeBrief(t), tgeNote: t.tgeNote || '', tgeHint: t.tgeHint || 'unreleased', expectedSymbol: t.expectedSymbol || '',
+        unverified: false, missing: [], verifiedAt: t.verifiedAt || '', stale: isStale(t.verifiedAt, nowMs),
+        suggestedToolKind: 'checker', score: Math.max(10, 60 + cost.delta), tier: tierOf(Math.max(10, 60 + cost.delta)),
+        tags: [freshnessTag(t.verifiedAt, nowMs)], reasons: [],
       });
     }
   } catch {
@@ -354,8 +374,9 @@ export async function runAutoDiscovery({ writeToFile = true, maxItems = 60 } = {
   candidates.sort((a, b) => b.score - a.score || b.tvl - a.tvl);
 
   // Kèo tuyển chọn (testnet free + kèo đang chạy) luôn hiện đủ; giới hạn maxItems chỉ áp cho kèo quét tự động từ DeFiLlama
-  const curated = candidates.filter((c) => c.source === 'free-testnet' || c.source === 'watch');
-  const scanned = candidates.filter((c) => c.source !== 'free-testnet' && c.source !== 'watch');
+  const CURATED = new Set(['free-testnet', 'watch', 'tge']);
+  const curated = candidates.filter((c) => CURATED.has(c.source));
+  const scanned = candidates.filter((c) => !CURATED.has(c.source));
   const feed = {
     generatedAt: new Date(nowMs).toISOString(),
     totalCandidates: candidates.length,

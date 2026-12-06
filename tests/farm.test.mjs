@@ -136,6 +136,31 @@ test('Danh mục faucet: 1 secret FAUCET_KEYS cho mọi kèo, tự xin qua RPC/A
   assert.equal(url, 'https://api.circle.com/v1/faucet/drips');
 });
 
+test('Chi phí kèo: mọi kèo có mức chi phí, "có điều kiện" phải ghi rõ điều kiện, tool trỏ tới file có thật', async () => {
+  const fsp = await import('node:fs/promises');
+  const cfg = await loadFreeTestnetsConfig();
+  const LEVELS = new Set(['free', 'condition', 'capital', 'unknown', 'dead']);
+  for (const k of [...cfg.testnets, ...cfg.watchOnly]) {
+    assert.ok(LEVELS.has(k.cost?.level), `${k.id} thiếu cost.level hợp lệ`);
+    if (k.cost.level === 'condition' || k.cost.level === 'capital') assert.ok(k.cost.need.length > 0, `${k.id} là "${k.cost.level}" nhưng không ghi điều kiện`);
+    if (k.cost.level === 'free') assert.equal(k.cost.need.length, 0, `${k.id} free nhưng lại có điều kiện`);
+    assert.ok(Array.isArray(k.howTo), `${k.id} thiếu howTo`);
+    if (k.tool) await fsp.access(new URL(`../tools/${k.tool}.mjs`, import.meta.url));
+  }
+  // GenLayer: faucet cần giữ ETH mainnet → KHÔNG được gắn Free 0$
+  assert.equal(cfg.testnets.find((t) => t.id === 'tn_genlayer_testnet').cost.level, 'condition');
+  // Faucet nào yêu cầu ETH mainnet thì kèo của mạng đó không được là "free"
+  const reg = await loadFaucetRegistry();
+  for (const f of reg.faucets) {
+    assert.ok('requirement' in f, `faucet ${f.id} thiếu requirement`);
+    if (/mainnet/i.test(f.requirement)) {
+      const k = [...cfg.testnets, ...cfg.watchOnly].find((x) => x.id === f.network);
+      const others = reg.faucets.filter((g) => g.network === f.network && !/mainnet/i.test(g.requirement));
+      if (k && !others.length) assert.notEqual(k.cost.level, 'free', `${k.id} chỉ có faucet cần ETH mainnet mà vẫn gắn Free 0$`);
+    }
+  }
+});
+
 test('Cảnh báo dữ liệu cũ sau 30 ngày; kèo mẫu đều có ngày kiểm tra', () => {
   const now = Date.parse('2026-12-05T00:00:00Z');
   assert.equal(isStale('2026-11-20', now), false);

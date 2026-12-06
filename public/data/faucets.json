@@ -1,5 +1,5 @@
 {
-  "_huong_dan": "DANH MỤC FAUCET DÙNG CHUNG — thêm kèo mới chỉ cần thêm 1 mục vào 'faucets', KHÔNG phải sửa code hay thêm secret mới. Web (Faucet Hub + Tool Studio bước 2) và Cloud Farm đều đọc file này. chainId = mạng nhận token (null nếu không phải EVM). auto (tuỳ chọn) = cách tự xin qua kênh CHÍNH THỨC: 'rpc-method' (RPC công khai, không cần key) hoặc 'circle-api' (cần key của provider). Key nằm chung trong 1 secret duy nhất FAUCET_KEYS dạng JSON, ví dụ {\"circle\":\"...\"} — 1 key provider dùng được cho mọi mạng của provider đó. Không bao giờ thêm faucet phải vượt captcha.",
+  "_huong_dan": "DANH MỤC FAUCET DÙNG CHUNG — thêm kèo mới chỉ cần thêm 1 mục vào 'faucets', KHÔNG phải sửa code hay thêm secret mới. Web (Faucet Hub + Tool Studio bước 2) và Cloud Farm đều đọc file này. chainId = mạng nhận token (null nếu không phải EVM). auto (tuỳ chọn) = cách tự xin qua kênh CHÍNH THỨC: 'rpc-method' (RPC công khai, không cần key) hoặc 'circle-api' (cần key của provider). Key nằm chung trong 1 secret duy nhất FAUCET_KEYS dạng JSON, ví dụ {\"circle\":\"...\"} — 1 key provider dùng được cho mọi mạng của provider đó. Không bao giờ thêm faucet phải vượt captcha. requirement = điều kiện để xin được (giữ ETH mainnet, đăng nhập...) — luôn ghi rõ để kèo không bị hiểu nhầm là free hoàn toàn.",
   "providers": {
     "circle": {
       "name": "Circle Developer",
@@ -20,7 +20,14 @@
       "cooldownHours": 2,
       "captcha": true,
       "steps": "Ô Network chọn \"Arc Testnet\" → thẻ USDC → dán địa chỉ (đã copy sẵn) → Send. Đổi sang thẻ EURC xin thêm.",
-      "auto": { "type": "circle-api", "provider": "circle", "blockchain": "ARC-TESTNET", "usdc": true, "eurc": true }
+      "auto": {
+        "type": "circle-api",
+        "provider": "circle",
+        "blockchain": "ARC-TESTNET",
+        "usdc": true,
+        "eurc": true
+      },
+      "requirement": "Không cần tài khoản"
     },
     {
       "id": "tempo-rpc",
@@ -33,7 +40,15 @@
       "cooldownHours": 24,
       "captcha": false,
       "steps": "Không cần làm gì: bấm \"⚡ Nhận tự động\" (web gọi RPC tempo_fundAddress chính thức của Tempo).",
-      "auto": { "type": "rpc-method", "rpcUrl": "https://rpc.moderato.tempo.xyz", "method": "tempo_fundAddress", "params": ["{address}"] }
+      "auto": {
+        "type": "rpc-method",
+        "rpcUrl": "https://rpc.moderato.tempo.xyz",
+        "method": "tempo_fundAddress",
+        "params": [
+          "{address}"
+        ]
+      },
+      "requirement": "Không cần gì — gọi RPC công khai"
     },
     {
       "id": "giwa-official",
@@ -45,7 +60,8 @@
       "amount": "0.005 ETH / lần",
       "cooldownHours": 24,
       "captcha": true,
-      "steps": "Dán địa chỉ (đã copy sẵn) → bấm nhận."
+      "steps": "Dán địa chỉ (đã copy sẵn) → bấm nhận.",
+      "requirement": "Không thấy yêu cầu thêm (theo docs GIWA)"
     },
     {
       "id": "giwa-nodit",
@@ -57,7 +73,8 @@
       "amount": "0.01 ETH / lần",
       "cooldownHours": 24,
       "captcha": true,
-      "steps": "Dán địa chỉ (đã copy sẵn) → bấm nhận."
+      "steps": "Dán địa chỉ (đã copy sẵn) → bấm nhận.",
+      "requirement": "Không thấy yêu cầu thêm (theo docs Nodit)"
     },
     {
       "id": "genlayer-official",
@@ -66,10 +83,11 @@
       "name": "GenLayer Testnet Faucet",
       "url": "https://testnet-faucet.genlayer.foundation",
       "token": "GEN",
-      "amount": "GEN testnet / lần",
-      "cooldownHours": 24,
+      "amount": "100 GEN / lần",
+      "cooldownHours": 168,
       "captcha": true,
-      "steps": "Đăng nhập GitHub (yêu cầu tài khoản GitHub chống sybil) → dán địa chỉ ví (đã copy sẵn) → bấm nhận GEN."
+      "steps": "Dán địa chỉ ví (đã copy sẵn) → nhận 100 GEN. Ví phải đang giữ ≥ 0.01 ETH trên Ethereum mainnet, 7 ngày xin 1 lần. Không có ETH mainnet thì dùng GenLayer Studio (miễn phí) thay vì testnet 4221.",
+      "requirement": "Ví nhận phải GIỮ ≥ 0.01 ETH trên Ethereum mainnet (không bị trừ)"
     },
     {
       "id": "ink-official",
@@ -81,7 +99,8 @@
       "amount": "tuỳ ngày",
       "cooldownHours": 24,
       "captcha": true,
-      "steps": "Kết nối ví hoặc dán địa chỉ → nhận ETH Ink Sepolia."
+      "steps": "Kết nối ví hoặc dán địa chỉ → nhận ETH Ink Sepolia.",
+      "requirement": "Có thể yêu cầu kết nối ví / xác minh"
     },
     {
       "id": "superchain-op",
@@ -93,7 +112,8 @@
       "amount": "tuỳ mức xác minh",
       "cooldownHours": 24,
       "captcha": true,
-      "steps": "Chọn mạng cần xin → dán địa chỉ → nhận. 1 trang xin được cho nhiều L2 Superchain."
+      "steps": "Chọn mạng cần xin → dán địa chỉ → nhận. 1 trang xin được cho nhiều L2 Superchain.",
+      "requirement": "Hạn mức tuỳ mức xác minh (Coinbase / World ID / GitHub)"
     },
     {
       "id": "alchemy-base",
@@ -105,7 +125,8 @@
       "amount": "~0.1 ETH / ngày",
       "cooldownHours": 24,
       "captcha": true,
-      "steps": "Đăng nhập Alchemy → dán địa chỉ → nhận (có thể yêu cầu ví có chút ETH mainnet)."
+      "steps": "Dán địa chỉ → nhận 0.1 ETH/24h. Ví phải có ≥ 0.001 ETH mainnet + lịch sử giao dịch mainnet, không thì dùng Superchain faucet.",
+      "requirement": "Ví nhận phải có ≥ 0.001 ETH trên Ethereum mainnet + có lịch sử giao dịch mainnet"
     },
     {
       "id": "google-sepolia",
@@ -117,7 +138,8 @@
       "amount": "0.05 ETH / ngày",
       "cooldownHours": 24,
       "captcha": true,
-      "steps": "Đăng nhập Google → dán địa chỉ → nhận. Dùng ETH Sepolia để bridge sang GIWA."
+      "steps": "Đăng nhập Google → dán địa chỉ → nhận. Dùng ETH Sepolia để bridge sang GIWA.",
+      "requirement": "Cần đăng nhập tài khoản Google"
     },
     {
       "id": "flop-faucet",
@@ -129,7 +151,8 @@
       "amount": "10 FLOP / ví / 24h",
       "cooldownHours": 24,
       "captcha": false,
-      "steps": "Mở faucet.flop.network/chain kiểm tra đúng genesis testnet trước → dán địa chỉ ví SubWallet (không phải ví EVM)."
+      "steps": "Mở faucet.flop.network/chain kiểm tra đúng genesis testnet trước → dán địa chỉ ví SubWallet (không phải ví EVM).",
+      "requirement": "Ví SubWallet (không phải EVM), giới hạn theo ví"
     },
     {
       "id": "dac-faucet",
@@ -141,7 +164,21 @@
       "amount": "1 DACC / 8 giờ",
       "cooldownHours": 8,
       "captcha": true,
-      "steps": "Dán địa chỉ → nhận DACC → đốt lấy điểm QE."
+      "steps": "Dán địa chỉ → nhận DACC → đốt lấy điểm QE.",
+      "requirement": "Có captcha"
+    },
+    {
+      "id": "asentum-drip",
+      "network": "w_asentum",
+      "chainId": null,
+      "name": "Asentum Faucet drip (trong dashboard)",
+      "url": "https://airdrop.asentum.com",
+      "token": "ASE test",
+      "amount": "5 ASE / lần",
+      "cooldownHours": 1,
+      "captcha": false,
+      "requirement": "Đăng nhập airdrop.asentum.com (ví phụ hoặc social login)",
+      "steps": "Đăng nhập dashboard → bấm Faucet drip. 60 phút xin 1 lần (theo ví và IP)."
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T14:48:24.309Z",
+  "generatedAt": "2026-12-06T00:32:42.776Z",
   "total": 11,
   "webRunnable": 10,
   "tools": [
@@ -124,7 +124,7 @@
       "file": "genlayer-testnet-farm.mjs",
       "name": "🚜 GenLayer Testnet (Season 2) — Auto Farm On-chain (MetaMask)",
       "category": "Auto-Farm",
-      "description": "Tự thêm/chuyển MetaMask sang GenLayer Testnet (Chain ID 4221, gas GEN 0$), làm 2–4 giao dịch ngẫu nhiên: gửi GEN cho chính mình, self-ping kèm memo, deploy & gọi EVM Counter contract. Đã tích hợp sẵn vào Cloud Cron hằng ngày.",
+      "description": "🟡 Free có điều kiện: cần GEN testnet, mà faucet chỉ cấp 100 GEN/7 ngày cho ví đang giữ ≥ 0.01 ETH mainnet (không bị trừ). Tool tự thêm/chuyển MetaMask sang GenLayer Testnet (Chain ID 4221) rồi làm 2–4 giao dịch ngẫu nhiên: gửi GEN cho chính mình, self-ping kèm memo, deploy & gọi EVM Counter contract. Không có ETH mainnet → làm Season 2 trên GenLayer Studio (miễn phí). Điểm Season 2 chủ yếu đến từ đóng góp thật trên Portal.",
       "params": [
         {
           "key": "minActions",
@@ -164,7 +164,7 @@
         }
       ],
       "web": true,
-      "updatedAt": "2026-12-05T14:47:32.769Z"
+      "updatedAt": "2026-12-06T00:30:19.327Z"
     },
     {
       "id": "ink-sepolia-farm",

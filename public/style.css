@@ -661,3 +661,11 @@ code {
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
 .toast.hidden { display: none; }
+
+/* ---- Thẻ kèo thống nhất (tab Kèo & Dò kèo) ---- */
+.keo-legend { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 12px; font-size: 12px; }
+.keo-card .warn-box { margin: 0; font-size: 12.5px; }
+.keo-card.keo-dead { opacity: 0.6; }
+.keo-details summary { cursor: pointer; font-size: 13px; color: var(--accent, #7dd3fc); }
+.keo-steps { margin: 8px 0 4px 18px; padding: 0; font-size: 13px; line-height: 1.5; }
+.keo-steps li { margin-bottom: 3px; }

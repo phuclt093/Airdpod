@@ -1,4 +1,6 @@
-// Tool Auto-Farm cho kèo: GenLayer (Season 2) — GenLayer Testnet (Free 0$, Chain ID 4221, gas: GEN)
+// Tool Auto-Farm cho kèo: GenLayer (Season 2) — GenLayer Testnet (Chain ID 4221, gas: GEN)
+// ⚠️ CHI PHÍ: 🟡 Free có điều kiện — faucet GEN chỉ cấp 100 GEN/7 ngày cho ví đang GIỮ ≥ 0.01 ETH trên Ethereum mainnet
+// (không bị trừ). Không có ETH mainnet thì làm Season 2 qua GenLayer Studio (Studionet, miễn phí) thay cho tool này.
 // Chạy trực tiếp trên Web bằng MetaMask/Rabby (0 Private Key) + đã tích hợp Cloud Cron hằng ngày.
 // Mỗi lần chạy làm 2–4 giao dịch NGẪU NHIÊN: gửi GEN cho chính mình, self-ping kèm calldata memo,
 // deploy EVM Counter contract siêu nhỏ (30 bytes) và gọi tăng counter on-chain.
@@ -72,7 +74,7 @@ export default {
   name: '🚜 GenLayer Testnet (Season 2) — Auto Farm On-chain (MetaMask)',
   category: 'Auto-Farm',
   description:
-    'Tự thêm/chuyển MetaMask sang GenLayer Testnet (Chain ID 4221, gas GEN 0$), làm 2–4 giao dịch ngẫu nhiên: gửi GEN cho chính mình, self-ping kèm memo, deploy & gọi EVM Counter contract. Đã tích hợp sẵn vào Cloud Cron hằng ngày.',
+    '🟡 Free có điều kiện: cần GEN testnet, mà faucet chỉ cấp 100 GEN/7 ngày cho ví đang giữ ≥ 0.01 ETH mainnet (không bị trừ). Tool tự thêm/chuyển MetaMask sang GenLayer Testnet (Chain ID 4221) rồi làm 2–4 giao dịch ngẫu nhiên: gửi GEN cho chính mình, self-ping kèm memo, deploy & gọi EVM Counter contract. Không có ETH mainnet → làm Season 2 trên GenLayer Studio (miễn phí). Điểm Season 2 chủ yếu đến từ đóng góp thật trên Portal.',
   params: [
     { key: 'minActions', label: 'Số giao dịch tối thiểu mỗi lần chạy', type: 'number', default: 2 },
     { key: 'maxActions', label: 'Số giao dịch tối đa mỗi lần chạy', type: 'number', default: 4 },
@@ -99,7 +101,8 @@ export default {
     let gas = await readGas();
     if (gas < minGas) {
       const waitSec = Math.max(0, Math.min(900, Number(params.waitFaucetSec) || 0));
-      warn(`Sắp hết GEN testnet (${gas} GEN, cần ≥ ${minGas}). Xin miễn phí tại ${GENLAYER.faucet} (đăng nhập GitHub + dán ví ${me}).`);
+      warn(`Sắp hết GEN testnet (${gas} GEN, cần ≥ ${minGas}). Xin tại ${GENLAYER.faucet}: 100 GEN / 7 ngày, ví ${me} phải đang GIỮ ≥ 0.01 ETH trên Ethereum mainnet (không bị trừ).`);
+      log(`Không có ETH mainnet? Làm Season 2 miễn phí trên ${GENLAYER.studio} (Studionet, không cần token) và nộp đóng góp ở ${GENLAYER.portal} — đó mới là phần ra điểm.`);
       if (!waitSec) return { summary: `Thiếu GEN testnet trên GenLayer (${gas} GEN)` };
       log(`Tip: bấm nút "💧 GenLayer Faucet" ở Bước 2 (địa chỉ đã copy sẵn). Tool tự chờ tối đa ${waitSec}s, GEN về là farm luôn.`);
       const deadline = Date.now() + waitSec * 1000;

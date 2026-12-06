@@ -797,92 +797,135 @@ function renderActiveToolWorkspace(t) {
   }
 }
 
-// ---- TAB 1: RADAR & AUTO DISCOVER ----
+// ---- TAB 1: KÈO & DÒ KÈO — 1 danh sách kèo thống nhất (testnet + làm tay + chờ TGE) ----
+const CURATED_SOURCES = new Set(['free-testnet', 'watch', 'tge']);
+const COST_BADGE = {
+  free: ['badge-ok', '🟢 Free 0$'],
+  condition: ['badge-warn', '🟡 Free có điều kiện'],
+  capital: ['badge-err', '🔴 Cần vốn'],
+  unknown: ['', '❔ Chưa rõ chi phí'],
+  dead: ['badge-err', '☠️ Đã đóng'],
+};
+const costBadge = (cost) => {
+  const [cls, label] = COST_BADGE[cost?.level] || COST_BADGE.unknown;
+  return `<span class="badge ${cls}">${label}</span>`;
+};
+const faucetsForKeo = (it) => faucetList().filter((f) => f.network === it.network || (it.chainId && f.chainId !== null && Number(f.chainId) === Number(it.chainId)));
+const liveTgeLabel = (it) => (state.tgeStatus?.items || []).find((x) => x.id === it.tgeId)?.tgeLabel || it.tgeLabel || '';
+
+function keoMatches(it, filter, q) {
+  if (q && !`${it.name} ${it.category} ${it.description} ${(it.howTo || []).join(' ')}`.toLowerCase().includes(q)) return false;
+  const level = it.cost?.level || 'unknown';
+  if (filter === 'tge') return it.source === 'tge' || level === 'capital';
+  if (level === 'dead' || it.source === 'tge') return false; // các bộ lọc còn lại chỉ hiện kèo đang chạy
+  if (filter === 'fresh') return Boolean(it.startedAt) && it.ageDays <= 120;
+  if (filter === 'free') return level === 'free';
+  if (filter === 'tool') return Boolean(it.tool) || Boolean(it.cloudFarm);
+  return true;
+}
+
+function renderKeoCard(it) {
+  const tool = it.tool ? (state.data.tools || []).find((t) => t.id === it.tool) : null;
+  const preset = it.chainId ? CHAIN_PRESETS.find((c) => Number(c.chainId) === Number(it.chainId)) : null;
+  const faucets = faucetsForKeo(it);
+  const tge = liveTgeLabel(it);
+  const need = it.cost?.need || [];
+  return `
+    <div class="radar-card keo-card ${it.cost?.level === 'dead' ? 'keo-dead' : ''}">
+      <div class="row between gap-8">
+        <strong>${esc(it.name)}</strong>
+        ${costBadge(it.cost)}
+      </div>
+      <div class="row gap-8 wrap">
+        ${it.startedAt ? `<span class="badge ${it.ageDays <= 90 ? 'badge-ok' : it.ageDays > 365 ? 'badge-err' : ''}">🚀 Mở ${esc(it.startedAt)} (${it.ageDays} ngày)</span>` : ''}
+        ${tge ? `<span class="badge">${esc(tge)}</span>` : ''}
+        ${it.tool ? '<span class="badge badge-primary">🚜 Có tool</span>' : it.cloudFarm ? '<span class="badge badge-primary">☁️ Cloud tự farm</span>' : ''}
+        ${it.unverified ? '<span class="badge badge-warn">❓ Chưa xác minh nguồn</span>' : ''}
+        ${it.status === 'between-seasons' ? '<span class="badge badge-warn">⏸️ Giữa 2 mùa – chờ phase mới</span>' : ''}
+        ${it.stale ? '<span class="badge badge-warn">⚠️ Dữ liệu cũ</span>' : ''}
+      </div>
+      ${need.length ? `<div class="warn-box">${it.cost.level === 'condition' ? '🟡 <b>Điều kiện:</b>' : it.cost.level === 'capital' ? '🔴 <b>Cần vốn:</b>' : '❔'} ${need.map(esc).join(' · ')}</div>` : ''}
+      ${(it.missing || []).length ? `<div class="muted">⚠️ Còn thiếu: ${it.missing.map(esc).join(', ')}</div>` : ''}
+      <details class="keo-details">
+        <summary>📖 Cách làm${(it.howTo || []).length ? ` (${it.howTo.length} bước)` : ''} & ghi chú</summary>
+        ${(it.howTo || []).length ? `<ol class="keo-steps">${it.howTo.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
+        ${it.description ? `<p class="muted">${esc(it.description)}</p>` : ''}
+        ${it.tgeNote && it.tgeNote !== it.description ? `<p class="muted">🚀 ${esc(it.tgeNote)}</p>` : ''}
+      </details>
+      ${faucets.length ? `<div class="row gap-8 wrap">${faucets.map((f) => faucetButton(f)).join('')}</div>` : ''}
+      <div class="card-foot wrap">
+        <div class="links-row">
+          ${it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noreferrer">Website ↗</a>` : ''}
+          ${it.twitter ? `<a href="${esc(it.twitter)}" target="_blank" rel="noreferrer">X ↗</a>` : ''}
+        </div>
+        <div class="row gap-8 wrap">
+          ${preset && it.cost?.level !== 'dead' ? `<button class="btn btn-secondary btn-sm" data-add-preset-net="${esc(preset.key)}" title="Thêm mạng ${esc(preset.name)} vào MetaMask">🦊 + Mạng</button>` : ''}
+          ${tool ? `<button class="btn btn-primary btn-sm" data-open-tool="${esc(tool.id)}">🚜 Mở tool</button>` : ''}
+          <button class="btn btn-secondary btn-sm" data-track-radar="${esc(it.id)}">+ Theo dõi</button>
+          ${!tool && it.cost?.level !== 'dead' ? `<button class="btn btn-secondary btn-sm" data-propose-radar="${esc(it.id)}">🛠️ Đề xuất tool</button>` : ''}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderScanCard(it) {
+  const tierCls = it.tier === 'S' ? 'tier-s' : it.tier === 'A' ? 'tier-a' : 'tier-b';
+  const money = [];
+  if (it.raisedMillions > 0) money.push(`<span class="badge badge-warn">💰 $${it.raisedMillions}M${it.round ? ` · ${esc(it.round)}` : ''}</span>`);
+  if (it.tvl > 0) money.push(`<span class="badge">TVL $${(it.tvl / 1e6).toFixed(1)}M</span>`);
+  if (typeof it.change7d === 'number') money.push(`<span class="badge ${it.change7d >= 0 ? 'badge-ok' : 'badge-err'}">7d: ${it.change7d >= 0 ? '+' : ''}${it.change7d}%</span>`);
+  return `
+    <div class="radar-card">
+      <div class="row between gap-8">
+        <strong>${esc(it.name)}</strong>
+        <span class="badge ${tierCls}">Tier ${esc(it.tier)} · ${it.score}đ</span>
+      </div>
+      <div class="row gap-8 wrap">
+        <span class="badge badge-err">🔴 Thường cần vốn</span>
+        <span class="badge badge-primary">${esc(it.category)}</span>
+        ${money.join('')}
+        ${(it.chains || []).slice(0, 3).map((c) => `<span class="badge">${esc(c)}</span>`).join('')}
+      </div>
+      ${(it.reasons || []).length ? `<ul class="reasons-list">${it.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
+      ${it.description ? `<p class="muted">${esc(it.description)}</p>` : ''}
+      <div class="card-foot wrap">
+        <div class="links-row">
+          ${it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noreferrer">Website ↗</a>` : ''}
+          ${it.twitter ? `<a href="${esc(it.twitter)}" target="_blank" rel="noreferrer">X ↗</a>` : ''}
+        </div>
+        <div class="row gap-8 wrap">
+          <button class="btn btn-secondary btn-sm" data-track-radar="${esc(it.id)}">+ Theo dõi</button>
+          <button class="btn btn-secondary btn-sm" data-propose-radar="${esc(it.id)}">🛠️ Đề xuất tool</button>
+        </div>
+      </div>
+    </div>`;
+}
+
 function renderRadar() {
   const feed = state.radarFeed || { items: [], generatedAt: null };
   const q = ($('#radarSearch').value || '').trim().toLowerCase();
-  const tagFilter = $('#radarTagFilter').value;
+  const filter = $('#radarTagFilter').value;
+  const all = feed.items || [];
+  const curated = all.filter((it) => CURATED_SOURCES.has(it.source));
+  const scanned = all.filter((it) => !CURATED_SOURCES.has(it.source));
 
-  const updatedTxt = feed.generatedAt
-    ? `Cập nhật lúc: ${new Date(feed.generatedAt).toLocaleString('vi-VN')} · Tổng ${feed.items?.length || 0} kèo nổi bật`
-    : 'Chưa có dữ liệu radar — bấm "⚡ Auto Dò Kèo ngay" để quét lần đầu.';
-  $('#radarMeta').textContent = updatedTxt;
+  const running = curated.filter((it) => it.source !== 'tge' && it.cost?.level !== 'dead');
+  const count = (lv) => running.filter((it) => it.cost?.level === lv).length;
+  $('#keoMeta').textContent = feed.generatedAt
+    ? `${running.length} kèo đang chạy · ${count('free')} Free 0$ · ${count('condition')} có điều kiện · ${running.filter((it) => (it.missing || []).length).length} còn thiếu thông tin · cập nhật ${new Date(feed.generatedAt).toLocaleString('vi-VN')}`
+    : 'Chưa có dữ liệu — bấm ⟳ Cập nhật.';
 
-  const items = (feed.items || []).filter((it) => {
-    if (tagFilter === 'free-testnet' && it.costType !== 'free-testnet' && it.source !== 'free-testnet') return false;
-    if (tagFilter === 'watch' && it.source !== 'watch') return false;
-    if (tagFilter === 'fresh' && !((it.source === 'watch' || it.source === 'free-testnet') && it.startedAt && it.ageDays <= 120)) return false;
-    if (tagFilter === 'free' && it.source !== 'watch' && it.source !== 'free-testnet') return false;
-    if (tagFilter === 'tier-s' && it.tier !== 'S') return false;
-    if (tagFilter === 'chain' && it.source !== 'tokenless-chain') return false;
-    if (tagFilter === 'boom' && !(typeof it.change7d === 'number' && it.change7d >= 20)) return false;
-    if (tagFilter === 'new' && !(it.ageDays <= 90)) return false;
-    if (q && !`${it.name} ${it.category} ${(it.chains || []).join(' ')} ${it.description}`.toLowerCase().includes(q)) {
-      return false;
-    }
-    return true;
-  });
+  const items = curated.filter((it) => keoMatches(it, filter, q)).sort((a, b) => b.score - a.score);
+  $('#radarResults').innerHTML = items.length
+    ? items.map(renderKeoCard).join('')
+    : `<p class="muted">Không có kèo nào khớp bộ lọc này. Thử chọn <strong>📋 Tất cả kèo đang chạy</strong>.</p>`;
 
-  if (!items.length) {
-    $('#radarResults').innerHTML = `<p class="muted">Không có kèo nào khớp bộ lọc. Hãy thử chọn "Tất cả tín hiệu" hoặc bấm <strong>⚡ Auto Dò Kèo ngay</strong>.</p>`;
-    return;
-  }
-
-  $('#radarResults').innerHTML = items
-    .map((it) => {
-      const tierCls = it.tier === 'S' ? 'tier-s' : it.tier === 'A' ? 'tier-a' : 'tier-b';
-      const moneyBadges = [];
-      if (it.raisedMillions > 0) {
-        moneyBadges.push(`<span class="badge badge-warn">💰 $${it.raisedMillions}M${it.round ? ` · ${esc(it.round)}` : ''}</span>`);
-      }
-      if (it.tvl > 0) {
-        moneyBadges.push(`<span class="badge badge-ok">TVL $${(it.tvl / 1e6).toFixed(1)}M</span>`);
-      }
-      if (typeof it.change7d === 'number') {
-        moneyBadges.push(`<span class="badge ${it.change7d >= 0 ? 'badge-ok' : 'badge-err'}">7d: ${it.change7d >= 0 ? '+' : ''}${it.change7d}%</span>`);
-      }
-
-      const preset = findChainPreset(`${it.name} ${(it.chains || []).join(' ')}`, it.costType === 'free-testnet' || it.source === 'free-testnet');
-
-      return `
-        <div class="radar-card">
-          <div class="row between gap-8">
-            <strong>${esc(it.name)}</strong>
-            <span class="badge ${tierCls}">Tier ${esc(it.tier)} · ${it.score}đ</span>
-          </div>
-          <div class="row gap-8 wrap">
-            <span class="badge badge-primary">${esc(it.category)}</span>
-            ${it.startedAt
-              ? `<span class="badge ${it.ageDays <= 90 ? 'badge-ok' : it.ageDays > 365 ? 'badge-err' : ''}">🚀 Mở từ: ${esc(it.startedAt)} (${it.ageDays} ngày)</span>`
-              : it.announcedDate || it.listedAt ? `<span class="badge">📅 Công bố: ${esc(it.announcedDate || it.listedAt)}</span>` : ''}
-            ${moneyBadges.join('')}
-            ${(it.chains || []).slice(0, 3).map((c) => `<span class="badge">${esc(c)}</span>`).join('')}
-          </div>
-          <div class="row gap-8 wrap">
-            ${(it.tags || []).map((t) => `<span class="badge">${esc(t)}</span>`).join('')}
-          </div>
-          ${
-            (it.reasons || []).length
-              ? `<ul class="reasons-list">${it.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`
-              : ''
-          }
-          ${it.description ? `<p class="muted">${esc(it.description)}</p>` : ''}
-          <div class="card-foot wrap">
-            <div class="links-row">
-              ${it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noreferrer">Website ↗</a>` : ''}
-              ${it.faucetUrl ? `<a href="${esc(it.faucetUrl)}" target="_blank" rel="noreferrer">Faucet ↗</a>` : ''}
-              ${it.twitter ? `<a href="${esc(it.twitter)}" target="_blank" rel="noreferrer">X ↗</a>` : ''}
-            </div>
-            <div class="row gap-8 wrap">
-              ${preset ? `<button class="btn btn-secondary btn-sm" data-add-preset-net="${esc(preset.key)}" title="Thêm mạng ${esc(preset.name)} vào MetaMask">🦊 + ${esc(preset.name)}</button>` : ''}
-              <button class="btn btn-secondary btn-sm" data-track-radar="${esc(it.id)}">+ Theo dõi</button>
-              <button class="btn btn-primary btn-sm" data-propose-radar="${esc(it.id)}">🛠️ Đề xuất Tool</button>
-            </div>
-          </div>
-        </div>
-      `;
-    })
-    .join('');
+  // Phần dò tự động DeFiLlama (gập lại mặc định)
+  const sq = ($('#scanSearch')?.value || '').trim().toLowerCase();
+  const scanItems = scanned.filter((it) => !sq || `${it.name} ${it.category} ${(it.chains || []).join(' ')}`.toLowerCase().includes(sq));
+  if ($('#scanCount')) $('#scanCount').textContent = String(scanned.length);
+  if ($('#radarMeta')) $('#radarMeta').textContent = feed.generatedAt ? `Quét từ DeFiLlama lúc ${new Date(feed.generatedAt).toLocaleString('vi-VN')} — dự án chưa có token, xếp theo điểm.` : '';
+  if ($('#scanResults')) $('#scanResults').innerHTML = scanItems.map(renderScanCard).join('') || '<p class="muted">Không có dự án nào.</p>';
 }
 
 function renderFaucets() {
@@ -916,6 +959,7 @@ function renderFaucets() {
               : f.auto ? '<span class="badge badge-warn">🤖 Cloud tự xin (cần key)</span>'
                 : f.captcha ? '<span class="badge">🧩 Có captcha – xin tay</span>' : ''}
           </div>
+          ${f.requirement ? `<div class="${/ETH|mainnet|GPU|mã mời/i.test(f.requirement) ? 'warn-box' : 'muted'}">📋 Điều kiện: ${esc(f.requirement)}</div>` : ''}
           ${f.steps ? `<p class="muted">${esc(f.steps)}</p>` : ''}
           <div class="card-foot wrap">
             <a href="${esc(f.url)}" target="_blank" rel="noreferrer">Mở trang ↗</a>
@@ -1230,8 +1274,9 @@ function buildProposalPrompt(f) {
     `- Phân loại / Chain: ${cat} | ${chain}`,
     url ? `- Link dự án: ${url}` : null,
     `- Mục tiêu tool: ${goal}`,
-    notes ? `- Ghi chú thêm: ${notes}` : null,
-    `Hãy giúp mình tạo file plugin trong Airdpod/tools/ tương thích với Airdpod Tool Runner (không bypass CAPTCHA, chỉ dùng ví phụ/testnet).`,
+    notes ? `- Ghi chú thêm:\n${notes}` : null,
+    `Yêu cầu bắt buộc về CHI PHÍ: tool phải giữ đúng mức chi phí ghi ở trên. Kèo "🟢 Free 0$" thì tool KHÔNG được yêu cầu nạp, giữ hay tiêu tài sản mainnet. Kèo "🟡 có điều kiện" thì tool phải kiểm tra điều kiện trước và ghi rõ trong log/mô tả (vd "faucet cần ví giữ ≥ 0.01 ETH mainnet"), đồng thời gợi ý cách làm miễn phí nếu có. Không âm thầm thêm bước tốn phí. Nếu phát hiện kèo thực ra cần vốn thì dừng lại và báo mình thay vì viết tool.`,
+    `Hãy giúp mình tạo file plugin trong Airdpod/tools/ tương thích với Airdpod Tool Runner (không bypass CAPTCHA, chỉ dùng ví phụ/testnet), cập nhật config/free-testnets.json (cost, howTo, tool) và config/faucets.json (kèm requirement).`,
   ]
     .filter(Boolean)
     .join('\n');
@@ -1511,6 +1556,7 @@ function bindEvents() {
 
   $('#radarSearch').addEventListener('input', renderRadar);
   $('#radarTagFilter').addEventListener('change', renderRadar);
+  $('#scanSearch')?.addEventListener('input', renderRadar);
   $('#dailyFilter').addEventListener('change', renderDaily);
   $('#airdropSearch').addEventListener('input', renderAirdrops);
   $('#airdropStatusFilter').addEventListener('change', renderAirdrops);
@@ -2073,16 +2119,29 @@ function bindEvents() {
       return;
     }
 
+    const openToolId = e.target.closest('[data-open-tool]')?.dataset.openTool;
+    if (openToolId) {
+      state.activeToolId = openToolId;
+      switchTab('tools');
+      renderTools();
+      refreshActiveToolStats().catch(() => {});
+      return;
+    }
+
     const propRadarId = e.target.closest('[data-propose-radar]')?.dataset.proposeRadar;
     if (propRadarId) {
       const it = (state.radarFeed.items || []).find((x) => x.id === propRadarId);
       if (it) {
+        const costLine = it.cost
+          ? `Chi phí: ${(COST_BADGE[it.cost.level] || COST_BADGE.unknown)[1]}${(it.cost.need || []).length ? ` — ${it.cost.need.join('; ')}` : ''}`
+          : 'Chi phí: 🔴 thường cần vốn (dự án DeFi mainnet)';
         openProposalModal({
           projectName: it.name,
-          chain: (it.chains || []).join(', '),
+          chain: it.chainId ? `${(it.chains || [])[0] || it.name} (Chain ID ${it.chainId})` : (it.chains || []).join(', '),
           category: it.category,
           url: it.url,
-          notes: (it.reasons || []).join('; '),
+          notes: [costLine, ...(it.howTo || []).map((s, i) => `Bước ${i + 1}: ${s}`), ...(it.reasons || [])].join('\n'),
+          cost: it.cost,
         });
       }
       return;
@@ -2107,17 +2166,22 @@ function bindEvents() {
     if (trackRadarId) {
       const it = (state.radarFeed.items || []).find((x) => x.id === trackRadarId);
       if (!it) return;
+      const costLabel = it.cost ? (COST_BADGE[it.cost.level] || COST_BADGE.unknown)[1] : '🔴 Thường cần vốn';
+      const steps = (it.howTo || []).slice(0, 4);
       const newAirdrop = {
         name: it.name,
-        category: it.source === 'raise-only' ? 'Testnet' : (it.category || 'Points'),
+        category: it.source === 'free-testnet' ? 'Testnet' : (it.category || 'Points'),
         chain: (it.chains || []).slice(0, 2).join(', ') || 'Multi-chain',
         priority: it.tier === 'S' ? 'Cao' : 'Trung bình',
         status: 'Đang cày',
-        cost: 'Free / Testnet',
+        cost: `${costLabel}${(it.cost?.need || []).length ? ` — ${it.cost.need[0]}` : ''}`,
         appUrl: it.url,
+        faucetUrl: it.faucetUrl || '',
         docsUrl: it.twitter,
-        notes: `[Radar ${it.score}đ] ${(it.reasons || []).join(' · ')}`.trim(),
-        tasks: [{ id: localUid('tsk'), title: `Tương tác / theo dõi kèo ${it.name}`, frequency: 'weekly', url: it.url }],
+        notes: [it.description, ...(it.cost?.need || []).map((n) => `Điều kiện: ${n}`)].filter(Boolean).join('\n'),
+        tasks: steps.length
+          ? steps.map((s, i) => ({ id: localUid('tsk'), title: s, frequency: i === 0 || /mỗi ngày|hằng ngày|\/ngày|24h/i.test(s) ? 'daily' : 'weekly', url: it.url }))
+          : [{ id: localUid('tsk'), title: `Theo dõi kèo ${it.name}`, frequency: 'weekly', url: it.url }],
       };
       if (state.mode === 'pages') {
         state.data.airdrops.unshift({ id: localUid('air'), ...newAirdrop });
