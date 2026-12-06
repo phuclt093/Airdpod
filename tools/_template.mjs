@@ -6,6 +6,9 @@ export default {
   name: 'Tên hiển thị của Tool',
   category: 'Checker', // 'On-chain' | 'Radar' | 'Checker' | 'Automation'
   description: 'Mô tả ngắn công dụng của tool này.',
+  // Ví ký: 'evm' | 'asentum' | 'none'. Tool đọc public address dùng 'none'.
+  // Chỉ bật localSchedule nếu Node chạy không cần extension; cloudFarm cần backend riêng đã có.
+  capabilities: { wallet: 'none', localSchedule: false },
   params: [
     { key: 'sampleText', label: 'Tham số chữ', type: 'text', default: 'hello' },
     { key: 'sampleNum', label: 'Tham số số', type: 'number', default: 10 },

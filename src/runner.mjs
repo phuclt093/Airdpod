@@ -5,6 +5,7 @@ import { ROOT_DIR, uid, loadDb, saveDb, todayKey, computeStreak } from './store.
 import * as rpc from './rpc.mjs';
 import * as radar from './radar.mjs';
 import { sendNotification } from './notify.mjs';
+import { getToolCapabilities } from '../public/tool-capabilities.js';
 
 export const TOOLS_DIR = path.join(ROOT_DIR, 'tools');
 
@@ -49,6 +50,8 @@ export async function listTools(toolsDir = TOOLS_DIR) {
         category: def.category || 'Custom',
         description: def.description || '',
         params: Array.isArray(def.params) ? def.params : [],
+        web: def.web,
+        capabilities: getToolCapabilities(def),
         updatedAt: stat.mtime.toISOString(),
         _run: def.run,
       });
@@ -80,6 +83,8 @@ export function serializeTool(t, db) {
     category: t.category,
     description: t.description,
     params: t.params,
+    web: t.web,
+    capabilities: t.capabilities,
     updatedAt: t.updatedAt,
     loadError: t.loadError || null,
     schedule: sched,
@@ -99,6 +104,7 @@ export async function runTool(toolId, rawParams = {}, { toolsDir = TOOLS_DIR, db
   const tool = tools.find((t) => t.id === toolId);
   if (!tool) throw new Error(`Không tìm thấy tool "${toolId}"`);
   if (!tool._run) throw new Error(tool.loadError || `Tool "${toolId}" không hợp lệ`);
+  if (getToolCapabilities(tool).browserOnly) throw new Error('Tool này cần ví extension; chạy trực tiếp trong trình duyệt, không chạy bằng Node/Actions.');
 
   const runId = uid('run');
   const abortController = new AbortController();
@@ -210,7 +216,10 @@ export async function refreshSchedulers(dbPath) {
   }
   scheduleTimers.clear();
   const db = await loadDb(dbPath);
+  const tools = await listTools();
   for (const [toolId, cfg] of Object.entries(db.toolSchedules || {})) {
+    const tool = tools.find((t) => t.id === toolId);
+    if (!tool || !getToolCapabilities(tool).localSchedule) continue;
     const mins = Math.max(5, Number(cfg?.intervalMinutes || 60));
     if (!cfg?.enabled) continue;
     const timer = setInterval(() => {

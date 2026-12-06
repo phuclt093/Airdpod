@@ -70,6 +70,7 @@ export default {
   id: 'testnet-daily-farm-web',
   name: '🚜 Farm Testnet 1-Bấm (Qua MetaMask)',
   category: 'Auto-Farm',
+  capabilities: { wallet: 'evm', browserOnly: true, dryRun: 'wrap-unwrap' },
   description:
     'Tự động chuyển mạng Testnet trên MetaMask và thực hiện 2 giao dịch on-chain thật (Wrap ETH → WETH + Unwrap WETH → ETH) để tăng tx count & active days (Free 0$).',
   params: [

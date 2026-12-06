@@ -160,7 +160,7 @@ export function stopWebRun(runId) {
   return true;
 }
 
-export async function runWebTool(toolMeta, rawParams, { db, saveDb, todayKey, computeStreak, onLog, connectedWallet = '', ethereum = null }) {
+export async function runWebTool(toolMeta, rawParams, { db, saveDb, todayKey, computeStreak, onLog, onStart, onFinish, connectedWallet = '', ethereum = null }) {
   if (!toolMeta.web) {
     throw new Error('Tool này cần chạy trên Local Server (npm start) hoặc GitHub Actions.');
   }
@@ -197,6 +197,8 @@ export async function runWebTool(toolMeta, rawParams, { db, saveDb, todayKey, co
   let status = 'ok';
   let summary = 'Hoàn tất';
   try {
+    onStart?.(runId);
+    if (ac.signal.aborted) throw new Error('Đã dừng bởi người dùng');
     const mod = await import(`./tools/${toolMeta.file}?v=${encodeURIComponent(toolMeta.updatedAt || '1')}`);
     const def = mod.default;
     if (!def || typeof def.run !== 'function') throw new Error('Plugin không hợp lệ.');
@@ -237,6 +239,7 @@ export async function runWebTool(toolMeta, rawParams, { db, saveDb, todayKey, co
       rpc: browserRpc,
       radar: browserRadar,
       ethereum: wrappedEth,
+      asentum: typeof window !== 'undefined' ? window.asentum : null,
       connectedWallet,
       notify: async () => {
         pushLog('warn', 'Thông báo Telegram/Discord chỉ gửi được khi chạy Local (npm start) để giữ bí mật token.');
@@ -262,6 +265,7 @@ export async function runWebTool(toolMeta, rawParams, { db, saveDb, todayKey, co
     pushLog(status === 'stopped' ? 'warn' : 'error', `Kết thúc (${status}): ${summary}`);
   } finally {
     activeWebRuns.delete(runId);
+    onFinish?.();
   }
 
   return {

@@ -40,6 +40,7 @@ export async function syncWebTools({ toolsDir = TOOLS_DIR, outDir = PUBLIC_TOOLS
       category: t.category,
       description: t.description,
       params: t.params || [],
+      capabilities: t.capabilities,
       web: webOk,
       updatedAt: t.updatedAt,
     });
@@ -76,6 +77,7 @@ if (isMain) {
     `[Airdpod Web Tools] Đã đóng gói ${manifest.webRunnable}/${manifest.total} tool chạy trực tiếp trên GitHub Pages -> public/data/tools-manifest.json`,
   );
   for (const t of manifest.tools) {
-    console.log(`  - ${t.id.padEnd(24)} ${t.web ? '[WEB + LOCAL]' : '[LOCAL ONLY] '} ${t.name}`);
+    const runtime = t.capabilities?.browserOnly ? '[BROWSER ONLY]' : t.web ? '[WEB + LOCAL]' : '[LOCAL ONLY]';
+    console.log(`  - ${t.id.padEnd(24)} ${runtime} ${t.name}`);
   }
 }

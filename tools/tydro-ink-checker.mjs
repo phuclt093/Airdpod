@@ -28,6 +28,7 @@ export default {
   id: 'tydro-ink-checker',
   name: 'Tydro (Ink) — Kiểm tra Points & Vị thế',
   category: 'Checker',
+  capabilities: { wallet: 'none', localSchedule: true },
   description:
     'Kiểm tra các pool đang phát TydroInkPoints trên Merkl, xem điểm/phần thưởng claimable, vị thế aInk và tx count trên mạng Ink (read-only).',
   params: [

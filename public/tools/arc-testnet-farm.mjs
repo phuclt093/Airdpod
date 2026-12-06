@@ -81,6 +81,7 @@ export default {
   id: 'arc-testnet-farm',
   name: '🚜 Arc Testnet (Circle) — Auto Farm On-chain (MetaMask)',
   category: 'Auto-Farm',
+  capabilities: { wallet: 'evm', browserOnly: true, cloudFarm: true },
   description:
     'Tự thêm/chuyển MetaMask sang Arc Testnet (gas bằng USDC, Free 0$), rồi làm 2–4 giao dịch ngẫu nhiên: gửi USDC cho chính mình, chuyển USDC/EURC, approve, thỉnh thoảng deploy contract nhỏ. Cloud Cron hằng ngày đã có sẵn trong workflow Cloud Auto-Farm.',
   params: [

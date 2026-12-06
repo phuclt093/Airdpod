@@ -5,6 +5,7 @@ export default {
   id: 'auto-discover-airdrops',
   name: 'Auto Dò Kèo Airdrop (Đa nguồn)',
   category: 'Radar',
+  capabilities: { wallet: 'none', localSchedule: true },
   description: 'Tự động quét dự án chưa có token + dự án vừa gọi vốn, chấm điểm Tier S/A/B và cập nhật feed Radar.',
   params: [
     { key: 'minScore', label: 'Điểm tối thiểu báo log (0-99)', type: 'number', default: 65 },

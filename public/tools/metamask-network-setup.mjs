@@ -24,6 +24,7 @@ export default {
   id: 'metamask-network-setup',
   name: '🦊 Cài nhanh mạng Testnet / Mainnet vào MetaMask',
   category: 'MetaMask',
+  capabilities: { wallet: 'evm', browserOnly: true },
   description:
     'Tự động thêm sẵn các mạng Testnet (0$) hoặc Mainnet L2 (Arc, GIWA, Ink, Base, Soneium, Unichain…) vào MetaMask chỉ bằng 1 bấm — không cần nhập RPC hay Private Key!',
   params: [

@@ -4,6 +4,7 @@ export default {
   id: 'defillama-radar',
   name: 'Radar DeFiLlama (Chưa có Token)',
   category: 'Radar',
+  capabilities: { wallet: 'none', localSchedule: true },
   description: 'Lấy top giao thức chưa ra token trên DeFiLlama có TVL tốt để tìm ý tưởng săn airdrop.',
   params: [
     { key: 'minTvl', label: 'TVL tối thiểu (USD)', type: 'number', default: 10000000 },

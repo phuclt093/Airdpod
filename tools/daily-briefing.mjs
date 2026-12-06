@@ -4,6 +4,7 @@ export default {
   id: 'daily-briefing',
   name: 'Báo cáo Daily & Nhắc việc',
   category: 'Automation',
+  capabilities: { wallet: 'none', localSchedule: true },
   description: 'Tổng hợp số task đã xong / còn thiếu hôm nay, streak hiện tại và tùy chọn gửi Telegram/Discord.',
   params: [
     { key: 'sendNotify', label: 'Gửi qua Telegram / Discord (nếu đã cài .env)', type: 'boolean', default: false },

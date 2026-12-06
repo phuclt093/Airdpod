@@ -28,6 +28,7 @@ export default {
   id: 'base-sepolia-farm',
   name: '🚜 Base Sepolia — Auto Farm On-chain (MetaMask)',
   category: 'Auto-Farm',
+  capabilities: { wallet: 'evm', browserOnly: true, dryRun: 'wrap-unwrap', cloudFarm: true },
   description:
     'Tự động thêm/chuyển MetaMask sang Base Sepolia (Free 0$), kiểm tra tx count và chạy chuỗi giao dịch Wrap/Unwrap WETH + tự ping giữ active hằng ngày.',
   params: [

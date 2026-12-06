@@ -126,6 +126,12 @@ export default {
   id: 'asentum-testnet-farm',
   name: '🚜 Asentum Testnet (Season 1) — Auto Farm On-chain (Asentum Wallet)',
   category: 'Auto-Farm',
+  capabilities: {
+    wallet: 'asentum',
+    browserOnly: true,
+    walletDocs: ASENTUM.walletDocs,
+    faucet: ASENTUM.dashboard,
+  },
   description:
     '🟡 Free có điều kiện. Asentum dùng chữ ký hậu lượng tử nên KHÔNG dùng MetaMask: cần cài ví Asentum Wallet (extension chính thức). Tool kết nối ví, kiểm tra số dư ASE test rồi làm 2–4 giao dịch ngẫu nhiên (chuyển ASE cho chính mình / ví phụ, thỉnh thoảng deploy & gọi contract đếm nhỏ). Faucet 5 ASE / 6 giờ trong dashboard (cần đăng nhập + liên kết X). Swap/thanh khoản làm tay trên dashboard; tool không bảo đảm XP hoặc airdrop. Chạy trong trình duyệt có extension, không chạy ví bằng Node/Actions.',
   params: [

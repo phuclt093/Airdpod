@@ -4,6 +4,7 @@ export default {
   id: 'evm-testnet-health',
   name: 'Kiểm tra ví On-chain (Testnet)',
   category: 'On-chain',
+  capabilities: { wallet: 'none', localSchedule: true },
   description: 'Quét số dư & tx count của toàn bộ ví đã lưu qua RPC công khai và cập nhật vào bảng Ví.',
   params: [
     { key: 'delayMs', label: 'Nghỉ giữa mỗi ví (ms)', type: 'number', default: 400 },

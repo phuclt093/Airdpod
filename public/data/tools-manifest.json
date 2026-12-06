@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T04:28:04.868Z",
+  "generatedAt": "2026-12-06T06:31:49.245Z",
   "total": 12,
   "webRunnable": 11,
   "tools": [
@@ -17,8 +17,17 @@
           "default": "testnets"
         }
       ],
+      "capabilities": {
+        "wallet": "evm",
+        "browserOnly": true,
+        "dryRun": null,
+        "localSchedule": false,
+        "cloudFarm": false,
+        "walletDocs": "",
+        "faucet": ""
+      },
       "web": true,
-      "updatedAt": "2026-12-05T11:05:06.260Z"
+      "updatedAt": "2026-12-06T05:54:43.647Z"
     },
     {
       "id": "arc-testnet-farm",
@@ -58,8 +67,17 @@
           "default": 300
         }
       ],
+      "capabilities": {
+        "wallet": "evm",
+        "browserOnly": true,
+        "dryRun": null,
+        "localSchedule": false,
+        "cloudFarm": true,
+        "walletDocs": "",
+        "faucet": ""
+      },
       "web": true,
-      "updatedAt": "2026-12-05T12:14:49.818Z"
+      "updatedAt": "2026-12-06T05:54:43.573Z"
     },
     {
       "id": "asentum-testnet-farm",
@@ -111,8 +129,17 @@
           "default": 300
         }
       ],
+      "capabilities": {
+        "wallet": "asentum",
+        "browserOnly": true,
+        "dryRun": null,
+        "localSchedule": false,
+        "cloudFarm": false,
+        "walletDocs": "https://www.asentum.com/docs/getting-started/chrome-extension",
+        "faucet": "https://airdrop.asentum.com"
+      },
       "web": true,
-      "updatedAt": "2026-12-06T04:27:26.219Z"
+      "updatedAt": "2026-12-06T05:53:46.283Z"
     },
     {
       "id": "base-sepolia-farm",
@@ -140,8 +167,17 @@
           "default": false
         }
       ],
+      "capabilities": {
+        "wallet": "evm",
+        "browserOnly": true,
+        "dryRun": "wrap-unwrap",
+        "localSchedule": false,
+        "cloudFarm": true,
+        "walletDocs": "",
+        "faucet": ""
+      },
       "web": true,
-      "updatedAt": "2026-12-05T09:53:12.514Z"
+      "updatedAt": "2026-12-06T05:54:43.604Z"
     },
     {
       "id": "testnet-daily-farm-web",
@@ -169,8 +205,17 @@
           "default": true
         }
       ],
+      "capabilities": {
+        "wallet": "evm",
+        "browserOnly": true,
+        "dryRun": "wrap-unwrap",
+        "localSchedule": false,
+        "cloudFarm": false,
+        "walletDocs": "",
+        "faucet": ""
+      },
       "web": true,
-      "updatedAt": "2026-12-05T09:39:23.999Z"
+      "updatedAt": "2026-12-06T05:54:43.632Z"
     },
     {
       "id": "genlayer-testnet-farm",
@@ -216,8 +261,17 @@
           "default": 300
         }
       ],
+      "capabilities": {
+        "wallet": "evm",
+        "browserOnly": true,
+        "dryRun": null,
+        "localSchedule": false,
+        "cloudFarm": true,
+        "walletDocs": "",
+        "faucet": ""
+      },
       "web": true,
-      "updatedAt": "2026-12-06T00:30:19.327Z"
+      "updatedAt": "2026-12-06T05:54:43.579Z"
     },
     {
       "id": "ink-sepolia-farm",
@@ -245,8 +299,17 @@
           "default": false
         }
       ],
+      "capabilities": {
+        "wallet": "evm",
+        "browserOnly": true,
+        "dryRun": "wrap-unwrap",
+        "localSchedule": false,
+        "cloudFarm": true,
+        "walletDocs": "",
+        "faucet": ""
+      },
       "web": true,
-      "updatedAt": "2026-12-05T09:53:12.564Z"
+      "updatedAt": "2026-12-06T05:54:43.623Z"
     },
     {
       "id": "auto-discover-airdrops",
@@ -268,8 +331,17 @@
           "default": false
         }
       ],
+      "capabilities": {
+        "wallet": "none",
+        "browserOnly": false,
+        "dryRun": null,
+        "localSchedule": true,
+        "cloudFarm": false,
+        "walletDocs": "",
+        "faucet": ""
+      },
       "web": false,
-      "updatedAt": "2026-12-05T04:23:47.591Z"
+      "updatedAt": "2026-12-06T05:54:43.704Z"
     },
     {
       "id": "daily-briefing",
@@ -285,8 +357,17 @@
           "default": false
         }
       ],
+      "capabilities": {
+        "wallet": "none",
+        "browserOnly": false,
+        "dryRun": null,
+        "localSchedule": true,
+        "cloudFarm": false,
+        "walletDocs": "",
+        "faucet": ""
+      },
       "web": true,
-      "updatedAt": "2026-12-05T04:12:25.134Z"
+      "updatedAt": "2026-12-06T05:54:43.665Z"
     },
     {
       "id": "evm-testnet-health",
@@ -302,8 +383,17 @@
           "default": 400
         }
       ],
+      "capabilities": {
+        "wallet": "none",
+        "browserOnly": false,
+        "dryRun": null,
+        "localSchedule": true,
+        "cloudFarm": false,
+        "walletDocs": "",
+        "faucet": ""
+      },
       "web": true,
-      "updatedAt": "2026-12-05T04:12:25.083Z"
+      "updatedAt": "2026-12-06T05:54:43.654Z"
     },
     {
       "id": "defillama-radar",
@@ -331,8 +421,17 @@
           "default": 15
         }
       ],
+      "capabilities": {
+        "wallet": "none",
+        "browserOnly": false,
+        "dryRun": null,
+        "localSchedule": true,
+        "cloudFarm": false,
+        "walletDocs": "",
+        "faucet": ""
+      },
       "web": true,
-      "updatedAt": "2026-12-05T04:12:25.113Z"
+      "updatedAt": "2026-12-06T05:54:43.711Z"
     },
     {
       "id": "tydro-ink-checker",
@@ -366,8 +465,17 @@
           "default": false
         }
       ],
+      "capabilities": {
+        "wallet": "none",
+        "browserOnly": false,
+        "dryRun": null,
+        "localSchedule": true,
+        "cloudFarm": false,
+        "walletDocs": "",
+        "faucet": ""
+      },
       "web": true,
-      "updatedAt": "2026-12-05T07:55:35.569Z"
+      "updatedAt": "2026-12-06T05:54:43.738Z"
     }
   ]
 }

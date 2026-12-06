@@ -6,7 +6,10 @@ import {
   clearLocalFirebaseConfig,
   createCloudSync,
 } from './cloud-sync.js?v=20261205k';
-import { runWebTool, stopWebRun, browserRpc } from './web-runner.js?v=20261205k';
+import { runWebTool, stopWebRun, browserRpc } from './web-runner.js?v=20261206a';
+import { getToolCapabilities, toolExecutionState } from './tool-capabilities.js?v=20261206a';
+
+let asentumAddress = '';
 import {
   CHAIN_PRESETS,
   findChainPreset,
@@ -584,10 +587,11 @@ function renderTools() {
 function renderActiveToolWorkspace(t) {
   if (!t) return;
   const isPages = state.mode === 'pages';
-  const canRunHere = !isPages || t.web !== false;
+  const execution = toolExecutionState(t, { mode: state.mode, evmConnected: state.mm.connected, asentumProvider: window.asentum, asentumAddress });
+  const canRunHere = execution.canRun;
   const hint = getToolHint(t);
-  const preset = CHAIN_PRESETS.find((c) => c.key === hint.presetKey);
-  const addr = activeWalletForTools();
+  const preset = execution.wallet === 'asentum' ? null : CHAIN_PRESETS.find((c) => c.key === hint.presetKey);
+  const addr = execution.wallet === 'asentum' ? asentumAddress : activeWalletForTools();
   const cached = state.toolStatsCache[t.id];
 
   // Hero header
@@ -595,16 +599,31 @@ function renderActiveToolWorkspace(t) {
   $('#activeToolDesc').textContent = t.description || '';
   $('#activeToolBadges').innerHTML = [
     `<span class="badge badge-primary">${esc(t.category)}</span>`,
-    isPages
-      ? (t.web ? '<span class="badge badge-ok">🌐 Chạy trực tiếp trên Web</span>' : '<span class="badge">💻 Chỉ Local</span>')
+    execution.browser
+      ? (t.web !== false ? '<span class="badge badge-ok">🌐 Chạy trực tiếp trên Web</span>' : '<span class="badge">💻 Chỉ Local</span>')
       : '<span class="badge badge-ok">🟢 Local Server</span>',
     `<code>tools/${esc(t.file)}</code>`,
   ].join(' ');
 
   // ---- BƯỚC 1: KẾT NỐI VÍ ----
-  const step1Done = Boolean(state.mm.connected || addr);
+  $('#stepCard1').classList.toggle('hidden', execution.wallet === 'none');
+  const step1Done = execution.walletConnected;
   $('#stepCard1').classList.toggle('done', step1Done);
-  if (state.mm.connected) {
+  $('#step1Hint').textContent = execution.wallet === 'asentum'
+    ? 'Cần Asentum Wallet, không dùng MetaMask. Mỗi giao dịch đều cần bạn duyệt popup.'
+    : 'Dùng ví EVM phụ/testnet — không nhập Private Key trên web. Mỗi giao dịch cần duyệt ví.';
+  if (execution.wallet === 'asentum') {
+    $('#step1Body').innerHTML = `
+      <div class="row gap-8 wrap">
+        ${execution.walletConnected ? `<code>${esc(asentumAddress)}</code><span class="badge badge-ok">Asentum Wallet · tài khoản đã kết nối</span>` : ''}
+        ${execution.walletInstalled
+          ? '<button type="button" class="btn btn-primary btn-sm" id="btnConnectAsentum">Kết nối / Làm mới ví Asentum</button>'
+          : `<span class="badge badge-warn">Chưa phát hiện Asentum Wallet</span><button type="button" class="btn btn-secondary btn-sm" id="btnDetectAsentum">Kiểm tra lại extension</button>`}
+        ${execution.walletDocs ? `<a class="btn btn-secondary btn-sm" href="${esc(execution.walletDocs)}" target="_blank" rel="noreferrer">Hướng dẫn cài ví ↗</a>` : ''}
+        ${execution.faucet ? `<a class="btn btn-secondary btn-sm" href="${esc(execution.faucet)}" target="_blank" rel="noreferrer">Faucet / Dashboard ↗</a>` : ''}
+      </div>
+      <p class="muted">${execution.walletInstalled ? 'Kiểm tra testnet chain 1423, địa chỉ và phí trong từng popup. Nhãn kết nối không xác nhận mạng ký của ví.' : 'Sau khi cài, cho phép extension truy cập trang Airdpod và tải lại trang. MetaMask đã kết nối không thay thế được ví này.'}</p>`;
+  } else if (state.mm.connected) {
     $('#step1Body').innerHTML = `
       <div class="row between wrap gap-8">
         <div>
@@ -700,9 +719,9 @@ function renderActiveToolWorkspace(t) {
     : canRunHere
       ? `
           <button type="button" class="btn btn-go" data-run-tool="${esc(t.id)}">${esc(hint.actionLabel)}</button>
-          ${hint.group === 'farm' ? `<button type="button" class="btn btn-secondary" data-dry-tool="${esc(t.id)}">Chạy thử (xem kế hoạch)</button>` : ''}
+          ${execution.dryRun ? `<button type="button" class="btn btn-secondary" data-dry-tool="${esc(t.id)}">Chạy thử (xem kế hoạch)</button>` : ''}
         `
-      : `<button type="button" class="btn btn-secondary" disabled>Tool này chạy ở Local (npm start) / GitHub Actions</button>`;
+      : `<button type="button" class="btn btn-secondary" disabled>${execution.walletInstalled ? 'Tool này chỉ chạy ở Local (npm start)' : 'Cần cài Asentum Wallet trước khi chạy'}</button>`;
 
   const paramsList = t.params || [];
   if (paramsList.length && canRunHere) {
@@ -721,7 +740,7 @@ function renderActiveToolWorkspace(t) {
         return `<label>${esc(p.label)}
           <div class="row gap-8">
             <input class="input" type="${p.type === 'number' ? 'number' : 'text'}" data-param="${esc(p.key)}" value="${esc(val)}" />
-            ${isWalletParam && state.mm.connected ? `<button type="button" class="btn btn-secondary btn-sm" data-fill-mm="${esc(t.id)}" data-fill-key="${esc(p.key)}">🦊 Điền</button>` : ''}
+            ${isWalletParam && execution.wallet !== 'asentum' && state.mm.connected ? `<button type="button" class="btn btn-secondary btn-sm" data-fill-mm="${esc(t.id)}" data-fill-key="${esc(p.key)}">🦊 Điền</button>` : ''}
           </div>
         </label>`;
       })
@@ -731,7 +750,24 @@ function renderActiveToolWorkspace(t) {
     $('#step3Params').innerHTML = '';
   }
 
-  // ---- BƯỚC 4: TỰ CHẠY MỖI NGÀY (100% CLOUD) ----
+  // ---- BƯỚC 4: CHỈ HIỆN KHẢ NĂNG TOOL THỰC SỰ HỖ TRỢ ----
+  $('#step4Hint').textContent = execution.cloudFarm
+    ? 'Cloud dùng ví EVM riêng và backend Cloud Auto-Farm, không dùng extension đang kết nối.'
+    : execution.localSchedule ? 'Có thể đặt lịch Local khi server đang chạy.' : 'Tool cần duyệt extension không hỗ trợ chạy không giám sát trên Node/Cloud.';
+  if (!execution.cloudFarm) {
+    const schedOn = !isPages && execution.localSchedule && Boolean(t.schedule?.enabled);
+    $('#stepCard4').classList.toggle('done', schedOn);
+    $('#step4Body').innerHTML = execution.localSchedule
+      ? isPages ? '<p class="muted">Mở Airdpod bằng Local Server (npm start) để đặt lịch tool này. Không có backend Cloud cho tool.</p>'
+        : `<div class="row gap-8 wrap">
+            <button type="button" class="btn btn-secondary btn-sm" data-quick-sched="${esc(t.id)}" data-sched-val="1">Bật Local</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-quick-sched="${esc(t.id)}" data-sched-val="0">Tắt Local</button>
+            <input type="number" min="5" class="input input-xs" id="step4Mins" value="${esc(t.schedule?.intervalMinutes || 60)}" />
+            <span class="muted">phút · ${schedOn ? 'Local đang bật' : 'Local đang tắt'}</span>
+          </div>`
+      : '<p class="muted">Không hỗ trợ Auto-Run cho tool này. Chạy trực tiếp trong trình duyệt và duyệt từng yêu cầu ví; không tải private key lên web để thay thế.</p>';
+    return;
+  }
   const repo = parseRepoSlug(localStorage.getItem(LS_REPO) || 'phuclt093/Airdpod');
   const fs = state.farmStatus;
   const runs = state.cloudRuns?.runs || [];
@@ -752,7 +788,7 @@ function renderActiveToolWorkspace(t) {
       </div>`
     : '';
 
-  if (!isPages) {
+  if (!isPages && execution.localSchedule) {
     const schedOn = Boolean(t.schedule?.enabled);
     const mins = t.schedule?.intervalMinutes || 60;
     $('#stepCard4').classList.toggle('done', schedOn || cloudLive);
@@ -2337,6 +2373,22 @@ function bindEvents() {
       return;
     }
 
+    if (e.target.closest('#btnDetectAsentum')) {
+      renderTools();
+      return;
+    }
+    if (e.target.closest('#btnConnectAsentum')) {
+      try {
+        if (typeof window.asentum?.connect !== 'function') throw new Error('Chưa phát hiện Asentum Wallet. Cài extension và tải lại trang.');
+        const result = await window.asentum.connect();
+        const address = result?.address || await window.asentum.getAddress();
+        if (typeof address !== 'string' || !address.trim()) throw new Error('Ví không trả địa chỉ.');
+        asentumAddress = address;
+        toast('Đã kết nối Asentum Wallet. Kiểm tra mạng testnet trong ví trước khi ký.');
+      } catch (err) { asentumAddress = ''; toast(err?.message || 'Không kết nối được Asentum Wallet.'); }
+      renderTools();
+      return;
+    }
     if (e.target.closest('#btnStep1Copy')) {
       const addr = activeWalletForTools();
       if (addr) {
@@ -2411,6 +2463,7 @@ function bindEvents() {
     const dryToolId = e.target.closest('[data-dry-tool]')?.dataset.dryTool;
     if (dryToolId) {
       const t = (state.data.tools || []).find((x) => x.id === dryToolId);
+      if (getToolCapabilities(t).dryRun !== 'wrap-unwrap') return toast('Tool này chưa hỗ trợ xem kế hoạch.');
       const hint = getToolHint(t);
       const preset = CHAIN_PRESETS.find((c) => c.key === hint.presetKey);
       const params = readToolParams(dryToolId);
@@ -2500,10 +2553,12 @@ function bindEvents() {
       switchTab('tools');
       appendTerminalLog({ level: 'info', message: `--- Chạy tool: ${runToolId} ---` });
       try {
-        if (state.mode === 'pages') {
-          const toolMeta = (state.data.tools || []).find((t) => t.id === runToolId);
-          if (!toolMeta) throw new Error('Không tìm thấy tool.');
-          const rec = await runWebTool(toolMeta, params, {
+        const toolMeta = (state.data.tools || []).find((t) => t.id === runToolId);
+        if (!toolMeta) throw new Error('Không tìm thấy tool.');
+        const execution = toolExecutionState(toolMeta, { mode: state.mode, asentumProvider: window.asentum, asentumAddress });
+        if (!execution.canRun) throw new Error(execution.walletInstalled ? 'Tool này không chạy trong trình duyệt.' : 'Cần cài Asentum Wallet và tải lại trang.');
+        if (execution.browser) {
+          const rec = await runWebTool({ ...toolMeta, web: toolMeta.web !== false }, params, {
             db: state.data,
             saveDb: () => {
               savePagesLocalState();
@@ -2512,6 +2567,8 @@ function bindEvents() {
             todayKey: todayStr,
             computeStreak: computeLocalStreak,
             onLog: appendTerminalLog,
+            onStart: (runId) => { toolMeta.runningRunId = runId; renderTools(); },
+            onFinish: () => { toolMeta.runningRunId = null; renderTools(); },
             connectedWallet: state.mm.address,
             ethereum: getEthereumProvider(),
           });
@@ -2535,7 +2592,8 @@ function bindEvents() {
 
     const stopRunId = e.target.closest('[data-stop-run]')?.dataset.stopRun;
     if (stopRunId) {
-      if (state.mode === 'pages') {
+      const tool = (state.data.tools || []).find((t) => t.runningRunId === stopRunId);
+      if (state.mode === 'pages' || getToolCapabilities(tool).browserOnly) {
         stopWebRun(stopRunId);
       } else {
         await api(`/api/runs/${stopRunId}/stop`, { method: 'POST' });

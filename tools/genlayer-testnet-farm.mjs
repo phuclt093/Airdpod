@@ -73,6 +73,7 @@ export default {
   id: 'genlayer-testnet-farm',
   name: '🚜 GenLayer Testnet (Season 2) — Auto Farm On-chain (MetaMask)',
   category: 'Auto-Farm',
+  capabilities: { wallet: 'evm', browserOnly: true, cloudFarm: true },
   description:
     '🟡 Free có điều kiện: cần GEN testnet, mà faucet chỉ cấp 100 GEN/7 ngày cho ví đang giữ ≥ 0.01 ETH mainnet (không bị trừ). Tool tự thêm/chuyển MetaMask sang GenLayer Testnet (Chain ID 4221) rồi làm 2–4 giao dịch ngẫu nhiên: gửi GEN cho chính mình, self-ping kèm memo, deploy & gọi EVM Counter contract. Không có ETH mainnet → làm Season 2 trên GenLayer Studio (miễn phí). Điểm Season 2 chủ yếu đến từ đóng góp thật trên Portal.',
   params: [

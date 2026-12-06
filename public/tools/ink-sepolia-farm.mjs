@@ -28,6 +28,7 @@ export default {
   id: 'ink-sepolia-farm',
   name: '🚜 Ink Sepolia ($INK) — Auto Farm On-chain (MetaMask)',
   category: 'Auto-Farm',
+  capabilities: { wallet: 'evm', browserOnly: true, dryRun: 'wrap-unwrap', cloudFarm: true },
   description:
     'Tự động thêm/chuyển MetaMask sang Ink Sepolia (Free 0$ — kèo $INK đã xác nhận token), kiểm tra tx count & chạy Wrap/Unwrap WETH giữ active hằng ngày.',
   params: [

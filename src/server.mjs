@@ -372,6 +372,8 @@ export function createAppServer({ dbPath = DB_PATH, toolsDir = TOOLS_DIR } = {})
       if (toolSchedMatch && method === 'PUT') {
         const toolId = toolSchedMatch[1];
         const body = await readJsonBody(req);
+        const tool = (await listTools(toolsDir)).find((t) => t.id === toolId);
+        if (body.enabled && !tool?.capabilities?.localSchedule) return sendJson(res, 400, { error: 'Tool này không hỗ trợ lịch Local không giám sát.' });
         const db = await loadDb(dbPath);
         db.toolSchedules[toolId] = {
           enabled: Boolean(body.enabled),
