@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-06T00:32:42.776Z",
-  "total": 11,
-  "webRunnable": 10,
+  "generatedAt": "2026-12-06T04:28:04.868Z",
+  "total": 12,
+  "webRunnable": 11,
   "tools": [
     {
       "id": "metamask-network-setup",
@@ -60,6 +60,59 @@
       ],
       "web": true,
       "updatedAt": "2026-12-05T12:14:49.818Z"
+    },
+    {
+      "id": "asentum-testnet-farm",
+      "file": "asentum-testnet-farm.mjs",
+      "name": "🚜 Asentum Testnet (Season 1) — Auto Farm On-chain (Asentum Wallet)",
+      "category": "Auto-Farm",
+      "description": "🟡 Free có điều kiện. Asentum dùng chữ ký hậu lượng tử nên KHÔNG dùng MetaMask: cần cài ví Asentum Wallet (extension chính thức). Tool kết nối ví, kiểm tra số dư ASE test rồi làm 2–4 giao dịch ngẫu nhiên (chuyển ASE cho chính mình / ví phụ, thỉnh thoảng deploy & gọi contract đếm nhỏ). Faucet 5 ASE / 6 giờ trong dashboard (cần đăng nhập + liên kết X). Swap/thanh khoản làm tay trên dashboard; tool không bảo đảm XP hoặc airdrop. Chạy trong trình duyệt có extension, không chạy ví bằng Node/Actions.",
+      "params": [
+        {
+          "key": "minActions",
+          "label": "Số giao dịch tối thiểu mỗi lần chạy",
+          "type": "number",
+          "default": 2
+        },
+        {
+          "key": "maxActions",
+          "label": "Số giao dịch tối đa mỗi lần chạy",
+          "type": "number",
+          "default": 4
+        },
+        {
+          "key": "maxDelaySec",
+          "label": "Nghỉ ngẫu nhiên tối đa giữa 2 giao dịch (giây)",
+          "type": "number",
+          "default": 20
+        },
+        {
+          "key": "recipient",
+          "label": "Ví nhận (để trống = gửi cho chính mình; có thể điền ví phụ thứ 2 CỦA BẠN, dạng ase1… hoặc 0x…)",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "allowDeploy",
+          "label": "Thử deploy contract đếm nhỏ (bật nếu muốn có giao dịch deploy/call)",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "counterAddress",
+          "label": "Địa chỉ contract đếm đã deploy trước đó (tuỳ chọn)",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "waitFaucetSec",
+          "label": "Thiếu ASE: chờ faucet về rồi farm tiếp (giây, 0 = không chờ)",
+          "type": "number",
+          "default": 300
+        }
+      ],
+      "web": true,
+      "updatedAt": "2026-12-06T04:27:26.219Z"
     },
     {
       "id": "base-sepolia-farm",
