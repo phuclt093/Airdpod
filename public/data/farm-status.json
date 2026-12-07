@@ -1,17 +1,21 @@
 {
-  "ranAt": "2026-12-06T10:19:06.901Z",
+  "ranAt": "2026-12-07T11:59:46.932Z",
   "mode": "live",
   "walletMasked": "0x8E20…C76F",
   "totalTxs": 0,
   "networksChecked": 5,
   "lowBalance": [
     {
+      "name": "GIWA Sepolia (Upbit)",
+      "faucetUrl": "https://faucet.giwa.io"
+    },
+    {
       "name": "Ink Sepolia Testnet",
       "faucetUrl": "https://inkonchain.com/faucet"
     },
     {
-      "name": "GIWA Sepolia (Upbit)",
-      "faucetUrl": "https://faucet.giwa.io"
+      "name": "Base Sepolia Testnet",
+      "faucetUrl": "https://www.alchemy.com/faucets/base-sepolia"
     },
     {
       "name": "GenLayer Testnet (Season 2)",
@@ -20,17 +24,22 @@
   ],
   "results": [
     {
-      "id": "tn_arc_testnet",
-      "name": "Arc Testnet (Circle)",
-      "chainId": 5042002,
+      "id": "tn_giwa_sepolia",
+      "name": "GIWA Sepolia (Upbit)",
+      "chainId": 91342,
       "mode": "live",
       "ok": true,
-      "balance": null,
-      "symbol": "USDC",
+      "balance": 0,
+      "symbol": "ETH",
       "plan": [],
       "txs": [],
-      "note": "Hôm nay nghỉ mạng này (ngẫu nhiên, cho giống người thật)",
-      "skipped": true
+      "note": "Sắp hết gas (0 ETH, cần ≥ 0.0005) — xin faucet: https://faucet.giwa.io , https://faucet.lambda256.io/giwa-sepolia | Mạng này không có faucet tự động",
+      "faucet": "Mạng này không có faucet tự động",
+      "lowBalance": true,
+      "faucetUrls": [
+        "https://faucet.giwa.io",
+        "https://faucet.lambda256.io/giwa-sepolia"
+      ]
     },
     {
       "id": "tn_ink_sepolia",
@@ -56,29 +65,15 @@
       "chainId": 84532,
       "mode": "live",
       "ok": true,
-      "balance": null,
-      "symbol": "ETH",
-      "plan": [],
-      "txs": [],
-      "note": "Hôm nay nghỉ mạng này (ngẫu nhiên, cho giống người thật)",
-      "skipped": true
-    },
-    {
-      "id": "tn_giwa_sepolia",
-      "name": "GIWA Sepolia (Upbit)",
-      "chainId": 91342,
-      "mode": "live",
-      "ok": true,
       "balance": 0,
       "symbol": "ETH",
       "plan": [],
       "txs": [],
-      "note": "Sắp hết gas (0 ETH, cần ≥ 0.0005) — xin faucet: https://faucet.giwa.io , https://faucet.lambda256.io/giwa-sepolia | Mạng này không có faucet tự động",
+      "note": "Sắp hết gas (0 ETH, cần ≥ 0.0004) — xin faucet: https://www.alchemy.com/faucets/base-sepolia | Mạng này không có faucet tự động",
       "faucet": "Mạng này không có faucet tự động",
       "lowBalance": true,
       "faucetUrls": [
-        "https://faucet.giwa.io",
-        "https://faucet.lambda256.io/giwa-sepolia"
+        "https://www.alchemy.com/faucets/base-sepolia"
       ]
     },
     {
@@ -97,6 +92,19 @@
       "faucetUrls": [
         "https://testnet-faucet.genlayer.foundation"
       ]
+    },
+    {
+      "id": "tn_arc_testnet",
+      "name": "Arc Testnet (Circle)",
+      "chainId": 5042002,
+      "mode": "live",
+      "ok": true,
+      "balance": null,
+      "symbol": "USDC",
+      "plan": [],
+      "txs": [],
+      "note": "Hôm nay nghỉ mạng này (ngẫu nhiên, cho giống người thật)",
+      "skipped": true
     }
   ]
 }
