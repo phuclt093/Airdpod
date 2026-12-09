@@ -1,66 +1,28 @@
 {
-  "ranAt": "2026-12-08T13:02:55.534Z",
+  "ranAt": "2026-12-09T14:04:04.092Z",
   "mode": "live",
   "walletMasked": "0x8E20…C76F",
   "totalTxs": 0,
   "networksChecked": 5,
   "lowBalance": [
     {
-      "name": "GenLayer Testnet (Season 2)",
-      "faucetUrl": "https://testnet-faucet.genlayer.foundation"
+      "name": "Base Sepolia Testnet",
+      "faucetUrl": "https://www.alchemy.com/faucets/base-sepolia"
+    },
+    {
+      "name": "Ink Sepolia Testnet",
+      "faucetUrl": "https://inkonchain.com/faucet"
     },
     {
       "name": "Arc Testnet (Circle)",
       "faucetUrl": "https://faucet.circle.com"
     },
     {
-      "name": "Base Sepolia Testnet",
-      "faucetUrl": "https://www.alchemy.com/faucets/base-sepolia"
-    },
-    {
-      "name": "GIWA Sepolia (Upbit)",
-      "faucetUrl": "https://faucet.giwa.io"
-    },
-    {
-      "name": "Ink Sepolia Testnet",
-      "faucetUrl": "https://inkonchain.com/faucet"
+      "name": "GenLayer Testnet (Season 2)",
+      "faucetUrl": "https://testnet-faucet.genlayer.foundation"
     }
   ],
   "results": [
-    {
-      "id": "tn_genlayer_testnet",
-      "name": "GenLayer Testnet (Season 2)",
-      "chainId": 4221,
-      "mode": "live",
-      "ok": true,
-      "balance": 0,
-      "symbol": "GEN",
-      "plan": [],
-      "txs": [],
-      "note": "Sắp hết gas (0 GEN, cần ≥ 0.002) — xin faucet: https://testnet-faucet.genlayer.foundation | Mạng này không có faucet tự động",
-      "faucet": "Mạng này không có faucet tự động",
-      "lowBalance": true,
-      "faucetUrls": [
-        "https://testnet-faucet.genlayer.foundation"
-      ]
-    },
-    {
-      "id": "tn_arc_testnet",
-      "name": "Arc Testnet (Circle)",
-      "chainId": 5042002,
-      "mode": "live",
-      "ok": true,
-      "balance": 0,
-      "symbol": "USDC",
-      "plan": [],
-      "txs": [],
-      "note": "Sắp hết gas (0 USDC, cần ≥ 1) — xin faucet: https://faucet.circle.com | Chưa có key Circle trong FAUCET_KEYS",
-      "faucet": "Chưa có key Circle trong FAUCET_KEYS",
-      "lowBalance": true,
-      "faucetUrls": [
-        "https://faucet.circle.com"
-      ]
-    },
     {
       "id": "tn_base_sepolia",
       "name": "Base Sepolia Testnet",
@@ -84,17 +46,12 @@
       "chainId": 91342,
       "mode": "live",
       "ok": true,
-      "balance": 0,
+      "balance": null,
       "symbol": "ETH",
       "plan": [],
       "txs": [],
-      "note": "Sắp hết gas (0 ETH, cần ≥ 0.0005) — xin faucet: https://faucet.giwa.io , https://faucet.lambda256.io/giwa-sepolia | Mạng này không có faucet tự động",
-      "faucet": "Mạng này không có faucet tự động",
-      "lowBalance": true,
-      "faucetUrls": [
-        "https://faucet.giwa.io",
-        "https://faucet.lambda256.io/giwa-sepolia"
-      ]
+      "note": "Hôm nay nghỉ mạng này (ngẫu nhiên, cho giống người thật)",
+      "skipped": true
     },
     {
       "id": "tn_ink_sepolia",
@@ -112,6 +69,40 @@
       "faucetUrls": [
         "https://inkonchain.com/faucet",
         "https://console.optimism.io/faucet"
+      ]
+    },
+    {
+      "id": "tn_arc_testnet",
+      "name": "Arc Testnet (Circle)",
+      "chainId": 5042002,
+      "mode": "live",
+      "ok": true,
+      "balance": 0,
+      "symbol": "USDC",
+      "plan": [],
+      "txs": [],
+      "note": "Sắp hết gas (0 USDC, cần ≥ 1) — xin faucet: https://faucet.circle.com | Chưa có key Circle trong FAUCET_KEYS",
+      "faucet": "Chưa có key Circle trong FAUCET_KEYS",
+      "lowBalance": true,
+      "faucetUrls": [
+        "https://faucet.circle.com"
+      ]
+    },
+    {
+      "id": "tn_genlayer_testnet",
+      "name": "GenLayer Testnet (Season 2)",
+      "chainId": 4221,
+      "mode": "live",
+      "ok": true,
+      "balance": 0,
+      "symbol": "GEN",
+      "plan": [],
+      "txs": [],
+      "note": "Sắp hết gas (0 GEN, cần ≥ 0.002) — xin faucet: https://testnet-faucet.genlayer.foundation | Mạng này không có faucet tự động",
+      "faucet": "Mạng này không có faucet tự động",
+      "lowBalance": true,
+      "faucetUrls": [
+        "https://testnet-faucet.genlayer.foundation"
       ]
     }
   ]
