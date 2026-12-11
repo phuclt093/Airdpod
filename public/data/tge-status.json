@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T15:45:49.387Z",
+  "generatedAt": "2026-12-11T18:27:53.602Z",
   "publishedCount": 0,
   "confirmedCount": 4,
   "items": [
@@ -14,12 +14,12 @@
       "published": false,
       "symbol": "INK",
       "geckoId": "",
-      "tvl": 596820010.5475485,
+      "tvl": 662875786.1502992,
       "tgeNote": "Token $INK đã xác nhận (1 tỷ cung cố định theo tracker), airdrop xét Kraken Pro + hoạt động on-chain thật (Tydro, Nado). Chưa có ngày TGE.",
       "appUrl": "https://inkonchain.com/",
       "faucetUrl": "https://inkonchain.com/faucet",
       "announcementUrl": "https://x.com/inkonchain",
-      "checkedAt": "2026-12-10T15:45:49.387Z"
+      "checkedAt": "2026-12-11T18:27:53.602Z"
     },
     {
       "id": "tge_tydro",
@@ -32,12 +32,12 @@
       "published": false,
       "symbol": "INK / TYDRO",
       "geckoId": "",
-      "tvl": 538806309.7033263,
+      "tvl": 605557501.1495386,
       "tgeNote": "Lending #1 trên Ink, đang phát TydroInkPoints qua Merkl (cần vốn mainnet).",
       "appUrl": "https://tydro.com/",
       "faucetUrl": "",
       "announcementUrl": "https://x.com/tydrohq",
-      "checkedAt": "2026-12-10T15:45:49.387Z"
+      "checkedAt": "2026-12-11T18:27:53.602Z"
     },
     {
       "id": "tge_soneium",
@@ -50,12 +50,12 @@
       "published": false,
       "symbol": "SONEIUM",
       "geckoId": "",
-      "tvl": 9158589.907696921,
+      "tvl": 9135697.298599673,
       "tgeNote": "26/10/2026 công bố token $SONEIUM gắn với IP được token hoá. Chưa có ngày TGE, chưa công bố airdrop; trang 'claim SONE' là lừa đảo.",
       "appUrl": "https://soneium.org/",
       "faucetUrl": "",
       "announcementUrl": "https://x.com/soneium",
-      "checkedAt": "2026-12-10T15:45:49.387Z"
+      "checkedAt": "2026-12-11T18:27:53.602Z"
     },
     {
       "id": "tge_genlayer",
@@ -73,7 +73,7 @@
       "appUrl": "https://portal.genlayer.foundation",
       "faucetUrl": "https://testnet-faucet.genlayer.foundation",
       "announcementUrl": "https://x.com/GenLayer",
-      "checkedAt": "2026-12-10T15:45:49.387Z"
+      "checkedAt": "2026-12-11T18:27:53.602Z"
     },
     {
       "id": "tge_base",
@@ -86,12 +86,12 @@
       "published": false,
       "symbol": "",
       "geckoId": "",
-      "tvl": 3772271147.2112527,
+      "tvl": 3844546482.441011,
       "tgeNote": "Base chỉ mới nói 'đang cân nhắc' ra token (BaseCamp 2025). Chưa có ngày, chưa có quy tắc airdrop.",
       "appUrl": "https://base.org/",
       "faucetUrl": "https://www.alchemy.com/faucets/base-sepolia",
       "announcementUrl": "https://x.com/base",
-      "checkedAt": "2026-12-10T15:45:49.387Z"
+      "checkedAt": "2026-12-11T18:27:53.602Z"
     },
     {
       "id": "tge_arc",
@@ -104,12 +104,12 @@
       "published": false,
       "symbol": "ARC",
       "geckoId": "",
-      "tvl": 560529610.576303,
+      "tvl": 553629754.9262233,
       "tgeNote": "Nguồn mâu thuẫn: có tin presale ARC $222M (đóng 11/5/2026) và mainnet 16/9/2026, nhưng chưa có airdrop hay tiêu chí chính thức. Chương trình điểm duy nhất là Arc House (không gắn với token).",
       "appUrl": "https://docs.arc.io",
       "faucetUrl": "https://faucet.circle.com",
       "announcementUrl": "",
-      "checkedAt": "2026-12-10T15:45:49.387Z"
+      "checkedAt": "2026-12-11T18:27:53.602Z"
     },
     {
       "id": "tge_giwa",
@@ -127,7 +127,7 @@
       "appUrl": "https://docs.giwa.io",
       "faucetUrl": "https://faucet.giwa.io",
       "announcementUrl": "https://x.com/GIWA_by_Upbit",
-      "checkedAt": "2026-12-10T15:45:49.387Z"
+      "checkedAt": "2026-12-11T18:27:53.602Z"
     },
     {
       "id": "tge_abstract",
@@ -140,12 +140,12 @@
       "published": false,
       "symbol": "",
       "geckoId": "",
-      "tvl": 1795203.6937775072,
+      "tvl": 1740946.959986307,
       "tgeNote": "☠️ Chain đóng cửa 15/12/2026, Igloo đã từ chối ra token Abstract → không có airdrop. Rút hết tài sản ra trước hạn (sau 15/12 không có cách lấy lại).",
       "appUrl": "https://www.abs.xyz/",
       "faucetUrl": "",
       "announcementUrl": "https://x.com/AbstractChain",
-      "checkedAt": "2026-12-10T15:45:49.387Z"
+      "checkedAt": "2026-12-11T18:27:53.602Z"
     }
   ]
 }
