@@ -1,28 +1,50 @@
 {
-  "ranAt": "2026-12-14T16:03:45.197Z",
+  "ranAt": "2026-12-15T22:28:25.739Z",
   "mode": "live",
   "walletMasked": "0x8E20…C76F",
   "totalTxs": 0,
   "networksChecked": 5,
   "lowBalance": [
     {
-      "name": "Arc Testnet (Circle)",
-      "faucetUrl": "https://faucet.circle.com"
+      "name": "Ink Sepolia Testnet",
+      "faucetUrl": "https://inkonchain.com/faucet"
     },
     {
-      "name": "GenLayer Testnet (Season 2)",
-      "faucetUrl": "https://testnet-faucet.genlayer.foundation"
+      "name": "Arc Testnet (Circle)",
+      "faucetUrl": "https://faucet.circle.com"
     },
     {
       "name": "GIWA Sepolia (Upbit)",
       "faucetUrl": "https://faucet.giwa.io"
     },
     {
-      "name": "Ink Sepolia Testnet",
-      "faucetUrl": "https://inkonchain.com/faucet"
+      "name": "GenLayer Testnet (Season 2)",
+      "faucetUrl": "https://testnet-faucet.genlayer.foundation"
+    },
+    {
+      "name": "Base Sepolia Testnet",
+      "faucetUrl": "https://www.alchemy.com/faucets/base-sepolia"
     }
   ],
   "results": [
+    {
+      "id": "tn_ink_sepolia",
+      "name": "Ink Sepolia Testnet",
+      "chainId": 763373,
+      "mode": "live",
+      "ok": true,
+      "balance": 0,
+      "symbol": "ETH",
+      "plan": [],
+      "txs": [],
+      "note": "Sắp hết gas (0 ETH, cần ≥ 0.0004) — xin faucet: https://inkonchain.com/faucet , https://console.optimism.io/faucet | Mạng này không có faucet tự động",
+      "faucet": "Mạng này không có faucet tự động",
+      "lowBalance": true,
+      "faucetUrls": [
+        "https://inkonchain.com/faucet",
+        "https://console.optimism.io/faucet"
+      ]
+    },
     {
       "id": "tn_arc_testnet",
       "name": "Arc Testnet (Circle)",
@@ -38,36 +60,6 @@
       "lowBalance": true,
       "faucetUrls": [
         "https://faucet.circle.com"
-      ]
-    },
-    {
-      "id": "tn_base_sepolia",
-      "name": "Base Sepolia Testnet",
-      "chainId": 84532,
-      "mode": "live",
-      "ok": true,
-      "balance": null,
-      "symbol": "ETH",
-      "plan": [],
-      "txs": [],
-      "note": "Hôm nay nghỉ mạng này (ngẫu nhiên, cho giống người thật)",
-      "skipped": true
-    },
-    {
-      "id": "tn_genlayer_testnet",
-      "name": "GenLayer Testnet (Season 2)",
-      "chainId": 4221,
-      "mode": "live",
-      "ok": true,
-      "balance": 0,
-      "symbol": "GEN",
-      "plan": [],
-      "txs": [],
-      "note": "Sắp hết gas (0 GEN, cần ≥ 0.002) — xin faucet: https://testnet-faucet.genlayer.foundation | Mạng này không có faucet tự động",
-      "faucet": "Mạng này không có faucet tự động",
-      "lowBalance": true,
-      "faucetUrls": [
-        "https://testnet-faucet.genlayer.foundation"
       ]
     },
     {
@@ -89,21 +81,37 @@
       ]
     },
     {
-      "id": "tn_ink_sepolia",
-      "name": "Ink Sepolia Testnet",
-      "chainId": 763373,
+      "id": "tn_genlayer_testnet",
+      "name": "GenLayer Testnet (Season 2)",
+      "chainId": 4221,
+      "mode": "live",
+      "ok": true,
+      "balance": 0,
+      "symbol": "GEN",
+      "plan": [],
+      "txs": [],
+      "note": "Sắp hết gas (0 GEN, cần ≥ 0.002) — xin faucet: https://testnet-faucet.genlayer.foundation | Mạng này không có faucet tự động",
+      "faucet": "Mạng này không có faucet tự động",
+      "lowBalance": true,
+      "faucetUrls": [
+        "https://testnet-faucet.genlayer.foundation"
+      ]
+    },
+    {
+      "id": "tn_base_sepolia",
+      "name": "Base Sepolia Testnet",
+      "chainId": 84532,
       "mode": "live",
       "ok": true,
       "balance": 0,
       "symbol": "ETH",
       "plan": [],
       "txs": [],
-      "note": "Sắp hết gas (0 ETH, cần ≥ 0.0004) — xin faucet: https://inkonchain.com/faucet , https://console.optimism.io/faucet | Mạng này không có faucet tự động",
+      "note": "Sắp hết gas (0 ETH, cần ≥ 0.0004) — xin faucet: https://www.alchemy.com/faucets/base-sepolia | Mạng này không có faucet tự động",
       "faucet": "Mạng này không có faucet tự động",
       "lowBalance": true,
       "faucetUrls": [
-        "https://inkonchain.com/faucet",
-        "https://console.optimism.io/faucet"
+        "https://www.alchemy.com/faucets/base-sepolia"
       ]
     }
   ]
