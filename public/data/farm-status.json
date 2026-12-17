@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-16T12:59:56.929Z",
+  "ranAt": "2026-12-17T07:04:16.510Z",
   "mode": "live",
   "walletMasked": "0x8E20…C76F",
   "totalTxs": 0,
@@ -14,12 +14,12 @@
       "faucetUrl": "https://testnet-faucet.genlayer.foundation"
     },
     {
-      "name": "GIWA Sepolia (Upbit)",
-      "faucetUrl": "https://faucet.giwa.io"
-    },
-    {
       "name": "Ink Sepolia Testnet",
       "faucetUrl": "https://inkonchain.com/faucet"
+    },
+    {
+      "name": "GIWA Sepolia (Upbit)",
+      "faucetUrl": "https://faucet.giwa.io"
     }
   ],
   "results": [
@@ -58,21 +58,21 @@
       ]
     },
     {
-      "id": "tn_giwa_sepolia",
-      "name": "GIWA Sepolia (Upbit)",
-      "chainId": 91342,
+      "id": "tn_ink_sepolia",
+      "name": "Ink Sepolia Testnet",
+      "chainId": 763373,
       "mode": "live",
       "ok": true,
       "balance": 0,
       "symbol": "ETH",
       "plan": [],
       "txs": [],
-      "note": "Sắp hết gas (0 ETH, cần ≥ 0.0005) — xin faucet: https://faucet.giwa.io , https://faucet.lambda256.io/giwa-sepolia | Mạng này không có faucet tự động",
+      "note": "Sắp hết gas (0 ETH, cần ≥ 0.0004) — xin faucet: https://inkonchain.com/faucet , https://console.optimism.io/faucet | Mạng này không có faucet tự động",
       "faucet": "Mạng này không có faucet tự động",
       "lowBalance": true,
       "faucetUrls": [
-        "https://faucet.giwa.io",
-        "https://faucet.lambda256.io/giwa-sepolia"
+        "https://inkonchain.com/faucet",
+        "https://console.optimism.io/faucet"
       ]
     },
     {
@@ -89,21 +89,21 @@
       "skipped": true
     },
     {
-      "id": "tn_ink_sepolia",
-      "name": "Ink Sepolia Testnet",
-      "chainId": 763373,
+      "id": "tn_giwa_sepolia",
+      "name": "GIWA Sepolia (Upbit)",
+      "chainId": 91342,
       "mode": "live",
       "ok": true,
       "balance": 0,
       "symbol": "ETH",
       "plan": [],
       "txs": [],
-      "note": "Sắp hết gas (0 ETH, cần ≥ 0.0004) — xin faucet: https://inkonchain.com/faucet , https://console.optimism.io/faucet | Mạng này không có faucet tự động",
+      "note": "Sắp hết gas (0 ETH, cần ≥ 0.0005) — xin faucet: https://faucet.giwa.io , https://faucet.lambda256.io/giwa-sepolia | Mạng này không có faucet tự động",
       "faucet": "Mạng này không có faucet tự động",
       "lowBalance": true,
       "faucetUrls": [
-        "https://inkonchain.com/faucet",
-        "https://console.optimism.io/faucet"
+        "https://faucet.giwa.io",
+        "https://faucet.lambda256.io/giwa-sepolia"
       ]
     }
   ]
