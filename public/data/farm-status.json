@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-17T07:04:16.510Z",
+  "ranAt": "2026-12-18T07:38:55.999Z",
   "mode": "live",
   "walletMasked": "0x8E20…C76F",
   "totalTxs": 0,
@@ -10,8 +10,8 @@
       "faucetUrl": "https://faucet.circle.com"
     },
     {
-      "name": "GenLayer Testnet (Season 2)",
-      "faucetUrl": "https://testnet-faucet.genlayer.foundation"
+      "name": "Base Sepolia Testnet",
+      "faucetUrl": "https://www.alchemy.com/faucets/base-sepolia"
     },
     {
       "name": "Ink Sepolia Testnet",
@@ -20,6 +20,10 @@
     {
       "name": "GIWA Sepolia (Upbit)",
       "faucetUrl": "https://faucet.giwa.io"
+    },
+    {
+      "name": "GenLayer Testnet (Season 2)",
+      "faucetUrl": "https://testnet-faucet.genlayer.foundation"
     }
   ],
   "results": [
@@ -41,20 +45,20 @@
       ]
     },
     {
-      "id": "tn_genlayer_testnet",
-      "name": "GenLayer Testnet (Season 2)",
-      "chainId": 4221,
+      "id": "tn_base_sepolia",
+      "name": "Base Sepolia Testnet",
+      "chainId": 84532,
       "mode": "live",
       "ok": true,
       "balance": 0,
-      "symbol": "GEN",
+      "symbol": "ETH",
       "plan": [],
       "txs": [],
-      "note": "Sắp hết gas (0 GEN, cần ≥ 0.002) — xin faucet: https://testnet-faucet.genlayer.foundation | Mạng này không có faucet tự động",
+      "note": "Sắp hết gas (0 ETH, cần ≥ 0.0004) — xin faucet: https://www.alchemy.com/faucets/base-sepolia | Mạng này không có faucet tự động",
       "faucet": "Mạng này không có faucet tự động",
       "lowBalance": true,
       "faucetUrls": [
-        "https://testnet-faucet.genlayer.foundation"
+        "https://www.alchemy.com/faucets/base-sepolia"
       ]
     },
     {
@@ -76,19 +80,6 @@
       ]
     },
     {
-      "id": "tn_base_sepolia",
-      "name": "Base Sepolia Testnet",
-      "chainId": 84532,
-      "mode": "live",
-      "ok": true,
-      "balance": null,
-      "symbol": "ETH",
-      "plan": [],
-      "txs": [],
-      "note": "Hôm nay nghỉ mạng này (ngẫu nhiên, cho giống người thật)",
-      "skipped": true
-    },
-    {
       "id": "tn_giwa_sepolia",
       "name": "GIWA Sepolia (Upbit)",
       "chainId": 91342,
@@ -104,6 +95,23 @@
       "faucetUrls": [
         "https://faucet.giwa.io",
         "https://faucet.lambda256.io/giwa-sepolia"
+      ]
+    },
+    {
+      "id": "tn_genlayer_testnet",
+      "name": "GenLayer Testnet (Season 2)",
+      "chainId": 4221,
+      "mode": "live",
+      "ok": true,
+      "balance": 0,
+      "symbol": "GEN",
+      "plan": [],
+      "txs": [],
+      "note": "Sắp hết gas (0 GEN, cần ≥ 0.002) — xin faucet: https://testnet-faucet.genlayer.foundation | Mạng này không có faucet tự động",
+      "faucet": "Mạng này không có faucet tự động",
+      "lowBalance": true,
+      "faucetUrls": [
+        "https://testnet-faucet.genlayer.foundation"
       ]
     }
   ]
