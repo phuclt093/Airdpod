@@ -1,45 +1,49 @@
 {
-  "ranAt": "2026-12-25T07:52:12.578Z",
+  "ranAt": "2026-12-26T09:22:02.967Z",
   "mode": "live",
   "walletMasked": "0x8E20…C76F",
   "totalTxs": 0,
   "networksChecked": 5,
   "lowBalance": [
     {
-      "name": "Arc Testnet (Circle)",
-      "faucetUrl": "https://faucet.circle.com"
+      "name": "Base Sepolia Testnet",
+      "faucetUrl": "https://www.alchemy.com/faucets/base-sepolia"
     },
     {
-      "name": "Ink Sepolia Testnet",
-      "faucetUrl": "https://inkonchain.com/faucet"
+      "name": "GIWA Sepolia (Upbit)",
+      "faucetUrl": "https://faucet.giwa.io"
     },
     {
       "name": "GenLayer Testnet (Season 2)",
       "faucetUrl": "https://testnet-faucet.genlayer.foundation"
+    },
+    {
+      "name": "Arc Testnet (Circle)",
+      "faucetUrl": "https://faucet.circle.com"
     }
   ],
   "results": [
     {
-      "id": "tn_arc_testnet",
-      "name": "Arc Testnet (Circle)",
-      "chainId": 5042002,
+      "id": "tn_base_sepolia",
+      "name": "Base Sepolia Testnet",
+      "chainId": 84532,
       "mode": "live",
       "ok": true,
       "balance": 0,
-      "symbol": "USDC",
+      "symbol": "ETH",
       "plan": [],
       "txs": [],
-      "note": "Sắp hết gas (0 USDC, cần ≥ 1) — xin faucet: https://faucet.circle.com | Chưa có key Circle trong FAUCET_KEYS",
-      "faucet": "Chưa có key Circle trong FAUCET_KEYS",
+      "note": "Sắp hết gas (0 ETH, cần ≥ 0.0004) — xin faucet: https://www.alchemy.com/faucets/base-sepolia | Mạng này không có faucet tự động",
+      "faucet": "Mạng này không có faucet tự động",
       "lowBalance": true,
       "faucetUrls": [
-        "https://faucet.circle.com"
+        "https://www.alchemy.com/faucets/base-sepolia"
       ]
     },
     {
-      "id": "tn_giwa_sepolia",
-      "name": "GIWA Sepolia (Upbit)",
-      "chainId": 91342,
+      "id": "tn_ink_sepolia",
+      "name": "Ink Sepolia Testnet",
+      "chainId": 763373,
       "mode": "live",
       "ok": true,
       "balance": null,
@@ -50,21 +54,21 @@
       "skipped": true
     },
     {
-      "id": "tn_ink_sepolia",
-      "name": "Ink Sepolia Testnet",
-      "chainId": 763373,
+      "id": "tn_giwa_sepolia",
+      "name": "GIWA Sepolia (Upbit)",
+      "chainId": 91342,
       "mode": "live",
       "ok": true,
       "balance": 0,
       "symbol": "ETH",
       "plan": [],
       "txs": [],
-      "note": "Sắp hết gas (0 ETH, cần ≥ 0.0004) — xin faucet: https://inkonchain.com/faucet , https://console.optimism.io/faucet | Mạng này không có faucet tự động",
+      "note": "Sắp hết gas (0 ETH, cần ≥ 0.0005) — xin faucet: https://faucet.giwa.io , https://faucet.lambda256.io/giwa-sepolia | Mạng này không có faucet tự động",
       "faucet": "Mạng này không có faucet tự động",
       "lowBalance": true,
       "faucetUrls": [
-        "https://inkonchain.com/faucet",
-        "https://console.optimism.io/faucet"
+        "https://faucet.giwa.io",
+        "https://faucet.lambda256.io/giwa-sepolia"
       ]
     },
     {
@@ -85,17 +89,21 @@
       ]
     },
     {
-      "id": "tn_base_sepolia",
-      "name": "Base Sepolia Testnet",
-      "chainId": 84532,
+      "id": "tn_arc_testnet",
+      "name": "Arc Testnet (Circle)",
+      "chainId": 5042002,
       "mode": "live",
       "ok": true,
-      "balance": null,
-      "symbol": "ETH",
+      "balance": 0,
+      "symbol": "USDC",
       "plan": [],
       "txs": [],
-      "note": "Hôm nay nghỉ mạng này (ngẫu nhiên, cho giống người thật)",
-      "skipped": true
+      "note": "Sắp hết gas (0 USDC, cần ≥ 1) — xin faucet: https://faucet.circle.com | Chưa có key Circle trong FAUCET_KEYS",
+      "faucet": "Chưa có key Circle trong FAUCET_KEYS",
+      "lowBalance": true,
+      "faucetUrls": [
+        "https://faucet.circle.com"
+      ]
     }
   ]
 }
